@@ -5,7 +5,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { getMovieDetails, getPosterUrl, getBackdropUrl, getLogoUrl } from '@/lib/tmdb.client';
 import type { MovieDetails, Movie } from '@/lib/tmdb';
 import Image from 'next/image';
-import { Loader2, Play, Star, Bookmark, Calendar, Clock, ChevronLeft, Share2, TrendingUp, Users, Award, Clapperboard, ExternalLink, ShieldCheck } from 'lucide-react';
+import { Play, Star, Bookmark, Calendar, Clock, ChevronLeft, Share2, TrendingUp, Users, Clapperboard, ExternalLink, ShieldCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useVideoPlayer } from '@/context/video-provider';
@@ -18,6 +18,7 @@ import { doc } from 'firebase/firestore';
 import { useDocumentData } from 'react-firebase-hooks/firestore';
 import { MovieCarousel } from '@/components/movie-carousel';
 import { Separator } from '@/components/ui/separator';
+import { CinevexiaLogo } from '@/components/icons/cinevexia-logo';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 
@@ -156,9 +157,9 @@ export default function MovieDetailsPage(props: { params: Promise<{ id: string }
   if (isLoading) {
     return (
       <div className="flex flex-col justify-center items-center h-svh gap-6 bg-transparent">
-        <div className="relative">
-            <Loader2 className="h-10 w-10 animate-spin text-primary" />
-            <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse" />
+        <div className="relative size-10 md:size-12 animate-pulse">
+            <CinevexiaLogo />
+            <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse -z-10" />
         </div>
         <p className="text-muted-foreground font-black tracking-[0.4em] uppercase text-[10px] animate-pulse">Syncing Cinematic Archive...</p>
       </div>
@@ -174,7 +175,6 @@ export default function MovieDetailsPage(props: { params: Promise<{ id: string }
 
   return (
     <div className="relative min-h-svh bg-background pb-24">
-      {/* Immersive Backdrop Tier */}
       <div className="relative h-[65vh] md:h-[95vh] w-full overflow-hidden">
         {movie.backdropUrl && (
             <Image 
@@ -216,7 +216,6 @@ export default function MovieDetailsPage(props: { params: Promise<{ id: string }
 
       <div className="relative -mt-24 md:-mt-64 z-30 px-4 md:px-8 lg:px-12 max-w-[2000px] mx-auto">
         <div className="flex flex-col lg:flex-row gap-10 lg:gap-24">
-          {/* Sidebar Tier */}
           <div className="w-full lg:w-[450px] flex-shrink-0 space-y-8 md:space-y-12">
             <div className="relative aspect-[2/3] w-[240px] sm:w-[320px] md:w-full mx-auto md:mx-0 rounded-[2.5rem] md:rounded-[3rem] overflow-hidden shadow-[0_60px_120px_-20px_rgba(0,0,0,0.9)] border-2 border-white/10 glass-card group">
                 {movie.posterUrl && <Image src={movie.posterUrl} alt={movie.title} fill className="object-cover transition-transform duration-1000 group-hover:scale-110" unoptimized />}
@@ -282,7 +281,6 @@ export default function MovieDetailsPage(props: { params: Promise<{ id: string }
             )}
           </div>
 
-          {/* Main Content Tier */}
           <div className="flex-1 space-y-12 lg:space-y-16 lg:pt-16">
             <div className="space-y-8 md:space-y-12">
                 <header className="space-y-8 md:space-y-10">
@@ -323,7 +321,6 @@ export default function MovieDetailsPage(props: { params: Promise<{ id: string }
             </div>
 
             <div className="grid grid-cols-1 gap-16 md:gap-20">
-                {/* Cast & Crew Section */}
                 <section className="space-y-8 md:space-y-12">
                     <div className="flex items-center justify-between border-b border-white/5 pb-6 md:pb-8">
                         <div className="flex items-center gap-3 md:gap-4">

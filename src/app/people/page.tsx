@@ -5,13 +5,13 @@ import { useState, useEffect, useCallback } from 'react';
 import { getPopularPeople, searchPeople } from '@/lib/tmdb.client';
 import type { Person } from '@/lib/tmdb';
 import { PersonCard } from '@/components/person-card';
-import { Loader2, Search, Users, UserCheck, Filter, Mic, MicOff, Award, Globe, ShieldCheck } from 'lucide-react';
+import { Search, UserCheck, Mic, MicOff, Award, Globe, ShieldCheck } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useDebounce } from '@/hooks/use-debounce';
+import { CinevexiaLogo } from '@/components/icons/cinevexia-logo';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { useRef } from 'react';
-import { Badge } from '@/components/ui/badge';
 
 export default function PeoplePage() {
   const [people, setPeople] = useState<Person[]>([]);
@@ -147,9 +147,9 @@ export default function PeoplePage() {
       <main className="min-h-[600px] relative">
         {isLoading ? (
           <div className="flex flex-col justify-center items-center h-[500px] gap-6">
-            <div className="relative">
-                <Loader2 className="h-10 w-10 animate-spin text-primary" />
-                <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse" />
+            <div className="relative size-10 md:size-12 animate-pulse">
+                <CinevexiaLogo />
+                <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse -z-10" />
             </div>
             <p className="text-muted-foreground animate-pulse font-black tracking-[0.4em] uppercase text-[10px]">Accessing Personnel Files...</p>
           </div>
@@ -162,7 +162,7 @@ export default function PeoplePage() {
         ) : (
           <div className="flex flex-col items-center justify-center py-40 bg-secondary/10 rounded-[4rem] border-2 border-dashed border-white/5 group hover:border-primary/20 transition-all duration-700 relative overflow-hidden">
             <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity blur-3xl" />
-            <Users className="h-24 w-24 text-muted-foreground/5 group-hover:text-primary/10 transition-all duration-700 mb-8" />
+            <CinevexiaLogo className="h-24 w-24 opacity-5 group-hover:opacity-10 transition-all duration-700 mb-8" />
             <h3 className="text-4xl font-black text-white tracking-tighter uppercase">No Registry Match</h3>
             <p className="text-muted-foreground mt-4 text-xl font-medium text-center max-w-md px-10 leading-relaxed opacity-60">
               We couldn't locate any personnel records matching "{searchQuery}". Ensure name parity or try indexing by primary department.

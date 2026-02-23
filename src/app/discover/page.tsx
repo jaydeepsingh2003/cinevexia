@@ -7,9 +7,9 @@ import { useToast } from '@/hooks/use-toast';
 import { MovieCard } from '@/components/movie-card';
 import { TVShowCard } from '@/components/tv-show-card';
 import { discoverMovies, discoverTvShows, getPosterUrl, getMovieVideos, getTvShowVideos } from '@/lib/tmdb.client';
-import { Loader2, Search, Clapperboard, Monitor, Compass, Filter, Sparkles, LayoutGrid } from 'lucide-react';
+import { Search, Clapperboard, Monitor, Compass, Filter, Sparkles, LayoutGrid } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Badge } from '@/components/ui/badge';
+import { CinevexiaLogo } from '@/components/icons/cinevexia-logo';
 import FavoriteArtistsSection from '@/components/sections/favorite-artists-section';
 import LanguagePicksSection from '@/components/sections/language-picks-section';
 import MovieMatchmakerSection from '@/components/movie-matchmaker-section';
@@ -193,9 +193,9 @@ export default function DiscoverPage() {
       <main className="min-h-[600px] relative space-y-20">
         {isLoading ? (
           <div className="flex flex-col justify-center items-center h-[500px] gap-6">
-            <div className="relative">
-                <Loader2 className="h-10 w-10 animate-spin text-primary" />
-                <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse" />
+            <div className="relative size-10 md:size-12 animate-pulse">
+                <CinevexiaLogo />
+                <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse -z-10" />
             </div>
             <p className="text-muted-foreground animate-pulse font-black tracking-[0.4em] uppercase text-[10px]">Accessing Master Archives...</p>
           </div>

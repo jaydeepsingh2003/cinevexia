@@ -1,13 +1,15 @@
+
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { discoverMovies, discoverTvShows, getPosterUrl, getMovieVideos } from '@/lib/tmdb.client';
 import type { Movie, TVShow } from '@/lib/tmdb';
-import { Loader2, Film, Tv } from 'lucide-react';
+import { Film, Tv } from 'lucide-react';
 import { MovieCard } from '@/components/movie-card';
 import { TVShowCard } from '@/components/tv-show-card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CinevexiaLogo } from '@/components/icons/cinevexia-logo';
 
 export default function OttContentPage(props: { params: { providerId: string } }) {
   const params = React.use(props.params);
@@ -73,9 +75,9 @@ export default function OttContentPage(props: { params: { providerId: string } }
 
       {isLoading ? (
         <div className="flex flex-col justify-center items-center h-[500px] gap-6">
-          <div className="relative">
-              <Loader2 className="h-10 w-10 animate-spin text-primary" />
-              <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse" />
+          <div className="relative size-10 md:size-12 animate-pulse">
+              <CinevexiaLogo />
+              <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse -z-10" />
           </div>
           <p className="text-muted-foreground animate-pulse font-black tracking-[0.4em] uppercase text-[10px]">Retrieving Platform Catalog...</p>
         </div>

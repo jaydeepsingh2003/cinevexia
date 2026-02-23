@@ -12,7 +12,8 @@ import { MovieCard } from '@/components/movie-card';
 import { TVShowCard } from '@/components/tv-show-card';
 import { getPosterUrl, discoverMovies } from '@/lib/tmdb.client';
 import type { Movie } from '@/lib/tmdb';
-import { Loader2, Film, Library, Monitor, Clapperboard, LayoutGrid, Bookmark, Search, Filter, Sparkles, ShieldCheck, Zap } from 'lucide-react';
+import { Library, Monitor, Clapperboard, LayoutGrid, Bookmark, Search, Filter, Sparkles, ShieldCheck, Zap } from 'lucide-react';
+import { CinevexiaLogo } from '@/components/icons/cinevexia-logo';
 import Link from 'next/link';
 import {
   Card,
@@ -90,9 +91,9 @@ export default function PlaylistsPage() {
   if (userLoading || !user) {
     return (
       <div className="flex flex-col justify-center items-center h-svh gap-6 bg-transparent">
-        <div className="relative">
-            <Loader2 className="h-10 w-10 animate-spin text-primary" />
-            <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse" />
+        <div className="relative size-10 md:size-12 animate-pulse">
+            <CinevexiaLogo />
+            <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse -z-10" />
         </div>
         <p className="text-muted-foreground font-black tracking-[0.4em] uppercase text-[10px] animate-pulse">Decrypting Personal Data...</p>
       </div>
@@ -109,7 +110,7 @@ export default function PlaylistsPage() {
                 <span className="text-sm font-black uppercase tracking-[0.4em]">Personal Archive</span>
             </div>
             <h1 className="font-headline text-4xl md:text-7xl font-black tracking-tighter text-white uppercase leading-none">Your <span className="text-primary">Vault</span></h1>
-            <p className="text-muted-foreground text-lg md:text-2xl max-w-3xl font-medium leading-relaxed opacity-80">
+            <p className="text-muted-foreground text-lg md:text-xl max-w-3xl font-medium leading-relaxed opacity-80">
               The epicenter of your cinematic identity. Architect themed marathons and manage high-fidelity transmissions.
             </p>
           </div>
@@ -241,7 +242,7 @@ export default function PlaylistsPage() {
                             size="lg" 
                             className="h-20 w-full rounded-full font-black text-xl shadow-2xl shadow-primary/30 transition-all hover:scale-105 active:scale-95 bg-white text-black hover:bg-white/90 uppercase tracking-widest"
                         >
-                            {isGenerating ? <Loader2 className="mr-4 h-8 w-8 animate-spin" /> : <Filter className="mr-4 h-8 w-8" />}
+                            {isGenerating ? <div className="mr-4 size-8"><CinevexiaLogo className="animate-pulse" /></div> : <Filter className="mr-4 h-8 w-8" />}
                             Index Marathon
                         </Button>
                     </div>

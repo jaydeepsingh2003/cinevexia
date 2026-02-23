@@ -1,10 +1,11 @@
+
 'use client';
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useFirestore } from '@/firebase';
 import { doc, getDoc, collection, getDocs, onSnapshot } from 'firebase/firestore';
 import { useUser } from '@/firebase/auth/auth-client';
-import { Loader2, Film, Users, UserCheck, Activity, LayoutGrid, BarChart3, ChevronLeft, Globe, UserPlus, ShieldCheck, Mail } from 'lucide-react';
+import { Film, Users, UserCheck, Activity, LayoutGrid, BarChart3, ChevronLeft, Globe, UserPlus, ShieldCheck, Mail } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { MovieCard } from '@/components/movie-card';
 import { getPosterUrl, getBackdropUrl, getTrendingMovies } from '@/lib/tmdb.client';
@@ -12,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { UserStats } from '@/components/user-stats';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { CinevexiaLogo } from '@/components/icons/cinevexia-logo';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { followUser, unfollowUser } from '@/firebase/firestore/social';
@@ -68,12 +70,10 @@ export default function ProfilePage(props: { params: Promise<{ userId: string }>
           setHeaderBackdrop(getBackdropUrl(trending[Math.floor(Math.random() * 5)].backdrop_path));
       }
 
-      // Fetch saved movies
       const moviesCollectionRef = collection(firestore, `users/${userId}/savedMovies`);
       const movieSnapshot = await getDocs(moviesCollectionRef);
       setSavedMovies(movieSnapshot.docs.map(doc => doc.data() as SavedMovie));
 
-      // Real-time listener for following/followers
       const followersRef = collection(firestore, `users/${userId}/followers`);
       const followingRef = collection(firestore, `users/${userId}/following`);
 
@@ -125,9 +125,9 @@ export default function ProfilePage(props: { params: Promise<{ userId: string }>
   if (isLoading) {
     return (
       <div className="flex flex-col justify-center items-center h-svh gap-6 bg-transparent">
-        <div className="relative">
-            <Loader2 className="h-10 w-10 animate-spin text-primary" />
-            <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse" />
+        <div className="relative size-10 md:size-12 animate-pulse">
+            <CinevexiaLogo />
+            <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse -z-10" />
         </div>
         <p className="text-muted-foreground font-black tracking-[0.4em] uppercase text-[10px] animate-pulse">Decrypting Identity Vault...</p>
       </div>
@@ -138,7 +138,6 @@ export default function ProfilePage(props: { params: Promise<{ userId: string }>
 
   return (
     <div className="min-h-screen bg-transparent pb-20 overflow-x-hidden relative">
-      {/* Dynamic Master Backdrop Tier */}
       <div className="relative h-[45vh] md:h-[65vh] w-full overflow-hidden pointer-events-none z-0">
         {headerBackdrop && (
             <Image 
@@ -194,7 +193,6 @@ export default function ProfilePage(props: { params: Promise<{ userId: string }>
       </div>
 
       <div className="max-w-[2000px] mx-auto px-4 md:px-8 lg:px-12 relative z-30">
-          {/* Architectural Intelligence Pods */}
           <div className="-mt-12 md:-mt-20 relative z-30 mb-12">
               <div className="grid grid-cols-3 gap-2 md:gap-6 max-w-4xl mx-auto">
                   {[
@@ -215,7 +213,6 @@ export default function ProfilePage(props: { params: Promise<{ userId: string }>
               </div>
           </div>
 
-          {/* Master Content Tabs */}
           <Tabs defaultValue="archive" className="w-full space-y-10 md:space-y-16">
               <div className="flex items-center justify-center border-b border-white/5 pb-6 md:pb-10">
                   <TabsList className="bg-secondary/40 p-1.5 rounded-2xl h-14 md:h-18 w-full md:w-[800px] border border-white/5 backdrop-blur-xl shadow-2xl">
@@ -286,7 +283,6 @@ export default function ProfilePage(props: { params: Promise<{ userId: string }>
 
               <TabsContent value="network" className="mt-0 animate-in fade-in duration-700 outline-none">
                   <div className="grid grid-cols-1 xl:grid-cols-2 gap-8 md:gap-12">
-                      {/* Following Column */}
                       <section className="space-y-8">
                           <div className="flex items-center justify-between border-b border-white/5 pb-6">
                               <div className="flex items-center gap-4">
@@ -320,7 +316,6 @@ export default function ProfilePage(props: { params: Promise<{ userId: string }>
                           </div>
                       </section>
 
-                      {/* Followers Column */}
                       <section className="space-y-8">
                           <div className="flex items-center justify-between border-b border-white/5 pb-6">
                               <div className="flex items-center gap-4">

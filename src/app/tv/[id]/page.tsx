@@ -6,7 +6,7 @@ import { getTvShowDetails, getPosterUrl, getBackdropUrl, getLogoUrl } from '@/li
 import type { TVShowDetails } from '@/lib/tmdb';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Loader2, PlayCircle, Star, Tv, Bookmark, ChevronLeft, Calendar, TrendingUp, Layers, LayoutGrid, Users, Award, Share2, Play, ExternalLink, ShieldCheck } from 'lucide-react';
+import { Star, Tv, Bookmark, ChevronLeft, Calendar, TrendingUp, Layers, LayoutGrid, Users, Share2, Play, ExternalLink, ShieldCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useVideoPlayer } from '@/context/video-provider';
@@ -18,6 +18,7 @@ import { saveTvShowToPlaylist, removeTvShowFromPlaylist } from '@/firebase/fires
 import { doc } from 'firebase/firestore';
 import { useDocumentData } from 'react-firebase-hooks/firestore';
 import { Separator } from '@/components/ui/separator';
+import { CinevexiaLogo } from '@/components/icons/cinevexia-logo';
 import { cn } from '@/lib/utils';
 
 interface TVShowDetailsWithMedia extends TVShowDetails {
@@ -149,9 +150,9 @@ export default function TVShowDetailsPage(props: { params: Promise<{ id: string 
   if (isLoading) {
     return (
       <div className="flex flex-col justify-center items-center h-svh gap-6 bg-transparent">
-        <div className="relative">
-            <Loader2 className="h-10 w-10 animate-spin text-primary" />
-            <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse" />
+        <div className="relative size-10 md:size-12 animate-pulse">
+            <CinevexiaLogo />
+            <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse -z-10" />
         </div>
         <p className="text-muted-foreground font-black tracking-[0.4em] uppercase text-[10px] animate-pulse">Retrieving Series Intel...</p>
       </div>
@@ -166,7 +167,6 @@ export default function TVShowDetailsPage(props: { params: Promise<{ id: string 
 
   return (
     <div className="relative min-h-svh bg-background pb-24">
-      {/* Immersive Backdrop Tier */}
       <div className="relative h-[65vh] md:h-[95vh] w-full overflow-hidden">
         {show.backdropUrl && (
             <Image 
@@ -208,7 +208,6 @@ export default function TVShowDetailsPage(props: { params: Promise<{ id: string 
 
       <div className="relative -mt-24 md:-mt-64 z-30 px-4 md:px-8 lg:px-12 max-w-[2000px] mx-auto">
         <div className="flex flex-col lg:flex-row gap-10 lg:gap-24">
-          {/* Sidebar Tier */}
           <div className="w-full lg:w-[450px] flex-shrink-0 space-y-8 md:space-y-12">
             <div className="relative aspect-[2/3] w-[240px] sm:w-[320px] md:w-full mx-auto md:mx-0 rounded-[2.5rem] md:rounded-[3rem] overflow-hidden shadow-[0_60px_120px_-20px_rgba(0,0,0,0.9)] border-2 border-white/10 glass-card group">
                 {show.posterUrl && <Image src={show.posterUrl} alt={show.name} fill className="object-cover transition-transform duration-1000 group-hover:scale-110" unoptimized />}
@@ -226,7 +225,7 @@ export default function TVShowDetailsPage(props: { params: Promise<{ id: string 
                 </Button>
                 <div className="grid grid-cols-2 gap-3 md:gap-4">
                     <Button onClick={handlePlayTrailer} variant="outline" className="rounded-xl md:rounded-2xl h-14 md:h-20 border-white/10 glass-panel text-[10px] md:text-sm font-black uppercase tracking-widest transition-all hover:scale-105 active:scale-95" disabled={!trailerAvailable}>
-                        <PlayCircle className="mr-2 size-4 md:size-5" /> Trailer
+                        <Play className="mr-2 size-4 md:size-5" /> Trailer
                     </Button>
                     <Button onClick={handleSaveToggle} variant={isSaved ? "secondary" : "outline"} className="rounded-xl md:rounded-2xl h-14 md:h-20 border-white/10 glass-panel text-[10px] md:text-sm font-black uppercase tracking-widest transition-all hover:scale-105 active:scale-95" disabled={isSavedShowLoading}>
                         <Bookmark className={cn("mr-2 size-4 md:size-5 transition-all", isSaved && "fill-primary text-primary")} /> 
@@ -274,7 +273,6 @@ export default function TVShowDetailsPage(props: { params: Promise<{ id: string 
             )}
           </div>
 
-          {/* Main Content Tier */}
           <div className="flex-1 space-y-12 lg:space-y-16 lg:pt-16">
             <div className="space-y-8 md:space-y-12">
                 <header className="space-y-8 md:space-y-10">
@@ -314,7 +312,6 @@ export default function TVShowDetailsPage(props: { params: Promise<{ id: string 
             </div>
 
             <div className="grid grid-cols-1 gap-16 md:gap-20">
-                {/* Cast Section */}
                 <section className="space-y-8 md:space-y-12">
                     <div className="flex items-center justify-between border-b border-white/5 pb-6 md:pb-8">
                         <div className="flex items-center gap-3 md:gap-4">
@@ -343,7 +340,6 @@ export default function TVShowDetailsPage(props: { params: Promise<{ id: string 
                     </div>
                 </section>
 
-                {/* Episode Guide Tier */}
                 <section className="space-y-8 md:space-y-12">
                     <div className="flex items-center justify-between border-b border-white/5 pb-6 md:pb-8">
                         <div className="flex items-center gap-3 md:gap-4">

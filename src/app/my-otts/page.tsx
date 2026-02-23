@@ -6,7 +6,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { getWatchProviders, getLogoUrl } from '@/lib/tmdb.client';
 import type { WatchProvider } from '@/lib/tmdb';
-import { Loader2, Cast, Globe, Tv, ChevronRight, Zap, ShieldCheck } from 'lucide-react';
+import { Cast, Globe, ChevronRight, Zap, ShieldCheck } from 'lucide-react';
+import { CinevexiaLogo } from '@/components/icons/cinevexia-logo';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 
@@ -35,9 +36,9 @@ export default function MyOttsPage() {
   if (isLoading) {
     return (
       <div className="flex flex-col justify-center items-center h-svh gap-6 bg-transparent">
-        <div className="relative">
-            <Loader2 className="h-10 w-10 animate-spin text-primary" />
-            <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse" />
+        <div className="relative size-10 md:size-12 animate-pulse">
+            <CinevexiaLogo />
+            <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse -z-10" />
         </div>
         <p className="text-muted-foreground font-black tracking-[0.4em] uppercase text-[10px] animate-pulse">Syncing Broadcast Hubs...</p>
       </div>

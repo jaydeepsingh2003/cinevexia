@@ -7,7 +7,7 @@ import { BottomNav } from './bottom-nav';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useState, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { Loader2 } from 'lucide-react';
+import { CinevexiaLogo } from '@/components/icons/cinevexia-logo';
 import { CinemaCursor } from './cinema-cursor';
 import { cn } from '@/lib/utils';
 
@@ -36,9 +36,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   if (!isClient || isLoading || ((!user || !user.emailVerified) && pathname !== '/login')) {
     return (
       <div className="flex flex-col justify-center items-center h-svh bg-transparent gap-6">
-        <div className="relative">
-            <Loader2 className="h-10 w-10 animate-spin text-primary" />
-            <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse" />
+        <div className="relative size-12 md:size-16 animate-pulse">
+            <CinevexiaLogo />
+            <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse -z-10" />
         </div>
         <p className="text-muted-foreground font-black tracking-[0.4em] uppercase text-[10px] animate-pulse">Establishing Secure Link...</p>
       </div>

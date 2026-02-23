@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { Loader2, Music, Search, Youtube, Play, Headphones, Globe, Disc, Mic, MicOff, TrendingUp, Zap, Radio } from 'lucide-react';
+import { Music, Search, Youtube, Play, Headphones, Globe, Disc, Mic, MicOff, TrendingUp, Radio } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useDebounce } from '@/hooks/use-debounce';
 import { advancedMovieSearch, type AdvancedMovieSearchOutput } from '@/ai/flows/advanced-movie-search';
@@ -10,6 +10,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
 import { useVideoPlayer } from '@/context/video-provider';
 import { Badge } from '@/components/ui/badge';
+import { CinevexiaLogo } from '@/components/icons/cinevexia-logo';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 
@@ -41,7 +42,6 @@ export default function MusicPage() {
   const handleSearch = useCallback(async (query: string) => {
     setIsSearching(true);
     try {
-      // Prioritize "official music video" context for premium results
       const results = await advancedMovieSearch({ query: `${query} official music video 4k` });
       setVideoResults(results);
     } catch (error) {
@@ -101,7 +101,6 @@ export default function MusicPage() {
   }, [debouncedSearchQuery, handleSearch]);
 
   useEffect(() => {
-    // Initial entry fetch
     handleSearch(MUSIC_CATEGORIES[0].query);
   }, [MUSIC_CATEGORIES, handleSearch]);
 
@@ -109,9 +108,9 @@ export default function MusicPage() {
     if (isSearching) {
       return (
         <div className="flex flex-col justify-center items-center h-[500px] gap-6">
-          <div className="relative">
-            <Loader2 className="h-10 w-10 animate-spin text-primary" />
-            <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse" />
+          <div className="relative size-10 md:size-12 animate-pulse">
+            <CinevexiaLogo />
+            <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse -z-10" />
           </div>
           <p className="text-muted-foreground font-black tracking-[0.4em] uppercase text-[10px] animate-pulse">Syncing Global Soundwaves...</p>
         </div>

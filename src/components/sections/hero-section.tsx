@@ -4,7 +4,7 @@
 import * as React from "react"
 import Autoplay from "embla-carousel-autoplay"
 import { Button } from "@/components/ui/button";
-import { Info, Play, Flame, Award } from "lucide-react";
+import { Info, Play, Award } from "lucide-react";
 import Image from 'next/image';
 import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel"
 import { getTrendingMovies, getMovieVideos, getBackdropUrl } from "@/lib/tmdb.client";
@@ -14,6 +14,7 @@ import { useVideoPlayer } from "@/context/video-provider";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { CinevexiaLogo } from "@/components/icons/cinevexia-logo";
 
 interface MovieWithImages extends Movie {
     backdropUrl: string | null;
@@ -26,7 +27,6 @@ export default function HeroSection() {
     const [isLoading, setIsLoading] = React.useState(true);
     const { setVideoId } = useVideoPlayer();
 
-    // Only apply autoplay on desktop for a cleaner mobile experience
     const plugins = React.useMemo(() => {
         return !isMobile ? [Autoplay({ delay: 8000, stopOnInteraction: false })] : [];
     }, [isMobile]);
@@ -108,7 +108,7 @@ export default function HeroSection() {
                                     <div className="space-y-4 md:space-y-6">
                                         <div className="flex flex-wrap items-center gap-2 md:gap-3">
                                             <Badge className="bg-primary font-black uppercase text-[8px] md:text-[10px] px-2 md:px-3 py-0.5 md:py-1 rounded-sm shadow-xl flex items-center gap-1.5">
-                                                <Flame className="size-3 fill-current" /> Trending
+                                                <div className="size-3"><CinevexiaLogo /></div> Trending
                                             </Badge>
                                             <div className="flex items-center gap-1.5 md:gap-2 text-white/90 font-black text-[10px] md:text-xs bg-black/60 px-2.5 md:px-3 py-0.5 md:py-1 rounded-full border border-white/10 backdrop-blur-sm">
                                                 <Award className="size-3 md:size-4 text-yellow-400" />

@@ -1,7 +1,8 @@
+
 'use client';
 
 import { useUser } from '@/firebase/auth/auth-client';
-import { Loader2 } from 'lucide-react';
+import { CinevexiaLogo } from '@/components/icons/cinevexia-logo';
 import HeroSection from '@/components/sections/hero-section';
 import ForYouSection from '@/components/sections/for-you-section';
 import MoodSection from '@/components/sections/mood-section';
@@ -24,9 +25,9 @@ export default function DashboardPage() {
   if (isLoading || !user) {
     return (
       <div className="flex flex-col justify-center items-center h-svh bg-transparent gap-6">
-        <div className="relative">
-            <Loader2 className="h-10 w-10 animate-spin text-primary" />
-            <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse" />
+        <div className="relative size-10 md:size-12 animate-pulse">
+            <CinevexiaLogo />
+            <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse -z-10" />
         </div>
         <p className="text-muted-foreground animate-pulse font-black tracking-[0.4em] uppercase text-[10px]">Synchronizing Archive Nodes...</p>
       </div>

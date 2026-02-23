@@ -1,13 +1,14 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
 import { getPersonDetails, getPosterUrl, getMovieVideos } from '@/lib/tmdb.client';
 import type { PersonDetails, Movie as FilmographyMovie } from '@/lib/tmdb';
-import { Loader2, Cake, MapPin, Film, Clapperboard } from 'lucide-react';
+import { Cake, MapPin, Film, Clapperboard } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { MovieCard } from '@/components/movie-card';
 import { Separator } from '@/components/ui/separator';
-import { Card, CardContent } from '@/components/ui/card';
+import { CinevexiaLogo } from '@/components/icons/cinevexia-logo';
 import Image from 'next/image';
 
 export default function PersonPage(props: { params: { id: string } }) {
@@ -59,9 +60,9 @@ export default function PersonPage(props: { params: { id: string } }) {
   if (isLoading) {
     return (
       <div className="flex flex-col justify-center items-center h-svh gap-6 bg-transparent">
-        <div className="relative">
-            <Loader2 className="h-10 w-10 animate-spin text-primary" />
-            <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse" />
+        <div className="relative size-10 md:size-12 animate-pulse">
+            <CinevexiaLogo />
+            <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse -z-10" />
         </div>
         <p className="text-muted-foreground animate-pulse font-black tracking-[0.4em] uppercase text-[10px]">Accessing Personnel Files...</p>
       </div>

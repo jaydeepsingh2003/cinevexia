@@ -1,19 +1,20 @@
+
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
 import { useFirestore } from '@/firebase';
 import { useUser } from '@/firebase/auth/auth-client';
 import { collection, getDocs } from 'firebase/firestore';
-import { Loader2, UserPlus, UserCheck, Users, Search, Globe, ShieldCheck } from 'lucide-react';
+import { UserPlus, UserCheck, Users, Search, Globe, ShieldCheck } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { CinevexiaLogo } from '@/components/icons/cinevexia-logo';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { followUser, unfollowUser } from '@/firebase/firestore/social';
 import { useToast } from '@/hooks/use-toast';
 import { useCollection } from 'react-firebase-hooks/firestore';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
 interface UserProfile {
@@ -118,9 +119,9 @@ export default function SocialPage() {
       <main className="min-h-[500px]">
         {isLoading ? (
           <div className="flex flex-col justify-center items-center h-[500px] gap-6">
-            <div className="relative">
-                <Loader2 className="h-10 w-10 animate-spin text-primary" />
-                <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse" />
+            <div className="relative size-10 md:size-12 animate-pulse">
+                <CinevexiaLogo />
+                <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse -z-10" />
             </div>
             <p className="text-muted-foreground animate-pulse font-black tracking-[0.4em] uppercase text-[10px]">Scanning Local Nodes...</p>
           </div>
