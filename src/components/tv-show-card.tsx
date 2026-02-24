@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useMemo, memo } from 'react';
@@ -153,7 +154,7 @@ export const TVShowCard = memo(function TVShowCard({ id, title, posterUrl, class
             <h3 className="font-headline text-xs md:text-sm font-black text-white line-clamp-2 leading-tight group-hover:text-primary transition-colors">{title}</h3>
             <div className="flex items-center gap-2 mt-1">
                 <Star className="size-2.5 md:size-3 text-yellow-400 fill-current" />
-                <span className="text-[8px] md:text-[10px] font-bold text-white/70 uppercase tracking-widest">Series</span>
+                <span className="text-[8px] md:text-[10px] font-bold text-white/70 uppercase tracking-widest">Original Series</span>
             </div>
           </div>
         </div>

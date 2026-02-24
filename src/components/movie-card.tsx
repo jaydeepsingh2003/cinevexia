@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useMemo, useRef, useEffect, memo } from 'react';
@@ -53,14 +54,14 @@ export const MovieCard = memo(function MovieCard({ id, title, posterUrl, classNa
       const centerX = rect.width / 2;
       const centerY = rect.height / 2;
       
-      const rotateX = ((y - centerY) / centerY) * -12; // Toned down for snappier feel
+      const rotateX = ((y - centerY) / centerY) * -12;
       const rotateY = ((x - centerX) / centerX) * 12;
 
       gsap.to(card, {
         rotationX: rotateX,
         rotationY: rotateY,
         scale: 1.05,
-        duration: 0.2, // Snappier response
+        duration: 0.2,
         ease: 'power2.out',
         transformPerspective: 1000,
         force3D: true,
@@ -129,8 +130,6 @@ export const MovieCard = memo(function MovieCard({ id, title, posterUrl, classNa
           </div>
         )}
 
-        <div className="absolute inset-0 z-20 pointer-events-none glint-effect opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-
         <div className={cn(
           "absolute inset-0 bg-gradient-to-t from-black/95 via-black/10 to-transparent transition-opacity duration-300 z-10",
           isMobile ? "opacity-100" : "opacity-0 group-hover:opacity-100"
@@ -154,7 +153,7 @@ export const MovieCard = memo(function MovieCard({ id, title, posterUrl, classNa
             <h3 className="font-headline text-sm md:text-base font-black text-white leading-tight line-clamp-2 uppercase tracking-tight group-hover:text-primary transition-colors">{title}</h3>
             <div className="flex items-center gap-2">
                 <Star className="size-3 text-yellow-400 fill-current" />
-                <span className="text-[9px] font-black text-white/70 uppercase tracking-widest">Cinema Grade</span>
+                <span className="text-[9px] font-black text-white/70 uppercase tracking-widest">Archive Selection</span>
             </div>
           </div>
         </div>

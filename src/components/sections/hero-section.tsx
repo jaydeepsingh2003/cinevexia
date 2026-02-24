@@ -25,7 +25,7 @@ export default function HeroSection() {
     const isMobile = useIsMobile();
     const [movies, setMovies] = React.useState<MovieWithImages[]>([]);
     const [isLoading, setIsLoading] = React.useState(true);
-    const { setVideoId } = useVideoPlayer();
+    const { setActiveMedia } = useVideoPlayer();
 
     const plugins = React.useMemo(() => {
         return !isMobile ? [Autoplay({ delay: 8000, stopOnInteraction: false })] : [];
@@ -66,9 +66,13 @@ export default function HeroSection() {
         fetchHeroMovies();
     }, []);
 
-    const handlePlayTrailer = (e: React.MouseEvent, videoId: string | undefined) => {
-        e.preventDefault();
-        if (videoId) setVideoId(videoId);
+    const handlePlayNow = (movie: MovieWithImages) => {
+        setActiveMedia({ 
+            type: 'movie', 
+            id: movie.id, 
+            title: movie.title, 
+            posterPath: movie.poster_path 
+        });
     };
 
     if (isLoading) {
@@ -108,11 +112,11 @@ export default function HeroSection() {
                                     <div className="space-y-4 md:space-y-6">
                                         <div className="flex flex-wrap items-center gap-2 md:gap-3">
                                             <Badge className="bg-primary font-black uppercase text-[8px] md:text-[10px] px-2 md:px-3 py-0.5 md:py-1 rounded-sm shadow-xl flex items-center gap-1.5">
-                                                <div className="size-3"><CinevexiaLogo /></div> Trending
+                                                <div className="size-3"><CinevexiaLogo /></div> Trending Now
                                             </Badge>
                                             <div className="flex items-center gap-1.5 md:gap-2 text-white/90 font-black text-[10px] md:text-xs bg-black/60 px-2.5 md:px-3 py-0.5 md:py-1 rounded-full border border-white/10 backdrop-blur-sm">
                                                 <Award className="size-3 md:size-4 text-yellow-400" />
-                                                <span>{movie.vote_average.toFixed(1)} Score</span>
+                                                <span>{movie.vote_average.toFixed(1)} Archive Grade</span>
                                             </div>
                                         </div>
                                         
@@ -130,7 +134,7 @@ export default function HeroSection() {
                                             <Button 
                                                 size="lg"
                                                 className="bg-primary hover:bg-primary/90 text-white font-black rounded-full px-6 md:px-10 h-12 md:h-16 shadow-2xl transition-all hover:scale-105 text-xs md:text-lg flex items-center gap-2 md:gap-3" 
-                                                onClick={(e) => handlePlayTrailer(e, movie.trailerUrl)}
+                                                onClick={() => handlePlayNow(movie)}
                                             >
                                                 <Play className="size-4 md:size-5 fill-current" /> Start Watching
                                             </Button>
