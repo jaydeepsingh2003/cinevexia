@@ -161,14 +161,16 @@ export function VideoPlayer() {
       );
     }
 
+    // Standard vidsrc.wtf endpoints for high-fidelity merging
+    const baseUrl = server === 1 ? 'https://vidsrc.wtf/embed' : 'https://vidsrc.xyz/embed';
     const url = activeMedia.type === 'movie' 
-      ? `https://vidsrc.wtf/api/1/movie/?id=${activeMedia.id}`
-      : `https://vidsrc.wtf/api/${server}/tv/?id=${activeMedia.id}&s=${activeMedia.season || 1}&e=${activeMedia.episode || 1}`;
+      ? `${baseUrl}/movie/${activeMedia.id}`
+      : `${baseUrl}/tv/${activeMedia.id}/${activeMedia.season || 1}/${activeMedia.episode || 1}`;
 
     return (
       <div className="relative w-full h-full overflow-hidden bg-black flex items-center justify-center">
-        {/* Cinematic Zoom: Scale the iframe to push native vidsrc controls off-screen */}
-        <div className="w-full h-full scale-[1.12] transition-transform duration-700">
+        {/* Master Handshake Zoom: Surgical 1.08 scale to hide source UI elements */}
+        <div className="w-full h-full scale-[1.08] transition-transform duration-700">
             <iframe
               src={url}
               width="100%"
@@ -177,8 +179,8 @@ export function VideoPlayer() {
               onLoad={() => setIsIframeLoading(false)}
               allowFullScreen
               allow="autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-              referrerPolicy="no-referrer"
               className="w-full h-full bg-black"
+              sandbox="allow-forms allow-pointer-lock allow-same-origin allow-scripts"
             ></iframe>
         </div>
       </div>
@@ -199,9 +201,9 @@ export function VideoPlayer() {
                 {renderContent()}
             </div>
 
-            {/* Interaction Layer (Pointer Hijack) */}
+            {/* Interaction Surface - Pointer events handled carefully to allow video start */}
             <div 
-                className="absolute inset-0 z-20 cursor-none pointer-events-auto"
+                className="absolute inset-0 z-20 pointer-events-auto bg-transparent cursor-none"
                 onClick={handleSurfaceClick}
                 onPointerMove={handleInteraction}
             />
@@ -233,7 +235,7 @@ export function VideoPlayer() {
                 </div>
             )}
 
-            {/* MX Player Premium Controls Overlay */}
+            {/* Elite MX Player Controls Overlay */}
             <div className={cn(
                 "absolute inset-0 z-40 pointer-events-none transition-opacity duration-700",
                 showControls ? "opacity-100" : "opacity-0"
@@ -317,8 +319,7 @@ export function VideoPlayer() {
                             </div>
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-4">
-                                    <span className="text-xs font-black text-white font-mono">24:12</span>
-                                    <span className="text-xs font-black text-white/30 font-mono">/ 02:14:05</span>
+                                    <span className="text-xs font-black text-white font-mono">Archive Synchronized</span>
                                 </div>
                                 <div className="flex items-center gap-4">
                                     <button onClick={toggleFullScreen} className="text-white/60 hover:text-primary transition-colors">
@@ -331,19 +332,16 @@ export function VideoPlayer() {
                         {/* Technical Status Line */}
                         <div className="flex items-center justify-between border-t border-white/5 pt-6">
                             <div className="flex items-center gap-4">
-                                <div className="flex items-center gap-2">
-                                    <CinevexiaLogo className="size-4" />
-                                    <span className="text-[10px] font-black text-white/60 uppercase tracking-[0.3em]">CINEVEXIA // ARCHIVE NODE 0{server}</span>
+                                <div className="flex items-center gap-3">
+                                    <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">CINEVEXIA // ARCHIVE NODE 0{server}</span>
+                                    <Separator orientation="vertical" className="h-3 bg-white/20" />
+                                    <Badge variant="outline" className="text-[8px] font-black uppercase border-white/20 text-muted-foreground px-2">4K ULTRA</Badge>
                                 </div>
                                 <Separator orientation="vertical" className="h-3 bg-white/20" />
                                 <div className="flex items-center gap-2">
                                     <ShieldCheck className="size-3.5 text-green-400" />
                                     <span className="text-[9px] font-black text-green-400 uppercase tracking-widest">Master Protocol Verified</span>
                                 </div>
-                            </div>
-                            <div className="flex items-center gap-3">
-                                <Badge className="bg-white/10 text-white font-black uppercase text-[8px] px-2 rounded-sm">HEVC Main 10</Badge>
-                                <Badge className="bg-white/10 text-white font-black uppercase text-[8px] px-2 rounded-sm">4K Ultra HD</Badge>
                             </div>
                         </div>
                     </div>
@@ -394,7 +392,6 @@ export function VideoPlayer() {
                     </header>
 
                     <div className="space-y-10">
-                        {/* Node Switcher Protocol */}
                         <div className="space-y-4">
                             <div className="flex items-center gap-2 text-primary">
                                 <Zap className="size-4" />
@@ -412,14 +409,13 @@ export function VideoPlayer() {
                                                 : "bg-white/[0.02] border-white/5 text-muted-foreground hover:bg-white/10"
                                         )}
                                     >
-                                        Archive Node 0{num} {num === 1 ? '(Primary)' : '(Backup)'}
+                                        Archive Node 0{num} {num === 1 ? '(Primary)' : '(Secondary)'}
                                         {server === num && <Check className="size-4" />}
                                     </button>
                                 ))}
                             </div>
                         </div>
 
-                        {/* Technical Intel */}
                         <div className="space-y-4">
                             <div className="flex items-center gap-2 text-muted-foreground">
                                 <Info className="size-4" />

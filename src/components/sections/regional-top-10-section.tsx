@@ -44,7 +44,7 @@ export default function RegionalTop10Section() {
     const activeRegionLabel = REGIONS.find(r => r.code === activeRegion)?.label;
 
     return (
-        <section className="py-16 space-y-12 border-t border-white/5 relative">
+        <section className="py-16 space-y-12 border-t border-white/5 relative overflow-visible">
             <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-8">
                 <div className="flex items-center gap-4">
                     <div className="p-3 bg-red-500/10 rounded-2xl border border-red-500/20 shadow-2xl shadow-red-500/10">
@@ -76,7 +76,7 @@ export default function RegionalTop10Section() {
                 </div>
             </div>
 
-            <div className="min-h-[400px]">
+            <div className="min-h-[400px] relative group/carousel">
                 {isLoading ? (
                     <div className="flex gap-8 overflow-hidden">
                         {[...Array(5)].map((_, i) => (
@@ -116,8 +116,10 @@ export default function RegionalTop10Section() {
                                 </CarouselItem>
                             ))}
                         </CarouselContent>
-                        <CarouselPrevious className="size-16 md:size-20 bg-black/80 border-white/10 text-white hover:bg-primary hover:text-white transition-all shadow-2xl -left-6 md:-left-10" />
-                        <CarouselNext className="size-16 md:size-20 bg-black/80 border-white/10 text-white hover:bg-primary hover:text-white transition-all shadow-2xl -right-6 md:-right-10" />
+                        <div className="hidden md:flex absolute top-1/2 -translate-y-1/2 left-0 right-0 justify-between pointer-events-none z-40">
+                            <CarouselPrevious className="relative left-4 pointer-events-auto size-16 bg-black/80 border-white/10 text-white hover:bg-primary transition-all shadow-2xl opacity-0 group-hover/carousel:opacity-100" />
+                            <CarouselNext className="relative right-4 pointer-events-auto size-16 bg-black/80 border-white/10 text-white hover:bg-primary transition-all shadow-2xl opacity-0 group-hover/carousel:opacity-100" />
+                        </div>
                     </Carousel>
                 )}
             </div>

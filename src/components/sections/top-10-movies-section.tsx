@@ -57,8 +57,8 @@ export default function Top10MoviesSection() {
                 </div>
             </div>
 
-            <div className="relative px-4 md:px-0">
-                <Carousel opts={{ align: 'start', loop: false, dragFree: true }} className="w-full overflow-visible">
+            <div className="relative group/carousel">
+                <Carousel opts={{ align: 'start', loop: false, dragFree: true }} className="w-full">
                     <CarouselContent className="-ml-4 md:-ml-8">
                         {movies.map((movie, index) => (
                             <CarouselItem key={movie.id} className="basis-[85%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 pl-4 md:pl-8">
@@ -91,9 +91,9 @@ export default function Top10MoviesSection() {
                         ))}
                     </CarouselContent>
                     
-                    <div className="hidden md:flex absolute top-1/2 -translate-y-1/2 left-0 right-0 justify-between pointer-events-none px-4 z-40">
-                        <CarouselPrevious className="relative left-0 pointer-events-auto size-16 md:size-20 bg-black/80 border-white/10 text-white hover:bg-primary hover:text-white transition-all shadow-2xl translate-x-[-50%]" />
-                        <CarouselNext className="relative right-0 pointer-events-auto size-16 md:size-20 bg-black/80 border-white/10 text-white hover:bg-primary hover:text-white transition-all shadow-2xl translate-x-[50%]" />
+                    <div className="hidden md:flex absolute top-1/2 -translate-y-1/2 left-0 right-0 justify-between pointer-events-none z-40">
+                        <CarouselPrevious className="relative left-4 pointer-events-auto size-16 bg-black/80 border-white/10 text-white hover:bg-primary transition-all shadow-2xl opacity-0 group-hover/carousel:opacity-100" />
+                        <CarouselNext className="relative right-4 pointer-events-auto size-16 bg-black/80 border-white/10 text-white hover:bg-primary transition-all shadow-2xl opacity-0 group-hover/carousel:opacity-100" />
                     </div>
                 </Carousel>
             </div>
