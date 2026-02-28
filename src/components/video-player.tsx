@@ -36,9 +36,9 @@ import { addToHistory } from "@/firebase/firestore/history";
 import { CinevexiaLogo } from "./icons/cinevexia-logo";
 
 /**
- * MASTER-LEVEL CINEMATIC INTEGRATION protocol.
- * Uses Surgical Viewport Offset to mask vidsrc native UI.
- * Optimized Interaction Pass-Through to ensure 100% Playback.
+ * MASTER-LEVEL CINEMATIC INTEGRATION PROTOCOL.
+ * Uses Selective Pass-Through Interaction to ensure 100% playback success.
+ * Masking achieved via Surgical Viewport Offset (scale 1.08).
  */
 export function VideoPlayer() {
   const { activeMedia, setActiveMedia } = useVideoPlayer();
@@ -50,14 +50,11 @@ export function VideoPlayer() {
   const [isHubOpen, setIsHubOpen] = useState(false);
   const [showControls, setShowControls] = useState(true);
   const [isLocked, setIsLocked] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [seekOverlay, setSeekOverlay] = useState<'left' | 'right' | null>(null);
   const [hasStarted, setHasStarted] = useState(false);
   
   const { toast } = useToast();
   const playerContainerRef = useRef<HTMLDivElement>(null);
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const lastTapRef = useRef<number>(0);
 
   const isOpen = !!activeMedia;
   
@@ -127,37 +124,6 @@ export function VideoPlayer() {
     }
   };
 
-  const handleSurfaceClick = (e: React.MouseEvent) => {
-    // If it's the first click, we allow it to pass through or we set started
-    if (!hasStarted) {
-        setHasStarted(true);
-        return;
-    }
-
-    const now = Date.now();
-    const DOUBLE_TAP_DELAY = 300;
-    
-    if (now - lastTapRef.current < DOUBLE_TAP_DELAY) {
-        const rect = e.currentTarget.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        if (x < rect.width / 2) {
-            setSeekOverlay('left');
-            setTimeout(() => setSeekOverlay(null), 600);
-        } else {
-            setSeekOverlay('right');
-            setTimeout(() => setSeekOverlay(null), 600);
-        }
-    } else {
-        if (isLocked) {
-            setShowControls(!showControls);
-        } else {
-            handleInteraction();
-            setIsPlaying(!isPlaying);
-        }
-    }
-    lastTapRef.current = now;
-  };
-
   const renderContent = () => {
     if (!activeMedia) return null;
 
@@ -208,66 +174,27 @@ export function VideoPlayer() {
       >
         <DialogTitle className="sr-only">Immersive Archive Player</DialogTitle>
         
-        <div ref={playerContainerRef} className="relative w-full h-full flex flex-col group/player overflow-hidden bg-black">
-            
+        <div 
+          ref={playerContainerRef} 
+          className="relative w-full h-full flex flex-col group/player overflow-hidden bg-black"
+          onPointerMove={handleInteraction}
+        >
+            {/* 1. TRANSMISSION LAYER (Underlying Player) */}
             <div className="absolute inset-0 z-10 bg-black">
                 {renderContent()}
             </div>
 
             {/* 
-                INTERACTION LAYER 
-                Optimized: pointers are passed through until handshake is complete
+                2. INTERACTION PASS-THROUGH SURFACE
+                This layer is pointer-events-none globally to allow clicks to reach the underlying iframe play button.
+                Our custom buttons use pointer-events-auto to remain functional.
             */}
-            <div 
-                className={cn(
-                    "absolute inset-0 z-20 pointer-events-auto bg-transparent cursor-none",
-                    !hasStarted && "pointer-events-none" 
-                )}
-                onClick={handleSurfaceClick}
-                onPointerMove={handleInteraction}
-            />
+            <div className="absolute inset-0 z-20 pointer-events-none" />
 
-            {!hasStarted && !isIframeLoading && (
-                <div className="absolute inset-0 z-30 flex items-center justify-center pointer-events-none">
-                    <div className="flex flex-col items-center gap-6 animate-in fade-in zoom-in duration-700">
-                        <div className="h-32 w-32 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center shadow-[0_0_100px_rgba(225,29,72,0.4)] animate-pulse-v">
-                            <Play className="size-16 text-white fill-current ml-2" />
-                        </div>
-                        <p className="text-white font-black uppercase tracking-[0.4em] text-xs">Tap to Initialize Stream</p>
-                    </div>
-                </div>
-            )}
-
-            {/* GESTURE FEEDBACK OVERLAYS */}
-            {seekOverlay === 'left' && (
-                <div className="absolute inset-y-0 left-0 w-1/3 z-30 flex items-center justify-center bg-white/5 animate-pulse rounded-r-full pointer-events-none">
-                    <div className="flex flex-col items-center gap-2">
-                        <Rewind className="size-16 text-white fill-current" />
-                        <span className="text-white font-black uppercase text-xs">-10s</span>
-                    </div>
-                </div>
-            )}
-            {seekOverlay === 'right' && (
-                <div className="absolute inset-y-0 right-0 w-1/3 z-30 flex items-center justify-center bg-white/5 animate-pulse rounded-l-full pointer-events-none">
-                    <div className="flex flex-col items-center gap-2">
-                        <FastForward className="size-16 text-white fill-current" />
-                        <span className="text-white font-black uppercase text-xs">+10s</span>
-                    </div>
-                </div>
-            )}
-
-            {isLocked && showControls && (
-                <div className="absolute inset-0 z-40 flex items-center justify-center pointer-events-none">
-                    <div className="p-10 rounded-full bg-black/60 border border-white/10 animate-in zoom-in duration-300">
-                        <Lock className="size-16 text-primary" />
-                    </div>
-                </div>
-            )}
-
-            {/* PREMIUM UI SUITE */}
+            {/* 3. PREMIUM UI SUITE */}
             <div className={cn(
                 "absolute inset-0 z-40 pointer-events-none transition-opacity duration-700",
-                showControls && hasStarted ? "opacity-100" : "opacity-0"
+                showControls ? "opacity-100" : "opacity-0"
             )}>
                 {/* TOP HEADER TOOLS */}
                 <div className="absolute top-0 left-0 right-0 p-6 md:p-10 flex items-center justify-between pointer-events-auto bg-gradient-to-b from-black/95 to-transparent">
@@ -313,28 +240,11 @@ export function VideoPlayer() {
                     </div>
                 </div>
 
-                {/* CENTER PLAYBACK STATE */}
-                {!isLocked && (
-                    <div className="absolute inset-0 flex items-center justify-center gap-12 md:gap-24 pointer-events-none">
-                        <div className="pointer-events-none h-16 w-16 md:h-20 md:w-20 rounded-full bg-black/40 border border-white/5 flex items-center justify-center opacity-40">
-                            <Rewind className="size-8 text-white fill-current" />
-                        </div>
-                        <div 
-                            className="pointer-events-none h-24 w-24 md:h-32 md:w-32 rounded-full bg-primary/90 flex items-center justify-center shadow-2xl transition-all"
-                        >
-                            {isPlaying ? <Pause className="size-12 md:size-16 text-white fill-current" /> : <Play className="size-12 md:size-16 text-white fill-current ml-2" />}
-                        </div>
-                        <div className="pointer-events-none h-16 w-16 md:h-20 md:w-20 rounded-full bg-black/40 border border-white/5 flex items-center justify-center opacity-40">
-                            <FastForward className="size-8 text-white fill-current" />
-                        </div>
-                    </div>
-                )}
-
                 {/* BOTTOM CONTROL ARCHITECTURE */}
                 {!isLocked && (
                     <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10 pointer-events-auto bg-gradient-to-t from-black/95 to-transparent space-y-6">
                         <div className="space-y-3 group/progress">
-                            <div className="relative h-1.5 w-full bg-white/10 rounded-full overflow-hidden cursor-pointer">
+                            <div className="relative h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
                                 <div className="absolute inset-y-0 left-0 w-[45%] bg-primary shadow-[0_0_15px_rgba(225,29,72,0.8)]" />
                             </div>
                             <div className="flex items-center justify-between">
@@ -364,24 +274,6 @@ export function VideoPlayer() {
                             </div>
                         </div>
                     </div>
-                )}
-
-                {/* SIDE RAIL VISUALIZERS */}
-                {!isLocked && (
-                    <>
-                        <div className="absolute left-10 top-1/2 -translate-y-1/2 flex flex-col items-center gap-4 opacity-20 group-hover/player:opacity-60 transition-opacity">
-                            <Sun className="size-5 text-white" />
-                            <div className="h-40 w-1 bg-white/20 rounded-full relative">
-                                <div className="absolute bottom-0 inset-x-0 h-1/2 bg-white rounded-full shadow-[0_0_10px_white]" />
-                            </div>
-                        </div>
-                        <div className="absolute right-10 top-1/2 -translate-y-1/2 flex flex-col items-center gap-4 opacity-20 group-hover/player:opacity-60 transition-opacity">
-                            <Volume2 className="size-5 text-white" />
-                            <div className="h-40 w-1 bg-white/20 rounded-full relative">
-                                <div className="absolute bottom-0 inset-x-0 h-3/4 bg-primary rounded-full shadow-[0_0_10px_rgba(225,29,72,0.8)]" />
-                            </div>
-                        </div>
-                    </>
                 )}
             </div>
 

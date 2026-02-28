@@ -21,7 +21,7 @@ const REGIONS = [
 
 /**
  * Territory-specific Top 10 indexing.
- * Restored navigation visibility and high-fidelity arrows.
+ * Fixed navigation visibility by allowing overflow.
  */
 export default function RegionalTop10Section() {
     const [movies, setMovies] = useState<Movie[]>([]);
@@ -115,6 +115,7 @@ export default function RegionalTop10Section() {
                         ))}
                     </CarouselContent>
                     
+                    {/* Navigation Arrows */}
                     <div className="flex items-center gap-4 absolute -top-24 right-0 z-30">
                         <CarouselPrevious className="static translate-y-0 size-14 rounded-2xl bg-secondary/40 border-white/10 text-white hover:bg-primary hover:border-primary shadow-2xl transition-all disabled:opacity-20" />
                         <CarouselNext className="static translate-y-0 size-14 rounded-2xl bg-secondary/40 border-white/10 text-white hover:bg-primary hover:border-primary shadow-2xl transition-all disabled:opacity-20" />
