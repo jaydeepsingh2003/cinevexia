@@ -14,6 +14,10 @@ import { useFirestore } from "@/firebase";
 import { addToHistory } from "@/firebase/firestore/history";
 import { CinevexiaLogo } from "./icons/cinevexia-logo";
 
+/**
+ * Ultimate Master-Level Immersive Player Architecture
+ * Designed for True Edge-to-Edge playback with MX Premium interaction logic.
+ */
 export function VideoPlayer() {
   const { activeMedia, setActiveMedia } = useVideoPlayer();
   const { user } = useUser();
