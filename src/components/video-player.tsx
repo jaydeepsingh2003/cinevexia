@@ -123,7 +123,6 @@ export function VideoPlayer() {
     const DOUBLE_TAP_DELAY = 300;
     
     if (now - lastTapRef.current < DOUBLE_TAP_DELAY) {
-        // Double Tap logic
         const rect = e.currentTarget.getBoundingClientRect();
         const x = e.clientX - rect.left;
         if (x < rect.width / 2) {
@@ -134,7 +133,6 @@ export function VideoPlayer() {
             setTimeout(() => setSeekOverlay(null), 600);
         }
     } else {
-        // Single Tap logic
         if (isLocked) {
             setShowControls(!showControls);
         } else {
@@ -163,26 +161,26 @@ export function VideoPlayer() {
       );
     }
 
-    // Node 1 & 2 Protocol with Cinematic Crop (to hide source UI)
     const url = activeMedia.type === 'movie' 
-      ? `https://vidsrc.wtf/api/${server}/movie/?id=${activeMedia.id}`
+      ? `https://vidsrc.wtf/api/1/movie/?id=${activeMedia.id}`
       : `https://vidsrc.wtf/api/${server}/tv/?id=${activeMedia.id}&s=${activeMedia.season || 1}&e=${activeMedia.episode || 1}`;
 
     return (
-      <div className="relative w-full h-full overflow-hidden">
-        <iframe
-          src={url}
-          width="100%"
-          height="105%"
-          style={{ top: "-2.5%", position: "absolute" }}
-          frameBorder="0"
-          onLoad={() => setIsIframeLoading(false)}
-          allowFullScreen
-          allow="autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-          referrerPolicy="no-referrer"
-          sandbox="allow-forms allow-pointer-lock allow-same-origin allow-scripts"
-          className="w-full bg-black"
-        ></iframe>
+      <div className="relative w-full h-full overflow-hidden bg-black flex items-center justify-center">
+        {/* Cinematic Zoom: Scale the iframe to push native vidsrc controls off-screen */}
+        <div className="w-full h-full scale-[1.12] transition-transform duration-700">
+            <iframe
+              src={url}
+              width="100%"
+              height="100%"
+              frameBorder="0"
+              onLoad={() => setIsIframeLoading(false)}
+              allowFullScreen
+              allow="autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              referrerPolicy="no-referrer"
+              className="w-full h-full bg-black"
+            ></iframe>
+        </div>
       </div>
     );
   };
@@ -203,7 +201,7 @@ export function VideoPlayer() {
 
             {/* Interaction Layer (Pointer Hijack) */}
             <div 
-                className="absolute inset-0 z-20 cursor-none"
+                className="absolute inset-0 z-20 cursor-none pointer-events-auto"
                 onClick={handleSurfaceClick}
                 onPointerMove={handleInteraction}
             />
@@ -212,7 +210,7 @@ export function VideoPlayer() {
             {seekOverlay === 'left' && (
                 <div className="absolute inset-y-0 left-0 w-1/3 z-30 flex items-center justify-center bg-white/5 animate-pulse rounded-r-full pointer-events-none">
                     <div className="flex flex-col items-center gap-2">
-                        <Rewind className="size-12 text-white fill-current" />
+                        <Rewind className="size-16 text-white fill-current" />
                         <span className="text-white font-black uppercase text-xs">-10s</span>
                     </div>
                 </div>
@@ -220,7 +218,7 @@ export function VideoPlayer() {
             {seekOverlay === 'right' && (
                 <div className="absolute inset-y-0 right-0 w-1/3 z-30 flex items-center justify-center bg-white/5 animate-pulse rounded-l-full pointer-events-none">
                     <div className="flex flex-col items-center gap-2">
-                        <FastForward className="size-12 text-white fill-current" />
+                        <FastForward className="size-16 text-white fill-current" />
                         <span className="text-white font-black uppercase text-xs">+10s</span>
                     </div>
                 </div>
@@ -229,7 +227,7 @@ export function VideoPlayer() {
             {/* Lock Status Indicator */}
             {isLocked && showControls && (
                 <div className="absolute inset-0 z-40 flex items-center justify-center pointer-events-none">
-                    <div className="p-10 rounded-full bg-black/40 border border-white/10 animate-in zoom-in duration-300">
+                    <div className="p-10 rounded-full bg-black/60 border border-white/10 animate-in zoom-in duration-300">
                         <Lock className="size-16 text-primary" />
                     </div>
                 </div>
@@ -242,7 +240,7 @@ export function VideoPlayer() {
             )}>
                 
                 {/* Top Interaction Tier */}
-                <div className="absolute top-0 left-0 right-0 p-6 md:p-10 flex items-center justify-between pointer-events-auto bg-gradient-to-b from-black/90 to-transparent">
+                <div className="absolute top-0 left-0 right-0 p-6 md:p-10 flex items-center justify-between pointer-events-auto bg-gradient-to-b from-black/95 to-transparent">
                     <div className="flex items-center gap-6">
                         <Button 
                             variant="ghost" 
@@ -253,8 +251,8 @@ export function VideoPlayer() {
                             <ChevronLeft className="size-6" />
                         </Button>
                         {!isLocked && (
-                            <div className="space-y-0.5 animate-in slide-in-from-left-4 duration-500">
-                                <p className="text-[9px] font-black text-primary uppercase tracking-[0.4em] leading-none">Transmission Node 0{server}</p>
+                            <div className="space-y-0.5">
+                                <p className="text-[9px] font-black text-primary uppercase tracking-[0.4em] leading-none">UHD Node 0{server}</p>
                                 <h3 className="text-xl md:text-2xl font-headline font-black text-white uppercase tracking-tighter truncate max-w-[200px] sm:max-w-md">
                                     {activeMedia?.title || "Archive Title"}
                                 </h3>
@@ -351,19 +349,19 @@ export function VideoPlayer() {
                     </div>
                 )}
 
-                {/* Side Rails Indicators (Visual Simulation) */}
+                {/* Side Rails Indicators */}
                 {!isLocked && (
                     <>
                         <div className="absolute left-10 top-1/2 -translate-y-1/2 flex flex-col items-center gap-4 opacity-20 group-hover/player:opacity-60 transition-opacity">
                             <Sun className="size-5 text-white" />
                             <div className="h-40 w-1 bg-white/20 rounded-full relative">
-                                <div className="absolute bottom-0 inset-x-0 h-1/2 bg-white rounded-full" />
+                                <div className="absolute bottom-0 inset-x-0 h-1/2 bg-white rounded-full shadow-[0_0_10px_white]" />
                             </div>
                         </div>
                         <div className="absolute right-10 top-1/2 -translate-y-1/2 flex flex-col items-center gap-4 opacity-20 group-hover/player:opacity-60 transition-opacity">
                             <Volume2 className="size-5 text-white" />
                             <div className="h-40 w-1 bg-white/20 rounded-full relative">
-                                <div className="absolute bottom-0 inset-x-0 h-3/4 bg-primary rounded-full" />
+                                <div className="absolute bottom-0 inset-x-0 h-3/4 bg-primary rounded-full shadow-[0_0_10px_rgba(225,29,72,0.8)]" />
                             </div>
                         </div>
                     </>
@@ -372,10 +370,10 @@ export function VideoPlayer() {
 
             {/* Archive Hub (Sliding Settings) */}
             <div className={cn(
-                "absolute top-0 right-0 bottom-0 w-full sm:w-[400px] z-[60] transition-all duration-700 ease-expo transform",
+                "absolute top-0 right-0 bottom-0 w-full sm:w-[400px] z-[60] transition-transform duration-700 ease-in-out transform pointer-events-auto",
                 isHubOpen ? "translate-x-0" : "translate-x-full"
             )}>
-                <div className="h-full bg-black border-l border-white/10 p-8 md:p-12 flex flex-col gap-12 overflow-y-auto no-scrollbar shadow-[-50px_0_100px_rgba(0,0,0,0.8)]">
+                <div className="h-full bg-[#0A0A0C] border-l border-white/10 p-8 md:p-12 flex flex-col gap-12 overflow-y-auto no-scrollbar shadow-[-50px_0_100px_rgba(0,0,0,0.9)]">
                     
                     <header className="flex items-center justify-between">
                         <div className="space-y-1">
@@ -421,7 +419,7 @@ export function VideoPlayer() {
                             </div>
                         </div>
 
-                        {/* Audio & Visual Intel */}
+                        {/* Technical Intel */}
                         <div className="space-y-4">
                             <div className="flex items-center gap-2 text-muted-foreground">
                                 <Info className="size-4" />
@@ -433,9 +431,9 @@ export function VideoPlayer() {
                                     <p className="text-[10px] text-white font-bold uppercase tracking-tighter">HLS // Secure Handshake</p>
                                 </div>
                                 <div className="space-y-1">
-                                    <p className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">Regional Audio</p>
+                                    <p className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">UI Status</p>
                                     <p className="text-[10px] text-white font-bold leading-relaxed uppercase tracking-tighter">
-                                        Native source controls bypassed for elite CINEVEXIA overlay.
+                                        Native source UI is surgically masked. Elite CINEVEXIA overlay is active.
                                     </p>
                                 </div>
                             </div>
