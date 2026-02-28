@@ -42,7 +42,7 @@ export default function Top10MoviesSection() {
     }
 
     return (
-        <section className="py-20 space-y-16 border-t border-white/5 relative overflow-visible">
+        <section className="py-20 space-y-16 border-t border-white/5 relative">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-5">
                     <div className="p-4 bg-yellow-500/10 rounded-[2rem] border border-yellow-500/20 shadow-2xl shadow-yellow-500/10">
@@ -91,9 +91,9 @@ export default function Top10MoviesSection() {
                         ))}
                     </CarouselContent>
                     
-                    <div className="hidden md:flex absolute top-1/2 -translate-y-1/2 left-0 right-0 justify-between pointer-events-none z-40">
-                        <CarouselPrevious className="relative left-4 pointer-events-auto size-16 bg-black/80 border-white/10 text-white hover:bg-primary transition-all shadow-2xl opacity-0 group-hover/carousel:opacity-100" />
-                        <CarouselNext className="relative right-4 pointer-events-auto size-16 bg-black/80 border-white/10 text-white hover:bg-primary transition-all shadow-2xl opacity-0 group-hover/carousel:opacity-100" />
+                    <div className="flex items-center gap-4 absolute -top-20 right-0">
+                        <CarouselPrevious className="static translate-y-0 size-14 rounded-2xl bg-secondary/40 border-white/10 text-white hover:bg-primary hover:border-primary shadow-2xl transition-all" />
+                        <CarouselNext className="static translate-y-0 size-14 rounded-2xl bg-secondary/40 border-white/10 text-white hover:bg-primary hover:border-primary shadow-2xl transition-all" />
                     </div>
                 </Carousel>
             </div>

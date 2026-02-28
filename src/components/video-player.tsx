@@ -161,16 +161,14 @@ export function VideoPlayer() {
       );
     }
 
-    // Standard vidsrc.wtf endpoints for high-fidelity merging
     const baseUrl = server === 1 ? 'https://vidsrc.wtf/embed' : 'https://vidsrc.xyz/embed';
     const url = activeMedia.type === 'movie' 
       ? `${baseUrl}/movie/${activeMedia.id}`
       : `${baseUrl}/tv/${activeMedia.id}/${activeMedia.season || 1}/${activeMedia.episode || 1}`;
 
     return (
-      <div className="relative w-full h-full overflow-hidden bg-black flex items-center justify-center">
-        {/* Master Handshake Zoom: Surgical 1.08 scale to hide source UI elements */}
-        <div className="w-full h-full scale-[1.08] transition-transform duration-700">
+      <div className="surgical-viewport">
+        <div className="source-engine">
             <iframe
               src={url}
               width="100%"
@@ -196,19 +194,16 @@ export function VideoPlayer() {
         
         <div ref={playerContainerRef} className="relative w-full h-full flex flex-col group/player overflow-hidden bg-black">
             
-            {/* Master Transmission Engine */}
             <div className="absolute inset-0 z-10 bg-black">
                 {renderContent()}
             </div>
 
-            {/* Interaction Surface - Pointer events handled carefully to allow video start */}
             <div 
                 className="absolute inset-0 z-20 pointer-events-auto bg-transparent cursor-none"
                 onClick={handleSurfaceClick}
                 onPointerMove={handleInteraction}
             />
 
-            {/* Seek Feedback Overlays */}
             {seekOverlay === 'left' && (
                 <div className="absolute inset-y-0 left-0 w-1/3 z-30 flex items-center justify-center bg-white/5 animate-pulse rounded-r-full pointer-events-none">
                     <div className="flex flex-col items-center gap-2">
@@ -226,7 +221,6 @@ export function VideoPlayer() {
                 </div>
             )}
 
-            {/* Lock Status Indicator */}
             {isLocked && showControls && (
                 <div className="absolute inset-0 z-40 flex items-center justify-center pointer-events-none">
                     <div className="p-10 rounded-full bg-black/60 border border-white/10 animate-in zoom-in duration-300">
@@ -235,13 +229,10 @@ export function VideoPlayer() {
                 </div>
             )}
 
-            {/* Elite MX Player Controls Overlay */}
             <div className={cn(
                 "absolute inset-0 z-40 pointer-events-none transition-opacity duration-700",
                 showControls ? "opacity-100" : "opacity-0"
             )}>
-                
-                {/* Top Interaction Tier */}
                 <div className="absolute top-0 left-0 right-0 p-6 md:p-10 flex items-center justify-between pointer-events-auto bg-gradient-to-b from-black/95 to-transparent">
                     <div className="flex items-center gap-6">
                         <Button 
@@ -291,7 +282,6 @@ export function VideoPlayer() {
                     </div>
                 </div>
 
-                {/* Center Control Tier */}
                 {!isLocked && (
                     <div className="absolute inset-0 flex items-center justify-center gap-12 md:gap-24 pointer-events-none">
                         <div className="pointer-events-auto h-16 w-16 md:h-20 md:w-20 rounded-full bg-black/40 border border-white/5 flex items-center justify-center opacity-40 hover:opacity-100 transition-opacity cursor-pointer active:scale-95">
@@ -309,10 +299,8 @@ export function VideoPlayer() {
                     </div>
                 )}
 
-                {/* Bottom Interaction Tier */}
                 {!isLocked && (
                     <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10 pointer-events-auto bg-gradient-to-t from-black/95 to-transparent space-y-6">
-                        {/* Progress Architecture */}
                         <div className="space-y-3 group/progress">
                             <div className="relative h-1.5 w-full bg-white/10 rounded-full overflow-hidden cursor-pointer">
                                 <div className="absolute inset-y-0 left-0 w-[45%] bg-primary shadow-[0_0_15px_rgba(225,29,72,0.8)]" />
@@ -329,7 +317,6 @@ export function VideoPlayer() {
                             </div>
                         </div>
 
-                        {/* Technical Status Line */}
                         <div className="flex items-center justify-between border-t border-white/5 pt-6">
                             <div className="flex items-center gap-4">
                                 <div className="flex items-center gap-3">
@@ -347,7 +334,6 @@ export function VideoPlayer() {
                     </div>
                 )}
 
-                {/* Side Rails Indicators */}
                 {!isLocked && (
                     <>
                         <div className="absolute left-10 top-1/2 -translate-y-1/2 flex flex-col items-center gap-4 opacity-20 group-hover/player:opacity-60 transition-opacity">
@@ -366,7 +352,6 @@ export function VideoPlayer() {
                 )}
             </div>
 
-            {/* Archive Hub (Sliding Settings) */}
             <div className={cn(
                 "absolute top-0 right-0 bottom-0 w-full sm:w-[400px] z-[60] transition-transform duration-700 ease-in-out transform pointer-events-auto",
                 isHubOpen ? "translate-x-0" : "translate-x-full"
@@ -424,12 +409,12 @@ export function VideoPlayer() {
                             <div className="p-6 bg-white/[0.02] border border-white/5 rounded-3xl space-y-4">
                                 <div className="space-y-1">
                                     <p className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">Transmission Protocol</p>
-                                    <p className="text-[10px] text-white font-bold uppercase tracking-tighter">HLS // Secure Handshake</p>
+                                    <p className="text-[10px] text-white font-bold uppercase tracking-tighter">Surgical Viewport Offset Active</p>
                                 </div>
                                 <div className="space-y-1">
-                                    <p className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">UI Status</p>
+                                    <p className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">Identity Sync</p>
                                     <p className="text-[10px] text-white font-bold leading-relaxed uppercase tracking-tighter">
-                                        Native source UI is surgically masked. Elite CINEVEXIA overlay is active.
+                                        Source UI is physically cropped off-screen. CINEVEXIA controls are primary.
                                     </p>
                                 </div>
                             </div>
@@ -439,14 +424,13 @@ export function VideoPlayer() {
                     <footer className="mt-auto pt-10 border-t border-white/5 flex items-center justify-between opacity-40">
                         <div className="flex items-center gap-2">
                             <ShieldCheck className="size-4 text-muted-foreground" />
-                            <span className="text-[8px] font-black uppercase tracking-[0.4em] text-muted-foreground">Core v2.5 // Secure</span>
+                            <span className="text-[8px] font-black uppercase tracking-[0.4em] text-muted-foreground">Core v3.0 // Secure</span>
                         </div>
                         <div className="size-6 grayscale opacity-50"><CinevexiaLogo /></div>
                     </footer>
                 </div>
             </div>
 
-            {/* Master Loading Sequence */}
             {isIframeLoading && (
                 <div className="absolute inset-0 z-[70] bg-black flex flex-col items-center justify-center gap-10">
                     <div className="relative size-24 md:size-32">
