@@ -1,11 +1,10 @@
-
 "use client";
 
 import { useMemo, useRef, useEffect, memo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
-import { Play, Bookmark, Star, Info, Clapperboard } from 'lucide-react';
+import { Play, Bookmark, Star, Info, ShieldCheck } from 'lucide-react';
 import { useVideoPlayer } from '@/context/video-provider';
 import { Button } from './ui/button';
 import { useUser } from '@/firebase/auth/auth-client';
@@ -23,7 +22,6 @@ interface MovieCardProps {
   posterUrl: string | null;
   overview?: string;
   poster_path?: string | null;
-  trailerUrl?: string;
   className?: string;
 }
 
@@ -44,46 +42,19 @@ export const MovieCard = memo(function MovieCard({ id, title, posterUrl, classNa
 
   useEffect(() => {
     if (isMobile || !cardRef.current) return;
-
     const card = cardRef.current;
     
-    const onMouseMove = (e: MouseEvent) => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
-      
-      const rotateX = ((y - centerY) / centerY) * -12;
-      const rotateY = ((x - centerX) / centerX) * 12;
-
-      gsap.to(card, {
-        rotationX: rotateX,
-        rotationY: rotateY,
-        scale: 1.05,
-        duration: 0.2,
-        ease: 'power2.out',
-        transformPerspective: 1000,
-        force3D: true,
-        overwrite: 'auto'
-      });
+    const onMouseEnter = () => {
+      gsap.to(card, { scale: 1.08, y: -10, duration: 0.4, ease: 'power3.out' });
     };
-
     const onMouseLeave = () => {
-      gsap.to(card, {
-        rotationX: 0,
-        rotationY: 0,
-        scale: 1,
-        duration: 0.4,
-        ease: 'power3.out',
-        force3D: true
-      });
+      gsap.to(card, { scale: 1, y: 0, duration: 0.4, ease: 'power3.out' });
     };
 
-    card.addEventListener('mousemove', onMouseMove, { passive: true });
-    card.addEventListener('mouseleave', onMouseLeave, { passive: true });
+    card.addEventListener('mouseenter', onMouseEnter);
+    card.addEventListener('mouseleave', onMouseLeave);
     return () => {
-      card.removeEventListener('mousemove', onMouseMove);
+      card.removeEventListener('mouseenter', onMouseEnter);
       card.removeEventListener('mouseleave', onMouseLeave);
     };
   }, [isMobile]);
@@ -117,7 +88,7 @@ export const MovieCard = memo(function MovieCard({ id, title, posterUrl, classNa
       <div 
         ref={cardRef}
         className={cn(
-          "relative aspect-[2/3] w-full overflow-hidden rounded-2xl bg-secondary transition-all duration-300 hover:shadow-[0_20px_50px_rgba(225,29,72,0.4)] cursor-pointer border border-white/10 preserve-3d will-change-transform active:scale-95 active:brightness-110", 
+          "relative aspect-[2/3] w-full overflow-hidden rounded-2xl bg-[#0A0A0C] transition-shadow duration-500 hover:shadow-[0_30px_60px_rgba(0,0,0,0.8)] cursor-pointer border border-white/5 active:scale-95 active:brightness-110", 
           className
         )}
       >
@@ -125,35 +96,37 @@ export const MovieCard = memo(function MovieCard({ id, title, posterUrl, classNa
           <Image src={posterUrl} alt={title} fill className="object-cover" sizes="(max-width: 768px) 50vw, 25vw" quality={85} unoptimized />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center">
-            <Clapperboard className="w-12 h-12 text-muted-foreground/30 mb-2" />
-            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{title}</span>
+            <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{title}</span>
           </div>
         )}
 
         <div className={cn(
-          "absolute inset-0 bg-gradient-to-t from-black/95 via-black/10 to-transparent transition-opacity duration-300 z-10",
+          "absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent transition-opacity duration-500 z-10",
           isMobile ? "opacity-100" : "opacity-0 group-hover:opacity-100"
         )}>
-          <div className="absolute top-3 right-3 flex flex-col gap-2 z-20">
-            <Button variant="secondary" size="icon" className={cn("h-8 w-8 rounded-full glass-card border-none shadow-lg transition-all active:scale-90", isSaved ? "bg-primary text-white" : "bg-black/40 hover:bg-primary")} onClick={handleToggleSave} disabled={isSavedLoading}>
-              <Bookmark className={cn("size-3.5", isSaved && "fill-current")} />
+          <div className="absolute top-4 right-4 flex flex-col gap-3 z-20">
+            <Button variant="secondary" size="icon" className={cn("h-10 w-10 rounded-xl bg-black/60 border border-white/10 shadow-2xl transition-all active:scale-90", isSaved ? "text-primary" : "text-white hover:bg-primary")} onClick={handleToggleSave} disabled={isSavedLoading}>
+              <Bookmark className={cn("size-5", isSaved && "fill-current")} />
             </Button>
-            <div className="h-8 w-8 rounded-full glass-card bg-black/40 hover:bg-yellow-500 border-none shadow-lg flex items-center justify-center transition-colors active:scale-90">
-              <Info className="size-3.5" />
+            <div className="h-10 w-10 rounded-xl bg-black/60 border border-white/10 text-white hover:bg-primary transition-all flex items-center justify-center shadow-2xl active:scale-90">
+              <Info className="size-5" />
             </div>
           </div>
 
           <div className="absolute inset-0 flex items-center justify-center z-10">
-            <div className="h-14 w-14 md:h-18 md:w-18 rounded-full bg-primary/95 flex items-center justify-center shadow-2xl scale-90 md:scale-75 group-hover:scale-100 transition-all duration-300 cursor-pointer active:scale-110" onClick={handlePlayNow}>
-                <Play className="size-7 md:size-9 text-white fill-current ml-1" />
+            <div className="h-16 w-16 rounded-full bg-primary/95 flex items-center justify-center shadow-2xl scale-90 md:scale-75 group-hover:scale-100 transition-all duration-500 cursor-pointer active:scale-110" onClick={handlePlayNow}>
+                <Play className="size-8 text-white fill-current ml-1" />
             </div>
           </div>
 
-          <div className="absolute bottom-0 left-0 p-4 w-full space-y-1 z-10 pointer-events-none">
-            <h3 className="font-headline text-sm md:text-base font-black text-white leading-tight line-clamp-2 uppercase tracking-tight group-hover:text-primary transition-colors">{title}</h3>
-            <div className="flex items-center gap-2">
-                <Star className="size-3 text-yellow-400 fill-current" />
-                <span className="text-[9px] font-black text-white/70 uppercase tracking-widest">Archive Selection</span>
+          <div className="absolute bottom-0 left-0 p-6 w-full space-y-2 z-10 pointer-events-none">
+            <h3 className="font-headline text-lg font-black text-white leading-tight line-clamp-2 uppercase tracking-tighter group-hover:text-primary transition-colors">{title}</h3>
+            <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1.5">
+                    <Star className="size-3 text-yellow-400 fill-current" />
+                    <span className="text-[9px] font-black text-white/70 uppercase tracking-widest">Master Selection</span>
+                </div>
+                <Badge className="bg-white/10 text-white font-black text-[8px] border-none px-2 rounded-sm">1080P UHD</Badge>
             </div>
           </div>
         </div>

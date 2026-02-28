@@ -4,51 +4,52 @@
 
 @layer base {
   :root {
-    --background: 240 18% 5%;
-    --foreground: 0 0% 100%;
-    --card: 240 18% 7%;
-    --card-foreground: 0 0% 100%;
-    --popover: 240 18% 5%;
-    --popover-foreground: 0 0% 100%;
+    --background: 240 10% 2%;
+    --foreground: 0 0% 98%;
+    --card: 240 10% 4%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 10% 2%;
+    --popover-foreground: 0 0% 98%;
     --primary: 357 92% 47%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 240 4% 16%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 240 4% 16%;
+    --secondary: 240 4% 12%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 4% 12%;
     --muted-foreground: 240 5% 65%;
-    --accent: 262 71% 51%;
+    --accent: 357 92% 47%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 85.7% 97.3%;
-    --border: 240 18% 12%;
-    --input: 240 18% 12%;
+    --border: 240 10% 10%;
+    --input: 240 10% 10%;
     --ring: 357 92% 47%;
-    --radius: 0.75rem;
+    --radius: 0.5rem;
   }
 }
 
 @layer base {
   * {
     @apply border-border;
-    /* Eliminate touch delay and ensure sensitive response */
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
   
   html {
-    background-color: #0B0B0F;
+    background-color: #050507;
     scroll-behavior: smooth;
   }
 
   body {
-    @apply bg-transparent text-foreground overflow-x-hidden selection:bg-primary/30 selection:text-white antialiased;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    @apply bg-transparent text-foreground overflow-x-hidden selection:bg-primary/30 antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
   
   ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
   }
   ::-webkit-scrollbar-thumb {
     @apply bg-white/10 rounded-full hover:bg-primary/50 transition-colors;
@@ -65,18 +66,18 @@
   }
 
   .glass-card {
-    @apply bg-white/5 backdrop-blur-2xl border border-white/10;
+    @apply bg-white/[0.03] backdrop-blur-xl border border-white/10;
   }
   
   .glass-panel {
-    @apply bg-black/40 backdrop-blur-3xl border border-white/5;
+    @apply bg-black/60 backdrop-blur-3xl border border-white/5;
   }
 
   .premium-bg {
     position: fixed;
     inset: 0;
     z-index: -10;
-    background-color: #0B0B0F;
+    background-color: #050507;
     overflow: hidden;
   }
 
@@ -85,14 +86,35 @@
     position: absolute;
     inset: -50%;
     background: 
-      radial-gradient(circle at 20% 30%, rgba(229, 9, 20, 0.15) 0%, transparent 50%),
-      radial-gradient(circle at 80% 20%, rgba(108, 43, 217, 0.12) 0%, transparent 50%);
+      radial-gradient(circle at 20% 30%, rgba(229, 9, 20, 0.08) 0%, transparent 50%),
+      radial-gradient(circle at 80% 20%, rgba(10, 10, 15, 1) 0%, transparent 50%);
     filter: blur(100px);
     opacity: 0.8;
   }
 
-  /* Instant interaction class for cards and buttons */
+  .netflix-gradient {
+    background: linear-gradient(to top, rgba(5, 5, 7, 1) 0%, rgba(5, 5, 7, 0.8) 20%, rgba(5, 5, 7, 0) 100%);
+  }
+
   .click-active {
     @apply active:scale-[0.97] transition-transform duration-100;
   }
+}
+
+/* MX Player Premium interaction surface */
+.player-interaction-surface {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  cursor: none;
+}
+
+@keyframes pulse-v {
+  0% { transform: scale(1); opacity: 0.8; filter: blur(0px); }
+  50% { transform: scale(1.1); opacity: 1; filter: blur(2px); }
+  100% { transform: scale(1); opacity: 0.8; filter: blur(0px); }
+}
+
+.animate-pulse-v {
+  animation: pulse-v 2s ease-in-out infinite;
 }
