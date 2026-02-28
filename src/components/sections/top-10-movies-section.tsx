@@ -42,7 +42,7 @@ export default function Top10MoviesSection() {
     }
 
     return (
-        <section className="py-20 space-y-16 border-t border-white/5 relative">
+        <section className="py-20 space-y-16 border-t border-white/5 relative overflow-visible">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-5">
                     <div className="p-4 bg-yellow-500/10 rounded-[2rem] border border-yellow-500/20 shadow-2xl shadow-yellow-500/10">
@@ -57,8 +57,8 @@ export default function Top10MoviesSection() {
                 </div>
             </div>
 
-            <div className="relative group/nav">
-                <Carousel opts={{ align: 'start', loop: false, dragFree: true }} className="w-full">
+            <div className="relative px-4 md:px-0">
+                <Carousel opts={{ align: 'start', loop: false, dragFree: true }} className="w-full overflow-visible">
                     <CarouselContent className="-ml-4 md:-ml-8">
                         {movies.map((movie, index) => (
                             <CarouselItem key={movie.id} className="basis-[85%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 pl-4 md:pl-8">
@@ -91,8 +91,10 @@ export default function Top10MoviesSection() {
                         ))}
                     </CarouselContent>
                     
-                    <CarouselPrevious className="size-16 md:size-20 bg-black/80 border-white/10 text-white hover:bg-primary hover:text-white transition-all shadow-2xl -left-6 md:-left-10" />
-                    <CarouselNext className="size-16 md:size-20 bg-black/80 border-white/10 text-white hover:bg-primary hover:text-white transition-all shadow-2xl -right-6 md:-right-10" />
+                    <div className="hidden md:flex absolute top-1/2 -translate-y-1/2 left-0 right-0 justify-between pointer-events-none px-4 z-40">
+                        <CarouselPrevious className="relative left-0 pointer-events-auto size-16 md:size-20 bg-black/80 border-white/10 text-white hover:bg-primary hover:text-white transition-all shadow-2xl translate-x-[-50%]" />
+                        <CarouselNext className="relative right-0 pointer-events-auto size-16 md:size-20 bg-black/80 border-white/10 text-white hover:bg-primary hover:text-white transition-all shadow-2xl translate-x-[50%]" />
+                    </div>
                 </Carousel>
             </div>
         </section>

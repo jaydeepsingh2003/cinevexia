@@ -110,7 +110,6 @@ export function VideoPlayer() {
       );
     }
 
-    // Strictly Node 1 and Node 2 from vidsrc.wtf as requested
     const url = activeMedia.type === 'movie' 
       ? `https://vidsrc.wtf/api/${server}/movie/?id=${activeMedia.id}`
       : `https://vidsrc.wtf/api/${server}/tv/?id=${activeMedia.id}&s=${activeMedia.season || 1}&e=${activeMedia.episode || 1}`;

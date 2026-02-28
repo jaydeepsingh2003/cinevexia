@@ -34,7 +34,7 @@ export function StudioIntro({ onComplete }: StudioIntroProps) {
       gsap.set(taglineRef.current, { opacity: 0, y: 15 });
       gsap.set(glowRef.current, { scale: 0.3, opacity: 0 });
 
-      // Phase 1: Glowing V Anchor
+      // Phase 1: Glowing V Anchor Catalyst
       tl.to(glowRef.current, {
         scale: 1,
         opacity: 0.8,
@@ -48,26 +48,27 @@ export function StudioIntro({ onComplete }: StudioIntroProps) {
         ease: 'expo.out'
       }, '-=0.8')
       
-      // Phase 2: Anchor Dissolves into void
+      // Phase 2: Catalyst Dissolves into Pure Void
       .to(logoRef.current, {
         scale: 0.8,
         opacity: 0,
         duration: 0.6,
         ease: 'power4.in',
-        delay: 1
+        delay: 1.2
       })
       .to(glowRef.current, {
         scale: 1.5,
-        opacity: 0.4,
-        duration: 0.6
+        opacity: 0,
+        duration: 0.8,
+        ease: 'power4.in'
       }, '<')
 
-      // Phase 3: Identity Manifestation
+      // Phase 3: High-Fidelity Identity Manifestation
       .to(nameRef.current, {
         opacity: 1,
         y: 0,
         letterSpacing: '0.15em',
-        duration: 1,
+        duration: 1.2,
         ease: 'expo.out'
       })
       .to(taglineRef.current, {
@@ -84,7 +85,7 @@ export function StudioIntro({ onComplete }: StudioIntroProps) {
         opacity: 0,
         duration: 0.8,
         ease: 'power4.in',
-        delay: 0.8
+        delay: 1
       });
 
     }, containerRef);
@@ -125,7 +126,7 @@ export function StudioIntro({ onComplete }: StudioIntroProps) {
 
       <div className="absolute bottom-16 opacity-10">
         <span className="text-[10px] font-black uppercase tracking-[0.6em] text-white">
-          Handshake // Node Alpha Established
+          Transmission Protocol // Alpha Ver 2.5
         </span>
       </div>
     </div>

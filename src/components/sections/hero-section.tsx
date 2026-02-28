@@ -12,8 +12,8 @@ import { Skeleton } from "../ui/skeleton";
 import { useVideoPlayer } from "@/context/video-provider";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { CinevexiaLogo } from "@/components/icons/cinevexia-logo";
 
 interface MovieWithImages extends Movie {
     backdropUrl: string | null;
