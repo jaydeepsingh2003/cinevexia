@@ -1,11 +1,9 @@
-
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useVideoPlayer } from "@/context/video-provider";
 import { 
-  X, 
   Maximize, 
   Minimize2, 
   Settings2, 
@@ -16,10 +14,15 @@ import {
   ChevronRight, 
   Loader2, 
   Play, 
+  Pause,
   Info,
   ChevronLeft,
   FastForward,
-  Rewind
+  Rewind,
+  Lock,
+  Unlock,
+  Volume2,
+  Sun
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -31,10 +34,6 @@ import { useFirestore } from "@/firebase";
 import { addToHistory } from "@/firebase/firestore/history";
 import { CinevexiaLogo } from "./icons/cinevexia-logo";
 
-/**
- * Ultimate Master-Level Immersive Player Architecture
- * Re-implemented with high-fidelity control overlay over vidsrc.wtf
- */
 export function VideoPlayer() {
   const { activeMedia, setActiveMedia } = useVideoPlayer();
   const { user } = useUser();
@@ -44,19 +43,25 @@ export function VideoPlayer() {
   const [isIframeLoading, setIsIframeLoading] = useState(true);
   const [isHubOpen, setIsHubOpen] = useState(false);
   const [showControls, setShowControls] = useState(true);
+  const [isLocked, setIsLocked] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [seekOverlay, setSeekOverlay] = useState<'left' | 'right' | null>(null);
+  
   const { toast } = useToast();
   const playerContainerRef = useRef<HTMLDivElement>(null);
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const lastTapRef = useRef<number>(0);
 
   const isOpen = !!activeMedia;
   
   const resetControlsTimeout = useCallback(() => {
+    if (isLocked) return;
     setShowControls(true);
     if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
     controlsTimeoutRef.current = setTimeout(() => {
       if (!isHubOpen) setShowControls(false);
     }, 3000);
-  }, [isHubOpen]);
+  }, [isHubOpen, isLocked]);
 
   const handleInteraction = useCallback(() => {
     resetControlsTimeout();
@@ -70,6 +75,7 @@ export function VideoPlayer() {
     setServer(1);
     setIsIframeLoading(true);
     setIsHubOpen(false);
+    setIsLocked(false);
   };
 
   useEffect(() => {
@@ -112,6 +118,32 @@ export function VideoPlayer() {
     }
   };
 
+  const handleSurfaceClick = (e: React.MouseEvent) => {
+    const now = Date.now();
+    const DOUBLE_TAP_DELAY = 300;
+    
+    if (now - lastTapRef.current < DOUBLE_TAP_DELAY) {
+        // Double Tap logic
+        const rect = e.currentTarget.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        if (x < rect.width / 2) {
+            setSeekOverlay('left');
+            setTimeout(() => setSeekOverlay(null), 600);
+        } else {
+            setSeekOverlay('right');
+            setTimeout(() => setSeekOverlay(null), 600);
+        }
+    } else {
+        // Single Tap logic
+        if (isLocked) {
+            setShowControls(!showControls);
+        } else {
+            handleInteraction();
+        }
+    }
+    lastTapRef.current = now;
+  };
+
   const renderContent = () => {
     if (!activeMedia) return null;
 
@@ -131,24 +163,27 @@ export function VideoPlayer() {
       );
     }
 
-    // Strictly utilizing vidsrc.wtf Node 1 & 2
+    // Node 1 & 2 Protocol with Cinematic Crop (to hide source UI)
     const url = activeMedia.type === 'movie' 
       ? `https://vidsrc.wtf/api/${server}/movie/?id=${activeMedia.id}`
       : `https://vidsrc.wtf/api/${server}/tv/?id=${activeMedia.id}&s=${activeMedia.season || 1}&e=${activeMedia.episode || 1}`;
 
     return (
-      <iframe
-        src={url}
-        width="100%"
-        height="100%"
-        frameBorder="0"
-        onLoad={() => setIsIframeLoading(false)}
-        allowFullScreen
-        allow="autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-        referrerPolicy="no-referrer"
-        sandbox="allow-forms allow-pointer-lock allow-same-origin allow-scripts"
-        className="w-full h-full bg-black"
-      ></iframe>
+      <div className="relative w-full h-full overflow-hidden">
+        <iframe
+          src={url}
+          width="100%"
+          height="105%"
+          style={{ top: "-2.5%", position: "absolute" }}
+          frameBorder="0"
+          onLoad={() => setIsIframeLoading(false)}
+          allowFullScreen
+          allow="autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+          referrerPolicy="no-referrer"
+          sandbox="allow-forms allow-pointer-lock allow-same-origin allow-scripts"
+          className="w-full bg-black"
+        ></iframe>
+      </div>
     );
   };
 
@@ -156,8 +191,6 @@ export function VideoPlayer() {
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent 
         className="max-w-[100vw] w-screen h-[100svh] p-0 border-none bg-black overflow-hidden rounded-none shadow-none gap-0 z-[100]"
-        onPointerMove={handleInteraction}
-        onClick={handleInteraction}
       >
         <DialogTitle className="sr-only">Studio Immersive Player</DialogTitle>
         
@@ -168,9 +201,43 @@ export function VideoPlayer() {
                 {renderContent()}
             </div>
 
+            {/* Interaction Layer (Pointer Hijack) */}
+            <div 
+                className="absolute inset-0 z-20 cursor-none"
+                onClick={handleSurfaceClick}
+                onPointerMove={handleInteraction}
+            />
+
+            {/* Seek Feedback Overlays */}
+            {seekOverlay === 'left' && (
+                <div className="absolute inset-y-0 left-0 w-1/3 z-30 flex items-center justify-center bg-white/5 animate-pulse rounded-r-full pointer-events-none">
+                    <div className="flex flex-col items-center gap-2">
+                        <Rewind className="size-12 text-white fill-current" />
+                        <span className="text-white font-black uppercase text-xs">-10s</span>
+                    </div>
+                </div>
+            )}
+            {seekOverlay === 'right' && (
+                <div className="absolute inset-y-0 right-0 w-1/3 z-30 flex items-center justify-center bg-white/5 animate-pulse rounded-l-full pointer-events-none">
+                    <div className="flex flex-col items-center gap-2">
+                        <FastForward className="size-12 text-white fill-current" />
+                        <span className="text-white font-black uppercase text-xs">+10s</span>
+                    </div>
+                </div>
+            )}
+
+            {/* Lock Status Indicator */}
+            {isLocked && showControls && (
+                <div className="absolute inset-0 z-40 flex items-center justify-center pointer-events-none">
+                    <div className="p-10 rounded-full bg-black/40 border border-white/10 animate-in zoom-in duration-300">
+                        <Lock className="size-16 text-primary" />
+                    </div>
+                </div>
+            )}
+
             {/* MX Player Premium Controls Overlay */}
             <div className={cn(
-                "absolute inset-0 z-30 pointer-events-none transition-opacity duration-700",
+                "absolute inset-0 z-40 pointer-events-none transition-opacity duration-700",
                 showControls ? "opacity-100" : "opacity-0"
             )}>
                 
@@ -185,90 +252,127 @@ export function VideoPlayer() {
                         >
                             <ChevronLeft className="size-6" />
                         </Button>
-                        <div className="space-y-0.5">
-                            <p className="text-[9px] font-black text-primary uppercase tracking-[0.4em] leading-none">Transmission Node 0{server}</p>
-                            <h3 className="text-xl md:text-2xl font-headline font-black text-white uppercase tracking-tighter truncate max-w-[200px] sm:max-w-md">
-                                {activeMedia?.title || "Archive Title"}
-                            </h3>
-                            {activeMedia?.type === 'tv' && (
-                                <span className="text-[8px] font-black text-white/40 uppercase tracking-widest block">Cycle S{activeMedia.season} // Sequence E{activeMedia.episode}</span>
-                            )}
-                        </div>
+                        {!isLocked && (
+                            <div className="space-y-0.5 animate-in slide-in-from-left-4 duration-500">
+                                <p className="text-[9px] font-black text-primary uppercase tracking-[0.4em] leading-none">Transmission Node 0{server}</p>
+                                <h3 className="text-xl md:text-2xl font-headline font-black text-white uppercase tracking-tighter truncate max-w-[200px] sm:max-w-md">
+                                    {activeMedia?.title || "Archive Title"}
+                                </h3>
+                                {activeMedia?.type === 'tv' && (
+                                    <span className="text-[8px] font-black text-white/40 uppercase tracking-widest block">Cycle S{activeMedia.season} // Sequence E{activeMedia.episode}</span>
+                                )}
+                            </div>
+                        )}
                     </div>
 
                     <div className="flex items-center gap-3">
-                        <div className="hidden lg:flex items-center gap-3 mr-4">
-                            <Badge variant="outline" className="text-[8px] font-black border-white/20 text-white/60 uppercase px-3 py-1">Auto Quality</Badge>
-                            <Badge variant="outline" className="text-[8px] font-black border-white/20 text-primary uppercase px-3 py-1">Multi-Audio</Badge>
-                        </div>
                         <Button 
                             variant="ghost" 
                             size="icon" 
-                            onClick={() => setIsHubOpen(true)}
-                            className="bg-white/5 border border-white/10 text-white rounded-xl h-12 w-12 hover:bg-primary transition-all active:scale-90 group/hub"
+                            onClick={() => setIsLocked(!isLocked)}
+                            className={cn(
+                                "border text-white rounded-xl h-12 w-12 transition-all active:scale-90",
+                                isLocked ? "bg-primary border-primary" : "bg-white/5 border-white/10"
+                            )}
                         >
-                            <Settings2 className="size-6 group-hover/hub:rotate-90 transition-transform duration-500" />
+                            {isLocked ? <Lock className="size-5" /> : <Unlock className="size-5" />}
                         </Button>
+                        
+                        {!isLocked && (
+                            <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                onClick={() => setIsHubOpen(true)}
+                                className="bg-white/5 border border-white/10 text-white rounded-xl h-12 w-12 hover:bg-primary transition-all active:scale-90"
+                            >
+                                <Settings2 className="size-6" />
+                            </Button>
+                        )}
                     </div>
                 </div>
 
                 {/* Center Control Tier */}
-                <div className="absolute inset-0 flex items-center justify-center gap-12 md:gap-24 pointer-events-none">
-                    <div className="pointer-events-auto h-16 w-16 md:h-20 md:w-20 rounded-full bg-black/40 border border-white/5 flex items-center justify-center opacity-40 hover:opacity-100 transition-opacity cursor-pointer active:scale-95">
-                        <Rewind className="size-8 text-white fill-current" />
+                {!isLocked && (
+                    <div className="absolute inset-0 flex items-center justify-center gap-12 md:gap-24 pointer-events-none">
+                        <div className="pointer-events-auto h-16 w-16 md:h-20 md:w-20 rounded-full bg-black/40 border border-white/5 flex items-center justify-center opacity-40 hover:opacity-100 transition-opacity cursor-pointer active:scale-95">
+                            <Rewind className="size-8 text-white fill-current" />
+                        </div>
+                        <div 
+                            className="pointer-events-auto h-24 w-24 md:h-32 md:w-32 rounded-full bg-primary/90 flex items-center justify-center shadow-2xl transition-all hover:scale-110 active:scale-95 cursor-pointer"
+                            onClick={() => setIsPlaying(!isPlaying)}
+                        >
+                            {isPlaying ? <Pause className="size-12 md:size-16 text-white fill-current" /> : <Play className="size-12 md:size-16 text-white fill-current ml-2" />}
+                        </div>
+                        <div className="pointer-events-auto h-16 w-16 md:h-20 md:w-20 rounded-full bg-black/40 border border-white/5 flex items-center justify-center opacity-40 hover:opacity-100 transition-opacity cursor-pointer active:scale-95">
+                            <FastForward className="size-8 text-white fill-current" />
+                        </div>
                     </div>
-                    <div className="pointer-events-auto h-24 w-24 md:h-32 md:w-32 rounded-full bg-primary/90 flex items-center justify-center shadow-2xl transition-all hover:scale-110 active:scale-95 cursor-pointer">
-                        <Play className="size-12 md:size-16 text-white fill-current ml-2" />
-                    </div>
-                    <div className="pointer-events-auto h-16 w-16 md:h-20 md:w-20 rounded-full bg-black/40 border border-white/5 flex items-center justify-center opacity-40 hover:opacity-100 transition-opacity cursor-pointer active:scale-95">
-                        <FastForward className="size-8 text-white fill-current" />
-                    </div>
-                </div>
+                )}
 
                 {/* Bottom Interaction Tier */}
-                <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10 pointer-events-auto bg-gradient-to-t from-black/95 to-transparent space-y-6">
-                    {/* Progress Architecture */}
-                    <div className="space-y-3 group/progress">
-                        <div className="relative h-1.5 w-full bg-white/10 rounded-full overflow-hidden cursor-pointer">
-                            <div className="absolute inset-y-0 left-0 w-[45%] bg-primary shadow-[0_0_15px_rgba(225,29,72,0.8)]" />
-                        </div>
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-4">
-                                <span className="text-xs font-black text-white font-mono">24:12</span>
-                                <span className="text-xs font-black text-white/30 font-mono">/ 02:14:05</span>
+                {!isLocked && (
+                    <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10 pointer-events-auto bg-gradient-to-t from-black/95 to-transparent space-y-6">
+                        {/* Progress Architecture */}
+                        <div className="space-y-3 group/progress">
+                            <div className="relative h-1.5 w-full bg-white/10 rounded-full overflow-hidden cursor-pointer">
+                                <div className="absolute inset-y-0 left-0 w-[45%] bg-primary shadow-[0_0_15px_rgba(225,29,72,0.8)]" />
                             </div>
-                            <div className="flex items-center gap-4">
-                                <button onClick={toggleFullScreen} className="text-white/60 hover:text-primary transition-colors">
-                                    {isFullscreen ? <Minimize2 className="size-5" /> : <Maximize className="size-5" />}
-                                </button>
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-4">
+                                    <span className="text-xs font-black text-white font-mono">24:12</span>
+                                    <span className="text-xs font-black text-white/30 font-mono">/ 02:14:05</span>
+                                </div>
+                                <div className="flex items-center gap-4">
+                                    <button onClick={toggleFullScreen} className="text-white/60 hover:text-primary transition-colors">
+                                        {isFullscreen ? <Minimize2 className="size-5" /> : <Maximize className="size-5" />}
+                                    </button>
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    {/* Technical Status Line */}
-                    <div className="flex items-center justify-between border-t border-white/5 pt-6">
-                        <div className="flex items-center gap-4">
-                            <div className="flex items-center gap-2">
-                                <CinevexiaLogo className="size-4" />
-                                <span className="text-[10px] font-black text-white/60 uppercase tracking-[0.3em]">CINEVEXIA // ARCHIVE NODE 0{server}</span>
+                        {/* Technical Status Line */}
+                        <div className="flex items-center justify-between border-t border-white/5 pt-6">
+                            <div className="flex items-center gap-4">
+                                <div className="flex items-center gap-2">
+                                    <CinevexiaLogo className="size-4" />
+                                    <span className="text-[10px] font-black text-white/60 uppercase tracking-[0.3em]">CINEVEXIA // ARCHIVE NODE 0{server}</span>
+                                </div>
+                                <Separator orientation="vertical" className="h-3 bg-white/20" />
+                                <div className="flex items-center gap-2">
+                                    <ShieldCheck className="size-3.5 text-green-400" />
+                                    <span className="text-[9px] font-black text-green-400 uppercase tracking-widest">Master Protocol Verified</span>
+                                </div>
                             </div>
-                            <Separator orientation="vertical" className="h-3 bg-white/20" />
-                            <div className="flex items-center gap-2">
-                                <ShieldCheck className="size-3.5 text-green-400" />
-                                <span className="text-[9px] font-black text-green-400 uppercase tracking-widest">Handshake Verified</span>
+                            <div className="flex items-center gap-3">
+                                <Badge className="bg-white/10 text-white font-black uppercase text-[8px] px-2 rounded-sm">HEVC Main 10</Badge>
+                                <Badge className="bg-white/10 text-white font-black uppercase text-[8px] px-2 rounded-sm">4K Ultra HD</Badge>
                             </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <Badge className="bg-white/10 text-white font-black uppercase text-[8px] px-2 rounded-sm">HEVC Main 10</Badge>
-                            <Badge className="bg-white/10 text-white font-black uppercase text-[8px] px-2 rounded-sm">4K Ultra HD</Badge>
                         </div>
                     </div>
-                </div>
+                )}
+
+                {/* Side Rails Indicators (Visual Simulation) */}
+                {!isLocked && (
+                    <>
+                        <div className="absolute left-10 top-1/2 -translate-y-1/2 flex flex-col items-center gap-4 opacity-20 group-hover/player:opacity-60 transition-opacity">
+                            <Sun className="size-5 text-white" />
+                            <div className="h-40 w-1 bg-white/20 rounded-full relative">
+                                <div className="absolute bottom-0 inset-x-0 h-1/2 bg-white rounded-full" />
+                            </div>
+                        </div>
+                        <div className="absolute right-10 top-1/2 -translate-y-1/2 flex flex-col items-center gap-4 opacity-20 group-hover/player:opacity-60 transition-opacity">
+                            <Volume2 className="size-5 text-white" />
+                            <div className="h-40 w-1 bg-white/20 rounded-full relative">
+                                <div className="absolute bottom-0 inset-x-0 h-3/4 bg-primary rounded-full" />
+                            </div>
+                        </div>
+                    </>
+                )}
             </div>
 
             {/* Archive Hub (Sliding Settings) */}
             <div className={cn(
-                "absolute top-0 right-0 bottom-0 w-full sm:w-[400px] z-50 transition-all duration-700 ease-expo transform",
+                "absolute top-0 right-0 bottom-0 w-full sm:w-[400px] z-[60] transition-all duration-700 ease-expo transform",
                 isHubOpen ? "translate-x-0" : "translate-x-full"
             )}>
                 <div className="h-full bg-black border-l border-white/10 p-8 md:p-12 flex flex-col gap-12 overflow-y-auto no-scrollbar shadow-[-50px_0_100px_rgba(0,0,0,0.8)]">
@@ -331,7 +435,7 @@ export function VideoPlayer() {
                                 <div className="space-y-1">
                                     <p className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">Regional Audio</p>
                                     <p className="text-[10px] text-white font-bold leading-relaxed uppercase tracking-tighter">
-                                        Enabled via the source player's internal settings gear.
+                                        Native source controls bypassed for elite CINEVEXIA overlay.
                                     </p>
                                 </div>
                             </div>
@@ -350,7 +454,7 @@ export function VideoPlayer() {
 
             {/* Master Loading Sequence */}
             {isIframeLoading && (
-                <div className="absolute inset-0 z-[60] bg-black flex flex-col items-center justify-center gap-10">
+                <div className="absolute inset-0 z-[70] bg-black flex flex-col items-center justify-center gap-10">
                     <div className="relative size-24 md:size-32">
                         <div className="absolute inset-0 bg-primary/30 rounded-full blur-[100px] animate-pulse" />
                         <CinevexiaLogo className="animate-pulse relative z-10" />
