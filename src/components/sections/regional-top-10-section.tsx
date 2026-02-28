@@ -3,11 +3,10 @@
 import { useState, useEffect } from "react";
 import { discoverMovies, getPosterUrl } from "@/lib/tmdb.client";
 import { Movie } from "@/lib/tmdb";
-import { Skeleton } from "../ui/skeleton";
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "../ui/carousel";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { MovieCard } from "../movie-card";
-import { MapPin, Globe2 } from "lucide-react";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { MapPin } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const REGIONS = [
@@ -59,7 +58,7 @@ export default function RegionalTop10Section() {
                     </div>
                 </div>
 
-                <div className="flex items-center gap-4 p-1.5 glass-panel rounded-[1.5rem] border-white/5 overflow-x-auto no-scrollbar max-w-full xl:max-w-none shadow-2xl">
+                <div className="flex items-center gap-4 p-1.5 bg-secondary/20 rounded-[1.5rem] border border-white/5 overflow-x-auto no-scrollbar max-w-full xl:max-w-none shadow-2xl">
                     {REGIONS.map((region) => (
                         <button 
                             key={region.code} 
@@ -117,8 +116,8 @@ export default function RegionalTop10Section() {
                                 </CarouselItem>
                             ))}
                         </CarouselContent>
-                        <CarouselPrevious className="hidden xl:flex -left-16 size-14 glass-panel border-white/10 hover:bg-primary shadow-2xl hover:text-white" />
-                        <CarouselNext className="hidden xl:flex -right-16 size-14 glass-panel border-white/10 hover:bg-primary shadow-2xl hover:text-white" />
+                        <CarouselPrevious className="size-16 md:size-20 bg-black/80 border-white/10 text-white hover:bg-primary hover:text-white transition-all shadow-2xl -left-6 md:-left-10" />
+                        <CarouselNext className="size-16 md:size-20 bg-black/80 border-white/10 text-white hover:bg-primary hover:text-white transition-all shadow-2xl -right-6 md:-right-10" />
                     </Carousel>
                 )}
             </div>

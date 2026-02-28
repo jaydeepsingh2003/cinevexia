@@ -4,11 +4,11 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useVideoPlayer } from "@/context/video-provider";
 import { X, Maximize, Minimize2, Settings2, Check, MonitorPlay, ShieldCheck, Zap, ChevronRight, Loader2, Play, Info } from "lucide-react";
-import { Button } from "./ui/button";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
-import { Badge } from "./ui/badge";
-import { Separator } from "./ui/separator";
 import { useUser } from "@/firebase/auth/auth-client";
 import { useFirestore } from "@/firebase";
 import { addToHistory } from "@/firebase/firestore/history";
@@ -146,13 +146,11 @@ export function VideoPlayer() {
                 {renderContent()}
             </div>
 
-            {/* High-Sensitivity Interaction Layer */}
             <div className={cn(
                 "absolute inset-0 z-30 pointer-events-none transition-opacity duration-700",
                 showControls ? "opacity-100" : "opacity-0"
             )}>
                 
-                {/* Top Control Suite */}
                 <div className="absolute top-0 left-0 right-0 p-6 md:p-10 flex items-center justify-between pointer-events-auto bg-gradient-to-b from-black/80 to-transparent">
                     <div className="flex flex-col gap-4">
                         <div className="flex items-center gap-3">
@@ -201,14 +199,13 @@ export function VideoPlayer() {
                     </Button>
                 </div>
 
-                {/* Bottom Technical Status */}
                 <div className="absolute bottom-10 left-10 space-y-2 pointer-events-auto">
                     <div className="flex items-center gap-3">
                         <span className="text-[10px] font-black text-white/60 uppercase tracking-[0.3em]">Handshake: Node 0{server}</span>
                         <Separator orientation="vertical" className="h-3 bg-white/20" />
                         <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">Multi-Audio Enabled</span>
                         <Separator orientation="vertical" className="h-3 bg-white/20" />
-                        <Badge variant="outline" className="text-[8px] font-black border-white/20 text-muted-foreground uppercase">4K Ultra HD</Badge>
+                        <Badge variant="outline" className="text-[8px] font-black border-white/20 text-muted-foreground uppercase px-2">4K Ultra HD</Badge>
                     </div>
                 </div>
 
@@ -218,12 +215,11 @@ export function VideoPlayer() {
                 </div>
             </div>
 
-            {/* Archive Hub Panel */}
             <div className={cn(
                 "absolute top-0 right-0 bottom-0 w-full sm:w-[400px] z-50 transition-all duration-700 ease-expo transform",
                 isHubOpen ? "translate-x-0" : "translate-x-full"
             )}>
-                <div className="h-full bg-black/95 border-l border-white/10 p-8 md:p-12 flex flex-col gap-12 overflow-y-auto no-scrollbar shadow-[-50px_0_100px_rgba(0,0,0,0.8)]">
+                <div className="h-full bg-black border-l border-white/10 p-8 md:p-12 flex flex-col gap-12 overflow-y-auto no-scrollbar shadow-[-50px_0_100px_rgba(0,0,0,0.8)]">
                     
                     <header className="flex items-center justify-between">
                         <div className="space-y-1">

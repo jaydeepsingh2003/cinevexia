@@ -3,10 +3,10 @@
 import { useState, useEffect } from "react";
 import { getPopularMovies, getPosterUrl } from "@/lib/tmdb.client";
 import { Movie } from "@/lib/tmdb";
-import { Skeleton } from "../ui/skeleton";
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "../ui/carousel";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { MovieCard } from "../movie-card";
-import { Trophy, ChevronRight } from "lucide-react";
+import { Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export default function Top10MoviesSection() {
@@ -91,13 +91,8 @@ export default function Top10MoviesSection() {
                         ))}
                     </CarouselContent>
                     
-                    {/* Navigation Sync */}
-                    <div className="absolute top-1/2 -translate-y-1/2 -left-6 md:-left-12 z-40 opacity-0 group-hover/nav:opacity-100 transition-opacity">
-                        <CarouselPrevious className="size-16 md:size-24 rounded-full bg-black/80 border-white/10 text-white hover:bg-primary hover:text-white transition-all shadow-2xl" />
-                    </div>
-                    <div className="absolute top-1/2 -translate-y-1/2 -right-6 md:-right-12 z-40 opacity-0 group-hover/nav:opacity-100 transition-opacity">
-                        <CarouselNext className="size-16 md:size-24 rounded-full bg-black/80 border-white/10 text-white hover:bg-primary hover:text-white transition-all shadow-2xl" />
-                    </div>
+                    <CarouselPrevious className="size-16 md:size-20 bg-black/80 border-white/10 text-white hover:bg-primary hover:text-white transition-all shadow-2xl -left-6 md:-left-10" />
+                    <CarouselNext className="size-16 md:size-20 bg-black/80 border-white/10 text-white hover:bg-primary hover:text-white transition-all shadow-2xl -right-6 md:-right-10" />
                 </Carousel>
             </div>
         </section>
