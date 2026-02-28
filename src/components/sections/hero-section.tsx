@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -20,6 +21,10 @@ interface MovieWithImages extends Movie {
     trailerUrl?: string;
 }
 
+/**
+ * Elite Cinematic Hero Architecture.
+ * Restored Separator/Badge imports and optimized animations.
+ */
 export default function HeroSection() {
     const isMobile = useIsMobile();
     const [movies, setMovies] = React.useState<MovieWithImages[]>([]);

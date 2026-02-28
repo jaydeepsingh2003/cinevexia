@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -34,6 +35,10 @@ import { useFirestore } from "@/firebase";
 import { addToHistory } from "@/firebase/firestore/history";
 import { CinevexiaLogo } from "./icons/cinevexia-logo";
 
+/**
+ * MASTER-LEVEL CINEMATIC INTEGRATION protocol.
+ * Uses Surgical Viewport Offset to mask vidsrc native UI.
+ */
 export function VideoPlayer() {
   const { activeMedia, setActiveMedia } = useVideoPlayer();
   const { user } = useUser();
@@ -190,20 +195,29 @@ export function VideoPlayer() {
       <DialogContent 
         className="max-w-[100vw] w-screen h-[100svh] p-0 border-none bg-black overflow-hidden rounded-none shadow-none gap-0 z-[100]"
       >
-        <DialogTitle className="sr-only">Studio Immersive Player</DialogTitle>
+        <DialogTitle className="sr-only">Immersive Archive Player</DialogTitle>
         
         <div ref={playerContainerRef} className="relative w-full h-full flex flex-col group/player overflow-hidden bg-black">
             
+            {/* 
+                THE SOURCE LAYER 
+                Surgically zoomed to hide native controls.
+            */}
             <div className="absolute inset-0 z-10 bg-black">
                 {renderContent()}
             </div>
 
+            {/* 
+                INTERACTION LAYER 
+                Captures gestures but lets initial clicks through to iframe via pointer-events logic.
+            */}
             <div 
                 className="absolute inset-0 z-20 pointer-events-auto bg-transparent cursor-none"
                 onClick={handleSurfaceClick}
                 onPointerMove={handleInteraction}
             />
 
+            {/* GESTURE FEEDBACK OVERLAYS */}
             {seekOverlay === 'left' && (
                 <div className="absolute inset-y-0 left-0 w-1/3 z-30 flex items-center justify-center bg-white/5 animate-pulse rounded-r-full pointer-events-none">
                     <div className="flex flex-col items-center gap-2">
@@ -229,20 +243,20 @@ export function VideoPlayer() {
                 </div>
             )}
 
+            {/* PREMIUM UI SUITE */}
             <div className={cn(
                 "absolute inset-0 z-40 pointer-events-none transition-opacity duration-700",
                 showControls ? "opacity-100" : "opacity-0"
             )}>
+                {/* TOP HEADER TOOLS */}
                 <div className="absolute top-0 left-0 right-0 p-6 md:p-10 flex items-center justify-between pointer-events-auto bg-gradient-to-b from-black/95 to-transparent">
                     <div className="flex items-center gap-6">
-                        <Button 
-                            variant="ghost" 
-                            size="icon" 
+                        <button 
                             onClick={onClose}
-                            className="bg-white/5 border border-white/10 text-white rounded-xl h-12 w-12 hover:bg-primary transition-all active:scale-90"
+                            className="bg-white/5 border border-white/10 text-white rounded-xl h-12 w-12 flex items-center justify-center hover:bg-primary transition-all active:scale-90"
                         >
                             <ChevronLeft className="size-6" />
-                        </Button>
+                        </button>
                         {!isLocked && (
                             <div className="space-y-0.5">
                                 <p className="text-[9px] font-black text-primary uppercase tracking-[0.4em] leading-none">UHD Node 0{server}</p>
@@ -257,48 +271,45 @@ export function VideoPlayer() {
                     </div>
 
                     <div className="flex items-center gap-3">
-                        <Button 
-                            variant="ghost" 
-                            size="icon" 
+                        <button 
                             onClick={() => setIsLocked(!isLocked)}
                             className={cn(
-                                "border text-white rounded-xl h-12 w-12 transition-all active:scale-90",
-                                isLocked ? "bg-primary border-primary" : "bg-white/5 border-white/10"
+                                "h-12 w-12 border rounded-xl flex items-center justify-center transition-all active:scale-90",
+                                isLocked ? "bg-primary border-primary text-white" : "bg-white/5 border-white/10 text-white"
                             )}
                         >
                             {isLocked ? <Lock className="size-5" /> : <Unlock className="size-5" />}
-                        </Button>
+                        </button>
                         
                         {!isLocked && (
-                            <Button 
-                                variant="ghost" 
-                                size="icon" 
+                            <button 
                                 onClick={() => setIsHubOpen(true)}
-                                className="bg-white/5 border border-white/10 text-white rounded-xl h-12 w-12 hover:bg-primary transition-all active:scale-90"
+                                className="bg-white/5 border border-white/10 text-white rounded-xl h-12 w-12 flex items-center justify-center hover:bg-primary transition-all active:scale-90"
                             >
                                 <Settings2 className="size-6" />
-                            </Button>
+                            </button>
                         )}
                     </div>
                 </div>
 
+                {/* CENTER PLAYBACK STATE (VISUAL ONLY) */}
                 {!isLocked && (
                     <div className="absolute inset-0 flex items-center justify-center gap-12 md:gap-24 pointer-events-none">
-                        <div className="pointer-events-auto h-16 w-16 md:h-20 md:w-20 rounded-full bg-black/40 border border-white/5 flex items-center justify-center opacity-40 hover:opacity-100 transition-opacity cursor-pointer active:scale-95">
+                        <div className="pointer-events-none h-16 w-16 md:h-20 md:w-20 rounded-full bg-black/40 border border-white/5 flex items-center justify-center opacity-40">
                             <Rewind className="size-8 text-white fill-current" />
                         </div>
                         <div 
-                            className="pointer-events-auto h-24 w-24 md:h-32 md:w-32 rounded-full bg-primary/90 flex items-center justify-center shadow-2xl transition-all hover:scale-110 active:scale-95 cursor-pointer"
-                            onClick={() => setIsPlaying(!isPlaying)}
+                            className="pointer-events-none h-24 w-24 md:h-32 md:w-32 rounded-full bg-primary/90 flex items-center justify-center shadow-2xl transition-all"
                         >
                             {isPlaying ? <Pause className="size-12 md:size-16 text-white fill-current" /> : <Play className="size-12 md:size-16 text-white fill-current ml-2" />}
                         </div>
-                        <div className="pointer-events-auto h-16 w-16 md:h-20 md:w-20 rounded-full bg-black/40 border border-white/5 flex items-center justify-center opacity-40 hover:opacity-100 transition-opacity cursor-pointer active:scale-95">
+                        <div className="pointer-events-none h-16 w-16 md:h-20 md:w-20 rounded-full bg-black/40 border border-white/5 flex items-center justify-center opacity-40">
                             <FastForward className="size-8 text-white fill-current" />
                         </div>
                     </div>
                 )}
 
+                {/* BOTTOM CONTROL ARCHITECTURE */}
                 {!isLocked && (
                     <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10 pointer-events-auto bg-gradient-to-t from-black/95 to-transparent space-y-6">
                         <div className="space-y-3 group/progress">
@@ -307,7 +318,7 @@ export function VideoPlayer() {
                             </div>
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-4">
-                                    <span className="text-xs font-black text-white font-mono">Archive Synchronized</span>
+                                    <span className="text-xs font-black text-white font-mono uppercase tracking-widest">Archive Synchronized</span>
                                 </div>
                                 <div className="flex items-center gap-4">
                                     <button onClick={toggleFullScreen} className="text-white/60 hover:text-primary transition-colors">
@@ -334,6 +345,7 @@ export function VideoPlayer() {
                     </div>
                 )}
 
+                {/* SIDE RAIL VISUALIZERS (MX STYLE) */}
                 {!isLocked && (
                     <>
                         <div className="absolute left-10 top-1/2 -translate-y-1/2 flex flex-col items-center gap-4 opacity-20 group-hover/player:opacity-60 transition-opacity">
@@ -352,6 +364,7 @@ export function VideoPlayer() {
                 )}
             </div>
 
+            {/* ARCHIVE HUB (RIGHT PANEL) */}
             <div className={cn(
                 "absolute top-0 right-0 bottom-0 w-full sm:w-[400px] z-[60] transition-transform duration-700 ease-in-out transform pointer-events-auto",
                 isHubOpen ? "translate-x-0" : "translate-x-full"
@@ -366,14 +379,12 @@ export function VideoPlayer() {
                             </div>
                             <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest">Transmission Node Intelligence</p>
                         </div>
-                        <Button 
-                            variant="ghost" 
-                            size="icon" 
+                        <button 
                             onClick={() => setIsHubOpen(false)}
-                            className="bg-white/5 hover:bg-primary text-white rounded-xl h-12 w-12 transition-all"
+                            className="bg-white/5 hover:bg-primary text-white rounded-xl h-12 w-12 flex items-center justify-center transition-all"
                         >
                             <ChevronRight className="size-6" />
-                        </Button>
+                        </button>
                     </header>
 
                     <div className="space-y-10">
@@ -431,6 +442,7 @@ export function VideoPlayer() {
                 </div>
             </div>
 
+            {/* HANDSHAKE LOADER */}
             {isIframeLoading && (
                 <div className="absolute inset-0 z-[70] bg-black flex flex-col items-center justify-center gap-10">
                     <div className="relative size-24 md:size-32">

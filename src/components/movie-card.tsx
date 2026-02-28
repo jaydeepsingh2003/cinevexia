@@ -1,10 +1,11 @@
+
 "use client";
 
 import { useMemo, useRef, useEffect, memo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
-import { Play, Bookmark, Star, Info, ShieldCheck } from 'lucide-react';
+import { Play, Bookmark, Star, Info } from 'lucide-react';
 import { useVideoPlayer } from '@/context/video-provider';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';

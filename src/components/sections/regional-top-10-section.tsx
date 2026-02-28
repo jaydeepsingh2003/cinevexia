@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -18,6 +19,10 @@ const REGIONS = [
     { label: 'Spain', code: 'ES' },
 ];
 
+/**
+ * Territory-specific Top 10 indexing.
+ * Precision arrows and zero-clipping layout.
+ */
 export default function RegionalTop10Section() {
     const [movies, setMovies] = useState<Movie[]>([]);
     const [isLoading, setIsLoading] = useState(true);
