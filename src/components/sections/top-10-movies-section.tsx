@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * High-fidelity Top 10 Global Archive section.
- * Restored navigation arrows and optimized ranking layout.
+ * Fixed navigation visibility and ranking layout.
  */
 export default function Top10MoviesSection() {
     const [movies, setMovies] = useState<Movie[]>([]);
@@ -62,13 +62,12 @@ export default function Top10MoviesSection() {
                 </div>
             </div>
 
-            <div className="relative group/carousel">
+            <div className="relative group/carousel px-4">
                 <Carousel opts={{ align: 'start', loop: false, dragFree: true }} className="w-full">
                     <CarouselContent className="-ml-4 md:-ml-8">
                         {movies.map((movie, index) => (
                             <CarouselItem key={movie.id} className="basis-[85%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 pl-4 md:pl-8">
                                 <div className="relative group h-full py-10">
-                                    {/* SVG-STROLKED RANKING NUMBERS */}
                                     <div className={cn(
                                         "absolute bottom-10 z-0 select-none pointer-events-none transition-all duration-1000 opacity-20 group-hover:opacity-60",
                                         index === 9 ? "-left-20 md:-left-32" : "-left-10 md:-left-16"
@@ -97,10 +96,9 @@ export default function Top10MoviesSection() {
                         ))}
                     </CarouselContent>
                     
-                    {/* RESTORED NAVIGATION TOOLS */}
-                    <div className="flex items-center gap-4 absolute -top-20 right-0">
-                        <CarouselPrevious className="static translate-y-0 size-14 rounded-2xl bg-secondary/40 border-white/10 text-white hover:bg-primary hover:border-primary shadow-2xl transition-all" />
-                        <CarouselNext className="static translate-y-0 size-14 rounded-2xl bg-secondary/40 border-white/10 text-white hover:bg-primary hover:border-primary shadow-2xl transition-all" />
+                    <div className="flex items-center gap-4 absolute -top-24 right-0 z-30">
+                        <CarouselPrevious className="static translate-y-0 size-14 rounded-2xl bg-secondary/40 border-white/10 text-white hover:bg-primary hover:border-primary shadow-2xl transition-all disabled:opacity-20" />
+                        <CarouselNext className="static translate-y-0 size-14 rounded-2xl bg-secondary/40 border-white/10 text-white hover:bg-primary hover:border-primary shadow-2xl transition-all disabled:opacity-20" />
                     </div>
                 </Carousel>
             </div>

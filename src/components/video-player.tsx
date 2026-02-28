@@ -38,6 +38,7 @@ import { CinevexiaLogo } from "./icons/cinevexia-logo";
 /**
  * MASTER-LEVEL CINEMATIC INTEGRATION protocol.
  * Uses Surgical Viewport Offset to mask vidsrc native UI.
+ * Optimized Interaction Pass-Through to ensure 100% Playback.
  */
 export function VideoPlayer() {
   const { activeMedia, setActiveMedia } = useVideoPlayer();
@@ -51,6 +52,7 @@ export function VideoPlayer() {
   const [isLocked, setIsLocked] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
   const [seekOverlay, setSeekOverlay] = useState<'left' | 'right' | null>(null);
+  const [hasStarted, setHasStarted] = useState(false);
   
   const { toast } = useToast();
   const playerContainerRef = useRef<HTMLDivElement>(null);
@@ -81,6 +83,7 @@ export function VideoPlayer() {
     setIsIframeLoading(true);
     setIsHubOpen(false);
     setIsLocked(false);
+    setHasStarted(false);
   };
 
   useEffect(() => {
@@ -110,6 +113,7 @@ export function VideoPlayer() {
   const cycleServer = (id: 1 | 2) => {
     setIsIframeLoading(true);
     setServer(id);
+    setHasStarted(false);
     toast({ title: "Node Switched", description: `Transitioning to Archive Node 0${id}.` });
   };
 
@@ -124,6 +128,12 @@ export function VideoPlayer() {
   };
 
   const handleSurfaceClick = (e: React.MouseEvent) => {
+    // If it's the first click, we allow it to pass through or we set started
+    if (!hasStarted) {
+        setHasStarted(true);
+        return;
+    }
+
     const now = Date.now();
     const DOUBLE_TAP_DELAY = 300;
     
@@ -142,6 +152,7 @@ export function VideoPlayer() {
             setShowControls(!showControls);
         } else {
             handleInteraction();
+            setIsPlaying(!isPlaying);
         }
     }
     lastTapRef.current = now;
@@ -199,23 +210,33 @@ export function VideoPlayer() {
         
         <div ref={playerContainerRef} className="relative w-full h-full flex flex-col group/player overflow-hidden bg-black">
             
-            {/* 
-                THE SOURCE LAYER 
-                Surgically zoomed to hide native controls.
-            */}
             <div className="absolute inset-0 z-10 bg-black">
                 {renderContent()}
             </div>
 
             {/* 
                 INTERACTION LAYER 
-                Captures gestures but lets initial clicks through to iframe via pointer-events logic.
+                Optimized: pointers are passed through until handshake is complete
             */}
             <div 
-                className="absolute inset-0 z-20 pointer-events-auto bg-transparent cursor-none"
+                className={cn(
+                    "absolute inset-0 z-20 pointer-events-auto bg-transparent cursor-none",
+                    !hasStarted && "pointer-events-none" 
+                )}
                 onClick={handleSurfaceClick}
                 onPointerMove={handleInteraction}
             />
+
+            {!hasStarted && !isIframeLoading && (
+                <div className="absolute inset-0 z-30 flex items-center justify-center pointer-events-none">
+                    <div className="flex flex-col items-center gap-6 animate-in fade-in zoom-in duration-700">
+                        <div className="h-32 w-32 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center shadow-[0_0_100px_rgba(225,29,72,0.4)] animate-pulse-v">
+                            <Play className="size-16 text-white fill-current ml-2" />
+                        </div>
+                        <p className="text-white font-black uppercase tracking-[0.4em] text-xs">Tap to Initialize Stream</p>
+                    </div>
+                </div>
+            )}
 
             {/* GESTURE FEEDBACK OVERLAYS */}
             {seekOverlay === 'left' && (
@@ -246,7 +267,7 @@ export function VideoPlayer() {
             {/* PREMIUM UI SUITE */}
             <div className={cn(
                 "absolute inset-0 z-40 pointer-events-none transition-opacity duration-700",
-                showControls ? "opacity-100" : "opacity-0"
+                showControls && hasStarted ? "opacity-100" : "opacity-0"
             )}>
                 {/* TOP HEADER TOOLS */}
                 <div className="absolute top-0 left-0 right-0 p-6 md:p-10 flex items-center justify-between pointer-events-auto bg-gradient-to-b from-black/95 to-transparent">
@@ -292,7 +313,7 @@ export function VideoPlayer() {
                     </div>
                 </div>
 
-                {/* CENTER PLAYBACK STATE (VISUAL ONLY) */}
+                {/* CENTER PLAYBACK STATE */}
                 {!isLocked && (
                     <div className="absolute inset-0 flex items-center justify-center gap-12 md:gap-24 pointer-events-none">
                         <div className="pointer-events-none h-16 w-16 md:h-20 md:w-20 rounded-full bg-black/40 border border-white/5 flex items-center justify-center opacity-40">
@@ -345,7 +366,7 @@ export function VideoPlayer() {
                     </div>
                 )}
 
-                {/* SIDE RAIL VISUALIZERS (MX STYLE) */}
+                {/* SIDE RAIL VISUALIZERS */}
                 {!isLocked && (
                     <>
                         <div className="absolute left-10 top-1/2 -translate-y-1/2 flex flex-col items-center gap-4 opacity-20 group-hover/player:opacity-60 transition-opacity">

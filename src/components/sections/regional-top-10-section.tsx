@@ -21,7 +21,7 @@ const REGIONS = [
 
 /**
  * Territory-specific Top 10 indexing.
- * Precision arrows and zero-clipping layout.
+ * Restored navigation visibility and high-fidelity arrows.
  */
 export default function RegionalTop10Section() {
     const [movies, setMovies] = useState<Movie[]>([]);
@@ -81,7 +81,7 @@ export default function RegionalTop10Section() {
                 </div>
             </div>
 
-            <div className="relative group/carousel">
+            <div className="relative group/carousel px-4">
                 <Carousel opts={{ align: 'start', loop: false, dragFree: true }} className="w-full">
                     <CarouselContent className="-ml-4 md:-ml-8">
                         {movies.map((movie, index) => (
@@ -115,9 +115,9 @@ export default function RegionalTop10Section() {
                         ))}
                     </CarouselContent>
                     
-                    <div className="flex items-center gap-4 absolute -top-20 right-0">
-                        <CarouselPrevious className="static translate-y-0 size-14 rounded-2xl bg-secondary/40 border-white/10 text-white hover:bg-primary hover:border-primary shadow-2xl transition-all" />
-                        <CarouselNext className="static translate-y-0 size-14 rounded-2xl bg-secondary/40 border-white/10 text-white hover:bg-primary hover:border-primary shadow-2xl transition-all" />
+                    <div className="flex items-center gap-4 absolute -top-24 right-0 z-30">
+                        <CarouselPrevious className="static translate-y-0 size-14 rounded-2xl bg-secondary/40 border-white/10 text-white hover:bg-primary hover:border-primary shadow-2xl transition-all disabled:opacity-20" />
+                        <CarouselNext className="static translate-y-0 size-14 rounded-2xl bg-secondary/40 border-white/10 text-white hover:bg-primary hover:border-primary shadow-2xl transition-all disabled:opacity-20" />
                     </div>
                 </Carousel>
             </div>
