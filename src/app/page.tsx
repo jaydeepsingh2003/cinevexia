@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useUser } from '@/firebase/auth/auth-client';
@@ -42,9 +41,9 @@ export default function DashboardPage() {
           <ContinueWatchingSection />
           <Top10MoviesSection />
           <RegionalTop10Section />
-          <TrendingOttsSection />
           <NowPlayingSection />
           <UpcomingSection />
+          <TrendingOttsSection />
           <ForYouSection />
           <MoodSection />
           <TrendingSection />

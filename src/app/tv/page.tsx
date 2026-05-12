@@ -101,8 +101,8 @@ export default function TVPage() {
   return (
     <div className="space-y-12 py-8 px-4 md:px-8">
       <header className="space-y-2">
-          <h1 className="font-headline text-3xl font-bold tracking-tight text-foreground">TV Shows</h1>
-          <p className="text-muted-foreground">Browse and discover new TV series.</p>
+          <h1 className="font-headline text-3xl font-bold tracking-tight text-foreground uppercase tracking-widest">Channels</h1>
+          <p className="text-muted-foreground font-medium uppercase text-[10px] tracking-[0.4em] opacity-60">High-fidelity series sequences and broadcast archives.</p>
       </header>
       
       <TvCarousel title="Airing Today" shows={airingToday} isLoading={loadingState.airingToday} />
