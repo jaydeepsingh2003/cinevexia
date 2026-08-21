@@ -1,4 +1,3 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -118,7 +117,7 @@
   left: 50%;
   width: 100%;
   height: 100%;
-  /* Increased scale to 1.15 to fully hide source watermarks and controls */
+  /* Locked at 1.15 to physically hide all third-party branding and native controls */
   transform: translate(-50%, -50%) scale(1.15); 
   pointer-events: auto;
 }
