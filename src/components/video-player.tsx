@@ -102,8 +102,8 @@ export function VideoPlayer() {
     setIsIframeLoading(true);
     setServer(id);
     toast({ 
-        title: "Node Synchronized", 
-        description: `Signal re-routed to Archive Node 0${id}.` 
+        title: "Viduki Sync", 
+        description: `Signal re-routed to Master Node 0${id}.` 
     });
   };
 
@@ -155,15 +155,12 @@ export function VideoPlayer() {
       );
     }
 
-    // Production Quad-Node Logic
-    let baseUrl = 'https://www.viduki.net/embed';
-    if (server === 2) baseUrl = 'https://vidsrc.cc/v2/embed';
-    if (server === 3) baseUrl = 'https://vidsrc.me/embed';
-    if (server === 4) baseUrl = 'https://vidsrc.xyz/embed';
-
+    // Master Viduki API Logic (Nodes 1-4)
+    const colorHex = "FF2A2A";
+    const baseUrl = `https://viduki.net/${server}`;
     const url = activeMedia.type === 'movie' 
-      ? `${baseUrl}/movie/${activeMedia.id}`
-      : `${baseUrl}/tv/${activeMedia.id}/${activeMedia.season || 1}/${activeMedia.episode || 1}`;
+      ? `${baseUrl}/movie/${activeMedia.id}?color=${colorHex}`
+      : `${baseUrl}/tv/${activeMedia.id}/${activeMedia.season || 1}/${activeMedia.episode || 1}?color=${colorHex}`;
 
     return (
       <div className="surgical-viewport">
@@ -189,7 +186,7 @@ export function VideoPlayer() {
       <DialogContent 
         className="max-w-[100vw] w-screen h-[100svh] p-0 border-none bg-black overflow-hidden rounded-none shadow-none gap-0 z-[100]"
       >
-        <DialogTitle className="sr-only">Studio Immersive Player</DialogTitle>
+        <DialogTitle className="sr-only">CINEVEXIA Production Player</DialogTitle>
         
         <div 
           ref={playerContainerRef} 
@@ -233,12 +230,12 @@ export function VideoPlayer() {
                         </button>
                         {!isLocked && (
                             <div className="space-y-0.5">
-                                <p className="text-[9px] font-black text-primary uppercase tracking-[0.4em] leading-none">UHD Node 0{server}</p>
+                                <p className="text-[9px] font-black text-primary uppercase tracking-[0.4em] leading-none">Transmission Node 0{server}</p>
                                 <h3 className="text-xl md:text-2xl font-headline font-black text-white uppercase tracking-tighter truncate max-w-[180px] sm:max-w-md">
                                     {activeMedia?.title || "Transmission"}
                                 </h3>
                                 {activeMedia?.type === 'tv' && (
-                                    <span className="text-[8px] font-black text-white/40 uppercase tracking-widest block">Cycle S{activeMedia.season} // Sequence E{activeMedia.episode}</span>
+                                    <span className="text-[8px] font-black text-white/40 uppercase tracking-widest block">Season {activeMedia.season} // Episode {activeMedia.episode}</span>
                                 )}
                             </div>
                         )}
@@ -304,12 +301,12 @@ export function VideoPlayer() {
                                 <div className="flex items-center gap-3">
                                     <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">CINEVEXIA // NODE 0{server}</span>
                                     <Separator orientation="vertical" className="h-3 bg-white/20" />
-                                    <Badge variant="outline" className="text-[8px] font-black uppercase border-white/20 text-muted-foreground px-2">SECURED FEED</Badge>
+                                    <Badge variant="outline" className="text-[8px] font-black uppercase border-white/20 text-muted-foreground px-2">MASTER FEED</Badge>
                                 </div>
                                 <Separator orientation="vertical" className="h-3 bg-white/20" />
                                 <div className="flex items-center gap-2">
                                     <ShieldCheck className="size-3.5 text-green-400" />
-                                    <span className="text-[9px] font-black text-green-400 uppercase tracking-widest">Protocol Verified</span>
+                                    <span className="text-[9px] font-black text-green-400 uppercase tracking-widest">Viduki Secure Link</span>
                                 </div>
                             </div>
                         </div>
@@ -329,7 +326,7 @@ export function VideoPlayer() {
                                 <Server className="size-6" />
                                 <h2 className="text-xl font-headline font-black uppercase tracking-tighter text-white">Archive <span className="text-primary">Hub</span></h2>
                             </div>
-                            <p className="text-[9px] text-muted-foreground font-bold uppercase tracking-widest">Master Node Control</p>
+                            <p className="text-[9px] text-muted-foreground font-bold uppercase tracking-widest">Viduki Node Controller</p>
                         </div>
                         <button 
                             onClick={() => setIsHubOpen(false)}
@@ -343,14 +340,14 @@ export function VideoPlayer() {
                         <div className="space-y-4">
                             <div className="flex items-center gap-2 text-primary ml-1">
                                 <Zap className="size-4" />
-                                <h4 className="text-[10px] font-black uppercase tracking-[0.3em]">Transmission Node</h4>
+                                <h4 className="text-[10px] font-black uppercase tracking-[0.3em]">Viduki Nodes</h4>
                             </div>
                             <div className="grid grid-cols-1 gap-3">
                                 {[
-                                    { id: 1, name: "Node 01 (Viduki)", quality: "4K UHD" },
-                                    { id: 2, name: "Node 02 (Vidsrc CC)", quality: "Premium" },
-                                    { id: 3, name: "Node 03 (Vidsrc ME)", quality: "UHD" },
-                                    { id: 4, name: "Node 04 (Vidsrc XYZ)", quality: "Legacy" }
+                                    { id: 1, name: "Node 01: Multi Server", quality: "UHD Optimized" },
+                                    { id: 2, name: "Node 02: Multi Language", quality: "Global Selection" },
+                                    { id: 3, name: "Node 03: Multi Embeds", quality: "Redundant Relay" },
+                                    { id: 4, name: "Node 04: Premium", quality: "4K Cinema" }
                                 ].map((n) => (
                                     <button
                                         key={n.id}
@@ -364,7 +361,7 @@ export function VideoPlayer() {
                                     >
                                         <div className="flex flex-col items-start gap-1">
                                             <span>{n.name}</span>
-                                            <span className="text-[8px] opacity-40 group-hover/node:opacity-100">{n.quality} Transmission</span>
+                                            <span className="text-[8px] opacity-40 group-hover/node:opacity-100">{n.quality} Signal</span>
                                         </div>
                                         {server === n.id && <Check className="size-4" />}
                                     </button>
@@ -375,10 +372,10 @@ export function VideoPlayer() {
                         <div className="p-6 bg-white/[0.02] border border-white/5 rounded-3xl space-y-4">
                             <div className="flex items-center gap-2">
                                 <Info className="size-4 text-muted-foreground" />
-                                <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">Protocol Dossier</h4>
+                                <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">Master Dossier</h4>
                             </div>
                             <p className="text-[9px] text-white/60 font-bold leading-relaxed uppercase tracking-tighter">
-                                UNRESTRICTED UHD FEED: ALL IFRAME SANDBOXES REMOVED FOR 100% RELIABILITY. SURGICAL VIEWPORT ZOOM ACTIVE. AD-BLOCKING MASKING OPERATIONAL.
+                                DIRECT VIDUKI HANDSHAKE ACTIVE: PROTOCOL SYNCHRONIZED WITH {server === 1 ? 'MULTI-SERVER' : server === 2 ? 'MULTI-LANGUAGE' : server === 3 ? 'MULTI-EMBEDS' : 'PREMIUM'} NODE. UNRESTRICTED UHD TRANSMISSION ENABLED.
                             </p>
                         </div>
                     </div>
@@ -386,7 +383,7 @@ export function VideoPlayer() {
                     <footer className="mt-auto pt-8 border-t border-white/5 flex items-center justify-between opacity-30">
                         <div className="flex items-center gap-2">
                             <ShieldCheck className="size-4 text-muted-foreground" />
-                            <span className="text-[8px] font-black uppercase tracking-[0.4em] text-muted-foreground">V 4.5 Production</span>
+                            <span className="text-[8px] font-black uppercase tracking-[0.4em] text-muted-foreground">Transmission Ver 4.9</span>
                         </div>
                         <div className="size-5 grayscale opacity-50"><CinevexiaLogo /></div>
                     </footer>
@@ -401,10 +398,10 @@ export function VideoPlayer() {
                         <CinevexiaLogo className="animate-pulse relative z-10" />
                     </div>
                     <div className="space-y-2 text-center">
-                        <p className="text-muted-foreground font-black tracking-[0.6em] uppercase text-[9px] md:text-[10px] animate-pulse">Syncing Archive Node 0{server}...</p>
+                        <p className="text-muted-foreground font-black tracking-[0.6em] uppercase text-[9px] md:text-[10px] animate-pulse">Establishing Node 0{server} Link...</p>
                         <div className="flex items-center justify-center gap-2 text-primary/40">
                             <Loader2 className="size-3.5 animate-spin" />
-                            <span className="text-[8px] font-black uppercase tracking-widest">UHD Protocol Handshake</span>
+                            <span className="text-[8px] font-black uppercase tracking-widest">Viduki Protocol Handshake</span>
                         </div>
                     </div>
                 </div>
