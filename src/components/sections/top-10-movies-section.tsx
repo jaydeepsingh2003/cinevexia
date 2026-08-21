@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -11,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * High-fidelity Top 10 Global Archive section.
- * Fixed navigation visibility and ranking number overlap.
+ * Optimized navigation arrows for zero-clipping visibility.
  */
 export default function Top10MoviesSection() {
     const [movies, setMovies] = useState<Movie[]>([]);

@@ -18,9 +18,7 @@ import {
   Lock,
   Unlock,
   Info,
-  Server,
-  Volume2,
-  Sun
+  Server
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
@@ -31,6 +29,11 @@ import { useFirestore } from "@/firebase";
 import { addToHistory } from "@/firebase/firestore/history";
 import { CinevexiaLogo } from "./icons/cinevexia-logo";
 
+/**
+ * Ultimate Production-Grade "MX Premium" Playback Engine.
+ * Integrated exclusively with Viduki Master API (Nodes 1-4).
+ * Surgical masking enabled to hide third-party native UI.
+ */
 export function VideoPlayer() {
   const { activeMedia, setActiveMedia } = useVideoPlayer();
   const { user } = useUser();
@@ -123,7 +126,7 @@ export function VideoPlayer() {
     const DOUBLE_TAP_DELAY = 300;
     
     if (now - lastTapRef.current < DOUBLE_TAP_DELAY) {
-        const clientX = 'touches' in e ? e.touches[0].clientX : (e as React.MouseEvent).clientX;
+        const clientX = 'touches' in e ? (e as React.TouchEvent).touches[0].clientX : (e as React.MouseEvent).clientX;
         const width = window.innerWidth;
         if (clientX < width / 2) {
             setShowSeekRipple('backward');
@@ -156,7 +159,6 @@ export function VideoPlayer() {
     }
 
     // Viduki Master API Integration (Node 1-4)
-    // Synchronized Color: FF2A2A
     const colorHex = "FF2A2A";
     const baseUrl = `https://viduki.net/${server}`;
     const url = activeMedia.type === 'movie' 
@@ -196,7 +198,7 @@ export function VideoPlayer() {
           onPointerDown={handleInteraction}
           onClick={handleSeekGesture}
         >
-            {/* Playback Layer */}
+            {/* Playback Layer - Handshake Pass-Through */}
             <div className="absolute inset-0 z-10 bg-black pointer-events-auto">
                 {renderContent()}
             </div>
@@ -370,7 +372,7 @@ export function VideoPlayer() {
                     <footer className="mt-auto pt-8 border-t border-white/5 flex items-center justify-between opacity-30">
                         <div className="flex items-center gap-2">
                             <ShieldCheck className="size-4 text-muted-foreground" />
-                            <span className="text-[8px] font-black uppercase tracking-[0.4em] text-muted-foreground">Transmitter Ver 5.0</span>
+                            <span className="text-[8px] font-black uppercase tracking-[0.4em] text-muted-foreground">Transmitter Ver 5.5</span>
                         </div>
                         <div className="size-5 grayscale opacity-50"><CinevexiaLogo /></div>
                     </footer>

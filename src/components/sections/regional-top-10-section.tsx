@@ -21,7 +21,7 @@ const REGIONS = [
 
 /**
  * Territory-specific Top 10 indexing.
- * Fixed navigation visibility by allowing overflow.
+ * Fixed navigation visibility for precision UI handling.
  */
 export default function RegionalTop10Section() {
     const [movies, setMovies] = useState<Movie[]>([]);
@@ -49,7 +49,7 @@ export default function RegionalTop10Section() {
     const activeRegionLabel = REGIONS.find(r => r.code === activeRegion)?.label;
 
     return (
-        <section className="py-16 space-y-12 border-t border-white/5 relative">
+        <section className="py-16 space-y-12 border-t border-white/5 relative overflow-visible">
             <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-8">
                 <div className="flex items-center gap-4">
                     <div className="p-3 bg-red-500/10 rounded-2xl border border-red-500/20 shadow-2xl shadow-red-500/10">
@@ -81,12 +81,12 @@ export default function RegionalTop10Section() {
                 </div>
             </div>
 
-            <div className="relative group/carousel px-4">
-                <Carousel opts={{ align: 'start', loop: false, dragFree: true }} className="w-full">
-                    <CarouselContent className="-ml-4 md:-ml-8">
+            <div className="relative group/carousel px-4 overflow-visible">
+                <Carousel opts={{ align: 'start', loop: false, dragFree: true }} className="w-full overflow-visible">
+                    <CarouselContent className="-ml-4 md:-ml-8 overflow-visible">
                         {movies.map((movie, index) => (
-                            <CarouselItem key={movie.id} className="basis-[85%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 pl-4 md:pl-8">
-                                <div className="relative group h-full py-6">
+                            <CarouselItem key={movie.id} className="basis-[85%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 pl-4 md:pl-8 overflow-visible">
+                                <div className="relative group h-full py-6 overflow-visible">
                                     <div className={cn(
                                         "absolute bottom-6 z-0 select-none pointer-events-none transition-all duration-700 opacity-40 group-hover:opacity-100",
                                         index === 9 ? "-left-16 md:-left-24" : "-left-6 md:-left-10"
