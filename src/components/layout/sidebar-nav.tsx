@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Compass, Home, ListVideo, Users, Tv, UserSquare, User as UserIcon, Music, Layers } from "lucide-react";
@@ -5,6 +6,7 @@ import { Compass, Home, ListVideo, Users, Tv, UserSquare, User as UserIcon, Musi
 /**
  * Global Navigation Order.
  * Elevated "Channels" (TV) and shifted "My OTTs" to lower priority.
+ * Route mapping: /tv is used for the Channels suite.
  */
 export const allNavItems = [
     { href: "/", label: "Home", icon: Home },

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -12,7 +13,8 @@ import { Badge } from '@/components/ui/badge';
 
 /**
  * My OTT Hubs Page.
- * Layout: Interactive Grid at TOP, Descriptive Header shifted DOWN.
+ * Architecture: Catalog-First hierarchy.
+ * Interaction grid at top, Branding dossier at mid-section.
  */
 export default function MyOttsPage() {
   const [platforms, setPlatforms] = useState<WatchProvider[]>([]);

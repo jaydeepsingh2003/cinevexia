@@ -156,6 +156,7 @@ export function VideoPlayer() {
     }
 
     // Master Viduki API Logic (Nodes 1-4)
+    // Synchronized with specific parameters provided
     const colorHex = "FF2A2A";
     const baseUrl = `https://viduki.net/${server}`;
     const url = activeMedia.type === 'movie' 
