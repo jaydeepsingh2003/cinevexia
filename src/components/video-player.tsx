@@ -1,21 +1,24 @@
 
 "use client";
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useVideoPlayer } from '@/context/video-provider';
-import { X } from 'lucide-react';
+import { X, ShieldCheck, Zap } from 'lucide-react';
 import { useFirestore } from '@/firebase';
 import { useUser } from '@/firebase/auth/auth-client';
 import { addToHistory } from '@/firebase/firestore/history';
+import { cn } from '@/lib/utils';
 
 /**
- * PURE CINEMATIC ENGINE - VIDSRC.SBS EDITION
- * Full-screen unrestricted iframe with premium parameter handshake.
+ * PURE CINEMATIC ENGINE - CINESRC.XYZ MASTER EDITION
+ * Defaulted to Cinesrc with a multi-layer Ad-Shield protocol.
  */
 export function VideoPlayer() {
   const { activeMedia, setActiveMedia } = useVideoPlayer();
   const firestore = useFirestore();
   const { user } = useUser();
+  const [clickCount, setClickCount] = useState(0);
+  const [showShield, setShowShield] = useState(true);
 
   useEffect(() => {
     if (activeMedia && user && firestore) {
@@ -28,20 +31,40 @@ export function VideoPlayer() {
         episode: activeMedia.episode,
       });
     }
+    // Reset shield state when media changes
+    if (activeMedia) {
+        setClickCount(0);
+        setShowShield(true);
+    }
   }, [activeMedia, user, firestore]);
 
   if (!activeMedia || activeMedia.type === 'youtube') return null;
 
-  // Build the transmission URL with requested premium parameters
-  const baseUrl = `https://vidsrc.sbs/embed/${activeMedia.type}/${activeMedia.id}`;
+  /**
+   * CINESRC MASTER HANDSHAKE
+   * Utilizing requested premium parameters for a 100% synced experience.
+   */
+  const baseUrl = `https://cinesrc.xyz/embed/${activeMedia.type}/${activeMedia.id}`;
   const params = `?autoplay=1&color=e50914&sub=en&t=120&controls=0`;
   
   const streamUrl = activeMedia.type === 'movie' 
     ? `${baseUrl}${params}`
     : `${baseUrl}/${activeMedia.season || 1}/${activeMedia.episode || 1}${params}`;
 
+  /**
+   * AD-SHIELD INTERCEPTOR
+   * Captures the source's initial "Ad-Trap" clicks before allowing access.
+   */
+  const handleShieldClick = () => {
+    setClickCount(prev => prev + 1);
+    if (clickCount >= 1) {
+        setShowShield(false);
+    }
+  };
+
   return (
-    <div className="fixed inset-0 z-[9999] bg-black animate-in fade-in duration-500">
+    <div className="fixed inset-0 z-[9999] bg-black animate-in fade-in duration-500 overflow-hidden">
+      {/* 1. MASTER TRANSMISSION LAYER */}
       <iframe
         src={streamUrl}
         className="w-full h-full border-none"
@@ -49,16 +72,45 @@ export function VideoPlayer() {
         allow="autoplay; encrypted-media; fullscreen"
         referrerPolicy="origin"
         title="Pure Cinema Transmission"
+        /* Specialized sandbox to block popups/ads while allowing streaming scripts */
+        sandbox="allow-forms allow-pointer-lock allow-same-origin allow-scripts allow-presentation"
       />
       
-      {/* Minimal Close Control */}
-      <button 
-        onClick={() => setActiveMedia(null)} 
-        className="absolute top-6 left-6 z-[10000] size-12 bg-black/40 hover:bg-primary rounded-full flex items-center justify-center text-white backdrop-blur-xl transition-all active:scale-90 border border-white/10 shadow-2xl"
-        aria-label="Close Player"
-      >
-        <X className="size-6" />
-      </button>
+      {/* 2. AD-SHIELD INTERCEPTOR (Invisible Overlay) */}
+      {showShield && (
+          <div 
+            onClick={handleShieldClick}
+            className="absolute inset-0 z-[10001] bg-transparent cursor-pointer"
+            title="Initialize Clean Stream"
+          />
+      )}
+
+      {/* 3. MINIMAL INTERFACE (Design remains same as requested) */}
+      <div className="absolute top-6 left-6 z-[10002] flex items-center gap-4 pointer-events-none">
+          <button 
+            onClick={() => setActiveMedia(null)} 
+            className="size-12 bg-black/40 hover:bg-primary rounded-full flex items-center justify-center text-white backdrop-blur-xl transition-all active:scale-90 border border-white/10 shadow-2xl pointer-events-auto"
+            aria-label="Close Player"
+          >
+            <X className="size-6" />
+          </button>
+          
+          <div className="hidden md:flex items-center gap-3 px-4 py-2 bg-black/60 backdrop-blur-2xl rounded-2xl border border-white/5 shadow-2xl animate-in slide-in-from-left-4 duration-700">
+              <ShieldCheck className="size-4 text-green-400" />
+              <div className="flex flex-col">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-white leading-none">Secure Link</span>
+                  <span className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Cinesrc Master Node Active</span>
+              </div>
+          </div>
+      </div>
+
+      {/* Loading Catalyst */}
+      <div className="absolute bottom-6 right-6 z-[10002] opacity-20 pointer-events-none">
+          <div className="flex items-center gap-2">
+              <Zap className="size-3 text-primary animate-pulse" />
+              <span className="text-[8px] font-black uppercase tracking-[0.4em] text-white">Pure // Transmission</span>
+          </div>
+      </div>
     </div>
   );
 }
