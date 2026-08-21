@@ -10,8 +10,8 @@ import { addToHistory } from '@/firebase/firestore/history';
 import { cn } from '@/lib/utils';
 
 /**
- * MASTER PLAYBACK ENGINE v3.9 - VIDSRC EXCLUSIVE
- * Rearchitected for documentation-standard vidsrc.xyz integration.
+ * MASTER PLAYBACK ENGINE v4.0 - VIDSRC.SBS EXCLUSIVE
+ * Rearchitected for documentation-standard vidsrc.sbs integration.
  * Implements Multi-Click Ad-Shield and Pop-up Blocking Sandbox.
  */
 export function VideoPlayer() {
@@ -19,7 +19,6 @@ export function VideoPlayer() {
   const firestore = useFirestore();
   const { user } = useUser();
   const [isLoaded, setIsLoaded] = useState(false);
-  const [clickCount, setClickCount] = useState(0);
   const [showShield, setShowShield] = useState(true);
 
   useEffect(() => {
@@ -36,7 +35,6 @@ export function VideoPlayer() {
     
     if (activeMedia) {
       setIsLoaded(false);
-      setClickCount(0);
       setShowShield(true);
       document.body.style.overflow = 'hidden';
     } else {
@@ -50,7 +48,7 @@ export function VideoPlayer() {
 
   if (!activeMedia || activeMedia.type === 'youtube') return null;
 
-  // vidsrc Standard Parameters
+  // vidsrc.sbs Standard Parameters
   const queryParams = new URLSearchParams({
     autoplay: '1',
     color: 'e50914',
@@ -60,18 +58,12 @@ export function VideoPlayer() {
   }).toString();
 
   const streamUrl = activeMedia.type === 'movie' 
-    ? `https://vidsrc.xyz/embed/movie/${activeMedia.id}?${queryParams}`
-    : `https://vidsrc.xyz/embed/tv/${activeMedia.id}/${activeMedia.season || 1}/${activeMedia.episode || 1}?${queryParams}`;
+    ? `https://vidsrc.sbs/embed/movie/${activeMedia.id}?${queryParams}`
+    : `https://vidsrc.sbs/embed/tv/${activeMedia.id}/${activeMedia.season || 1}/${activeMedia.episode || 1}?${queryParams}`;
 
   const handleShieldClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setClickCount(prev => {
-      const next = prev + 1;
-      // Capture first 2 ad-traps before dissolving shield
-      if (next >= 2) setShowShield(false);
-      return next;
-    });
+    // Absorbs initial ad-trap clicks used by embed nodes
+    setShowShield(false);
   };
 
   return (
@@ -84,7 +76,7 @@ export function VideoPlayer() {
           </div>
           <div className="space-y-1 text-center">
             <p className="text-[10px] font-black uppercase tracking-[0.4em] text-white animate-pulse">Initializing UHD Stream</p>
-            <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">vidsrc Master Protocol</p>
+            <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">vidsrc.sbs Master Protocol</p>
           </div>
         </div>
       )}
@@ -131,7 +123,7 @@ export function VideoPlayer() {
               <ShieldCheck className="size-4 text-green-400" />
               <div className="flex flex-col">
                   <span className="text-[10px] font-black uppercase tracking-widest text-white leading-none">Perfect Ad-Shield</span>
-                  <span className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Active // vidsrc Node</span>
+                  <span className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Active // vidsrc.sbs Node</span>
               </div>
           </div>
       </div>

@@ -15,7 +15,7 @@ export interface HistoryItem {
 
 /**
  * Adds a media item to the user's watch history.
- * Strictly uses poster_path for TMDB parity and correct thumbnail manifestation.
+ * Standardizes thumbnail manifesting by strictly using poster_path.
  */
 export const addToHistory = async (firestore: Firestore, userId: string, media: {
     id: number | string;
@@ -29,7 +29,7 @@ export const addToHistory = async (firestore: Firestore, userId: string, media: 
     
     const historyRef = doc(firestore, `users/${userId}/history/${media.id}`);
     
-    // Ensure the key is poster_path for high-fidelity Card rendering
+    // Ensure the key is strictly poster_path for high-fidelity Card rendering parity
     const data: any = {
         id: media.id,
         type: media.type,
