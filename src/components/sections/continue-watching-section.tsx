@@ -14,6 +14,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { deleteFromHistory } from "@/firebase/firestore/history";
 import { useToast } from "@/hooks/use-toast";
 
+/**
+ * Enhanced Continue Watching section.
+ * Standardizes thumbnail manifesting across naming conventions.
+ */
 export default function ContinueWatchingSection() {
     const firestore = useFirestore();
     const { user } = useUser();

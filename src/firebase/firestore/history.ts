@@ -14,6 +14,7 @@ export interface HistoryItem {
 
 /**
  * Adds a media item to the user's watch history.
+ * Strictly uses poster_path for TMDB parity.
  */
 export const addToHistory = async (firestore: Firestore, userId: string, media: {
     id: number | string;
@@ -27,7 +28,6 @@ export const addToHistory = async (firestore: Firestore, userId: string, media: 
     
     const historyRef = doc(firestore, `users/${userId}/history/${media.id}`);
     
-    // Construct clean data to avoid "Unsupported field value: undefined"
     const data: any = {
         id: media.id,
         type: media.type,
@@ -47,9 +47,6 @@ export const addToHistory = async (firestore: Firestore, userId: string, media: 
     }
 };
 
-/**
- * Removes a specific item from the user's watch history.
- */
 export const deleteFromHistory = async (firestore: Firestore, userId: string, mediaId: string | number) => {
     if (!userId || !firestore || !mediaId) return;
     const historyRef = doc(firestore, `users/${userId}/history/${mediaId}`);
