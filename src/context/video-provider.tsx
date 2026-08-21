@@ -2,7 +2,11 @@
 "use client";
 
 import { createContext, useContext, useState, ReactNode } from "react";
-import { VideoPlayer } from "@/components/video-player";
+
+/**
+ * VideoPlayerProvider - Neutralized.
+ * All playback rendering has been removed to ensure zero background clutter.
+ */
 
 export type MediaState = {
   type: 'youtube' | 'movie' | 'tv';
@@ -16,7 +20,6 @@ export type MediaState = {
 type VideoContextType = {
   activeMedia: MediaState;
   setActiveMedia: (media: MediaState) => void;
-  // Keep setVideoId for backward compatibility with trailers
   setVideoId: (id: string | null) => void;
   videoId: string | null;
 };
@@ -27,6 +30,7 @@ export function VideoPlayerProvider({ children }: { children: ReactNode }) {
   const [activeMedia, setActiveMedia] = useState<MediaState>(null);
 
   const setVideoId = (id: string | null) => {
+    // Logic preserved for state sync, but no player is rendered.
     if (id) {
       setActiveMedia({ type: 'youtube', id });
     } else {
@@ -39,7 +43,7 @@ export function VideoPlayerProvider({ children }: { children: ReactNode }) {
   return (
     <VideoContext.Provider value={{ activeMedia, setActiveMedia, setVideoId, videoId }}>
       {children}
-      <VideoPlayer />
+      {/* All player components have been surgically removed from here */}
     </VideoContext.Provider>
   );
 }
