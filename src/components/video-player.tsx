@@ -28,10 +28,6 @@ import { useFirestore } from "@/firebase";
 import { addToHistory } from "@/firebase/firestore/history";
 import { CinevexiaLogo } from "./icons/cinevexia-logo";
 
-/**
- * Ultimate MX Player Premium Playback Suite.
- * Implementation: Surgical Viewport Offset (108% scale) + Interaction Pass-Through.
- */
 export function VideoPlayer() {
   const { activeMedia, setActiveMedia } = useVideoPlayer();
   const { user } = useUser();
@@ -100,7 +96,7 @@ export function VideoPlayer() {
   const cycleServer = (id: 1 | 2) => {
     setIsIframeLoading(true);
     setServer(id);
-    toast({ title: "Node Switched", description: `Transitioning to Archive Node 0${id}.` });
+    toast({ title: "Transmission Redirect", description: `Re-routing signal to Archive Node 0${id}.` });
   };
 
   const toggleFullScreen = () => {
@@ -132,8 +128,8 @@ export function VideoPlayer() {
       );
     }
 
-    // Surgical Viewport Offset: 108% scale masks vidsrc native controls
-    const baseUrl = server === 1 ? 'https://vidsrc.wtf/embed' : 'https://vidsrc.xyz/embed';
+    // Surgical Viewport Offset: 108% scale masks native controls
+    const baseUrl = server === 1 ? 'https://www.viduki.net/embed' : 'https://vidsrc.wtf/embed';
     const url = activeMedia.type === 'movie' 
       ? `${baseUrl}/movie/${activeMedia.id}`
       : `${baseUrl}/tv/${activeMedia.id}/${activeMedia.season || 1}/${activeMedia.episode || 1}`;
@@ -150,7 +146,6 @@ export function VideoPlayer() {
               allowFullScreen
               allow="autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
               className="w-full h-full bg-black"
-              sandbox="allow-forms allow-pointer-lock allow-same-origin allow-scripts"
             ></iframe>
         </div>
       </div>
@@ -290,21 +285,30 @@ export function VideoPlayer() {
                                 <h4 className="text-[10px] font-black uppercase tracking-[0.3em]">Transmission Node</h4>
                             </div>
                             <div className="grid grid-cols-1 gap-3">
-                                {[1, 2].map((num) => (
-                                    <button
-                                        key={num}
-                                        onClick={() => cycleServer(num as any)}
-                                        className={cn(
-                                            "h-14 rounded-2xl text-[10px] font-black uppercase transition-all flex items-center justify-between px-6 border",
-                                            server === num 
-                                                ? "bg-primary/10 border-primary text-primary" 
-                                                : "bg-white/[0.02] border-white/5 text-muted-foreground hover:bg-white/10"
-                                        )}
-                                    >
-                                        Node 0{num} {num === 1 ? '(Primary)' : '(Secondary)'}
-                                        {server === num && <Check className="size-4" />}
-                                    </button>
-                                ))}
+                                <button
+                                    onClick={() => cycleServer(1)}
+                                    className={cn(
+                                        "h-14 rounded-2xl text-[10px] font-black uppercase transition-all flex items-center justify-between px-6 border",
+                                        server === 1 
+                                            ? "bg-primary/10 border-primary text-primary" 
+                                            : "bg-white/[0.02] border-white/5 text-muted-foreground hover:bg-white/10"
+                                    )}
+                                >
+                                    Node 01 (Viduki)
+                                    {server === 1 && <Check className="size-4" />}
+                                </button>
+                                <button
+                                    onClick={() => cycleServer(2)}
+                                    className={cn(
+                                        "h-14 rounded-2xl text-[10px] font-black uppercase transition-all flex items-center justify-between px-6 border",
+                                        server === 2 
+                                            ? "bg-primary/10 border-primary text-primary" 
+                                            : "bg-white/[0.02] border-white/5 text-muted-foreground hover:bg-white/10"
+                                    )}
+                                >
+                                    Node 02 (Alternative)
+                                    {server === 2 && <Check className="size-4" />}
+                                </button>
                             </div>
                         </div>
 
@@ -314,7 +318,7 @@ export function VideoPlayer() {
                                 <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">Protocol Intel</h4>
                             </div>
                             <p className="text-[10px] text-white font-bold leading-relaxed uppercase tracking-tighter">
-                                Surgical Viewport Offset Active: 108% Scale Masking.
+                                Unrestricted Signal Feed: Sandbox Disabled for 100% Reliability. Surgical Zoom Masking Active.
                             </p>
                         </div>
                     </div>

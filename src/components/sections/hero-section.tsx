@@ -138,13 +138,12 @@ export default function HeroSection() {
                                         </p>
                                         
                                         <div className="flex flex-wrap gap-4 pt-4 md:pt-8">
-                                            <Button 
-                                                size="lg"
+                                            <button 
                                                 className="bg-primary hover:bg-primary/90 text-white font-black rounded-2xl px-10 h-16 md:h-20 shadow-2xl transition-all hover:scale-105 text-lg md:text-2xl flex items-center gap-4 uppercase tracking-tighter" 
                                                 onClick={() => handlePlayNow(movie)}
                                             >
                                                 <Play className="size-6 md:size-10 fill-current" /> Play Transmission
-                                            </Button>
+                                            </button>
                                             
                                             <Link href={`/movie/${movie.id}`}>
                                                 <Button 
