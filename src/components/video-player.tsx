@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -17,7 +18,9 @@ import {
   Lock,
   Unlock,
   Info,
-  Server
+  Server,
+  Volume2,
+  Sun
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
@@ -38,10 +41,12 @@ export function VideoPlayer() {
   const [isHubOpen, setIsHubOpen] = useState(false);
   const [showControls, setShowControls] = useState(true);
   const [isLocked, setIsLocked] = useState(false);
+  const [showSeekRipple, setShowSeekRipple] = useState<'forward' | 'backward' | null>(null);
   const { toast } = useToast();
   
   const playerContainerRef = useRef<HTMLDivElement>(null);
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const lastTapRef = useRef<number>(0);
 
   const isOpen = !!activeMedia;
   
@@ -112,6 +117,25 @@ export function VideoPlayer() {
     }
   };
 
+  const handleSeekGesture = (e: React.MouseEvent | React.TouchEvent) => {
+    if (isLocked) return;
+    const now = Date.now();
+    const DOUBLE_TAP_DELAY = 300;
+    
+    if (now - lastTapRef.current < DOUBLE_TAP_DELAY) {
+        const clientX = 'touches' in e ? e.touches[0].clientX : (e as React.MouseEvent).clientX;
+        const width = window.innerWidth;
+        if (clientX < width / 2) {
+            setShowSeekRipple('backward');
+            setTimeout(() => setShowSeekRipple(null), 600);
+        } else {
+            setShowSeekRipple('forward');
+            setTimeout(() => setShowSeekRipple(null), 600);
+        }
+    }
+    lastTapRef.current = now;
+  };
+
   const renderContent = () => {
     if (!activeMedia) return null;
 
@@ -131,11 +155,7 @@ export function VideoPlayer() {
       );
     }
 
-    // Surgical Viewport Logic for Multiple Nodes
-    // Node 1: Viduki (UHD)
-    // Node 2: vidsrc.cc (Premium)
-    // Node 3: vidsrc.me (Stable)
-    // Node 4: vidsrc.xyz (Backup)
+    // Production Quad-Node Logic
     let baseUrl = 'https://www.viduki.net/embed';
     if (server === 2) baseUrl = 'https://vidsrc.cc/v2/embed';
     if (server === 3) baseUrl = 'https://vidsrc.me/embed';
@@ -176,11 +196,26 @@ export function VideoPlayer() {
           className="relative w-full h-full flex flex-col group/player overflow-hidden bg-black"
           onPointerMove={handleInteraction}
           onPointerDown={handleInteraction}
+          onClick={handleSeekGesture}
         >
             {/* Playback Layer */}
-            <div className="absolute inset-0 z-10 bg-black">
+            <div className="absolute inset-0 z-10 bg-black pointer-events-auto">
                 {renderContent()}
             </div>
+
+            {/* Gesture Feedback Ripples */}
+            {showSeekRipple && (
+                <div className={cn(
+                    "absolute inset-y-0 w-1/2 z-50 flex items-center justify-center pointer-events-none transition-all duration-500",
+                    showSeekRipple === 'backward' ? "left-0 bg-white/5" : "right-0 bg-white/5"
+                )}>
+                    <div className="flex flex-col items-center gap-4 animate-pulse">
+                        <div className="size-20 rounded-full bg-white/10 flex items-center justify-center backdrop-blur-xl">
+                            <span className="text-white font-black text-xl">{showSeekRipple === 'backward' ? '-10s' : '+10s'}</span>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* Premium Control Overlay */}
             <div className={cn(
@@ -211,7 +246,7 @@ export function VideoPlayer() {
 
                     <div className="flex items-center gap-3">
                         <button 
-                            onClick={() => setIsLocked(!isLocked)}
+                            onClick={(e) => { e.stopPropagation(); setIsLocked(!isLocked); }}
                             className={cn(
                                 "h-12 w-12 border rounded-xl flex items-center justify-center transition-all active:scale-90",
                                 isLocked ? "bg-primary border-primary text-white" : "bg-white/5 border-white/10 text-white"
@@ -222,7 +257,7 @@ export function VideoPlayer() {
                         
                         {!isLocked && (
                             <button 
-                                onClick={() => setIsHubOpen(true)}
+                                onClick={(e) => { e.stopPropagation(); setIsHubOpen(true); }}
                                 className="bg-white/5 border border-white/10 text-white rounded-xl h-12 w-12 flex items-center justify-center hover:bg-primary transition-all active:scale-90"
                             >
                                 <Settings2 className="size-6" />
@@ -230,6 +265,20 @@ export function VideoPlayer() {
                         )}
                     </div>
                 </div>
+
+                {/* Side Rails (MX Pro Style) */}
+                {!isLocked && (
+                    <>
+                        <div className="absolute left-6 top-1/2 -translate-y-1/2 h-48 w-1.5 bg-white/5 rounded-full overflow-hidden hidden md:block">
+                            <div className="absolute bottom-0 inset-x-0 bg-blue-500 h-1/2 shadow-[0_0_10px_rgba(59,130,246,0.8)]" />
+                            <Sun className="absolute top-2 left-1/2 -translate-x-1/2 size-3 text-white/40" />
+                        </div>
+                        <div className="absolute right-6 top-1/2 -translate-y-1/2 h-48 w-1.5 bg-white/5 rounded-full overflow-hidden hidden md:block">
+                            <div className="absolute bottom-0 inset-x-0 bg-primary h-2/3 shadow-[0_0_10px_rgba(225,29,72,0.8)]" />
+                            <Volume2 className="absolute top-2 left-1/2 -translate-x-1/2 size-3 text-white/40" />
+                        </div>
+                    </>
+                )}
 
                 {/* Bottom Interface */}
                 {!isLocked && (
@@ -243,7 +292,7 @@ export function VideoPlayer() {
                                     <span className="text-[10px] font-black text-white/40 font-mono uppercase tracking-[0.2em]">Transmission Sync // 4K ULTRA</span>
                                 </div>
                                 <div className="flex items-center gap-6">
-                                    <button onClick={toggleFullScreen} className="text-white/60 hover:text-primary transition-all">
+                                    <button onClick={(e) => { e.stopPropagation(); toggleFullScreen(); }} className="text-white/60 hover:text-primary transition-all">
                                         {isFullscreen ? <Minimize2 className="size-5" /> : <Maximize className="size-5" />}
                                     </button>
                                 </div>
