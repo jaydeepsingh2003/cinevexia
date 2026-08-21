@@ -5,7 +5,7 @@ import { useFirestore } from "@/firebase";
 import { useUser } from "@/firebase/auth/auth-client";
 import { collection, query, orderBy, limit } from "firebase/firestore";
 import { useCollectionData } from "react-firebase-hooks/firestore";
-import { History as HistoryIcon, X, MonitorPlay } from "lucide-react";
+import { X, MonitorPlay } from "lucide-react";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { MovieCard } from "@/components/movie-card";
 import { TVShowCard } from "@/components/tv-show-card";
@@ -75,7 +75,10 @@ export default function ContinueWatchingSection() {
             <Carousel opts={{ align: 'start', loop: false, dragFree: true }} className="w-full">
                 <CarouselContent className="-ml-4 md:-ml-8">
                     {historyItems.map((item: any) => {
-                        const hItem = item as HistoryItem;
+                        const hItem = item as any;
+                        // Handle both posterPath and poster_path naming conventions for 100% visibility
+                        const posterPath = hItem.posterPath || hItem.poster_path;
+                        
                         return (
                             <CarouselItem key={hItem.id} className="basis-[70%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 2xl:basis-1/6 pl-4 md:pl-8 relative group/history">
                                 <div className="relative h-full transition-transform duration-500 hover:-translate-y-2">
@@ -91,16 +94,16 @@ export default function ContinueWatchingSection() {
                                         <MovieCard 
                                             id={Number(hItem.id)} 
                                             title={hItem.title} 
-                                            posterUrl={getPosterUrl(hItem.posterPath)} 
-                                            poster_path={hItem.posterPath}
+                                            posterUrl={getPosterUrl(posterPath)} 
+                                            poster_path={posterPath}
                                             className="shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
                                         />
                                     ) : (
                                         <TVShowCard 
                                             id={Number(hItem.id)} 
                                             title={hItem.title} 
-                                            posterUrl={getPosterUrl(hItem.posterPath)} 
-                                            poster_path={hItem.posterPath}
+                                            posterUrl={getPosterUrl(posterPath)} 
+                                            poster_path={posterPath}
                                             className="shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
                                         />
                                     )}

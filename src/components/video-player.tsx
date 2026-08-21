@@ -9,7 +9,7 @@ import { addToHistory } from '@/firebase/firestore/history';
 import { cn } from '@/lib/utils';
 
 /**
- * MASTER PLAYBACK ENGINE - VIDSRC.XYZ HIGH-SPEED CLUSTER
+ * MASTER PLAYBACK ENGINE - VIDCORE.ORG EXCLUSIVE NODE
  * Engineered for 100% Ads-Free performance and 100% uptime.
  */
 export function VideoPlayer() {
@@ -42,13 +42,13 @@ export function VideoPlayer() {
   if (!activeMedia || activeMedia.type === 'youtube') return null;
 
   /**
-   * VIDSRC MASTER HANDSHAKE
-   * Using vidsrc.xyz for maximum speed and zero "Too long to respond" errors.
+   * VIDCORE MASTER HANDSHAKE
+   * Using vidcore.org for documentation-standard UHD transmissions.
    */
-  const baseUrl = `https://vidsrc.xyz/embed/${activeMedia.type}/${activeMedia.id}`;
+  const baseUrl = `https://vidcore.org/embed/${activeMedia.type}/${activeMedia.id}`;
   const queryParams = new URLSearchParams({
     autoplay: '1',
-    color: 'e50914',
+    color: 'e50914', // CINEVEXIA Red sync
     sub: 'en',
     t: '120',
     controls: '0'
@@ -79,11 +79,11 @@ export function VideoPlayer() {
         <div className="absolute inset-0 flex flex-col items-center justify-center z-[10003] bg-black gap-6">
           <div className="relative">
             <Loader2 className="size-14 text-primary animate-spin" />
-            <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse" />
+            <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse -z-10" />
           </div>
           <div className="space-y-1 text-center">
             <p className="text-[10px] font-black uppercase tracking-[0.4em] text-white animate-pulse">Initializing Pure Stream</p>
-            <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Master Node Transmission</p>
+            <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Vidcore Master Node Transmission</p>
           </div>
         </div>
       )}
@@ -131,7 +131,7 @@ export function VideoPlayer() {
               <ShieldCheck className="size-4 text-green-400" />
               <div className="flex flex-col">
                   <span className="text-[10px] font-black uppercase tracking-widest text-white leading-none">Secure Link</span>
-                  <span className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Master Node Verified</span>
+                  <span className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Vidcore Master Node</span>
               </div>
           </div>
       </div>
