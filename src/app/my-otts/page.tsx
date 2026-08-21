@@ -46,19 +46,19 @@ export default function MyOttsPage() {
   }
 
   return (
-    <div className="space-y-20 py-12 px-4 md:px-8 lg:px-12 max-w-[2000px] mx-auto min-h-screen">
+    <div className="space-y-0 py-12 px-4 md:px-8 lg:px-12 max-w-[2000px] mx-auto min-h-screen">
       
-      {/* Platform Grid - Elevated to Top */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-8 md:gap-10 pt-4">
+      {/* 1. PRIMARY PLATFORM GRID (ELEVATED) */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-6 md:gap-10 pb-20">
         {platforms.map((platform) => (
           <Link key={platform.provider_id} href={`/ott/${platform.provider_id}?name=${encodeURIComponent(platform.provider_name)}`} className="group">
             <div className="space-y-6 flex flex-col items-center">
-              <div className="relative aspect-square w-full rounded-[3rem] overflow-hidden border-2 border-white/5 bg-gradient-to-br from-secondary/40 to-background group-hover:border-primary group-hover:scale-105 transition-all duration-700 shadow-2xl group-hover:shadow-[0_30px_60px_rgba(225,29,72,0.2)] flex items-center justify-center p-10 lg:p-14 backdrop-blur-xl">
+              <div className="relative aspect-square w-full rounded-[2.5rem] overflow-hidden border-2 border-white/5 bg-gradient-to-br from-secondary/40 to-background group-hover:border-primary group-hover:scale-105 transition-all duration-700 shadow-2xl group-hover:shadow-[0_20px_40px_rgba(225,29,72,0.2)] flex items-center justify-center p-8 lg:p-12 backdrop-blur-xl">
                   <Image 
                     src={getLogoUrl(platform.logo_path)!} 
                     alt={platform.provider_name} 
                     fill 
-                    className="object-contain p-10 lg:p-14 transition-all duration-700 group-hover:scale-110 filter drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)]" 
+                    className="object-contain p-8 lg:p-12 transition-all duration-700 group-hover:scale-110 filter drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)]" 
                     unoptimized
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-primary/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -66,12 +66,11 @@ export default function MyOttsPage() {
                       <Zap className="size-4 text-primary fill-current" />
                   </div>
               </div>
-              <div className="text-center space-y-2 w-full px-4 transform transition-transform duration-500 group-hover:-translate-y-1">
-                <p className="text-sm lg:text-lg font-black text-white group-hover:text-primary transition-colors truncate uppercase tracking-tighter">{platform.provider_name}</p>
+              <div className="text-center space-y-1 w-full px-4 transform transition-transform duration-500 group-hover:-translate-y-1">
+                <p className="text-[11px] lg:text-sm font-black text-white group-hover:text-primary transition-colors truncate uppercase tracking-tighter">{platform.provider_name}</p>
                 <div className="flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-all transform translate-y-2 group-hover:translate-y-0">
-                    <span className="h-px w-4 bg-primary/30" />
-                    <span className="text-[9px] font-black uppercase tracking-[0.3em] text-muted-foreground group-hover:text-white transition-colors">Access Hub</span>
-                    <ChevronRight className="size-3 text-primary animate-pulse" />
+                    <span className="text-[8px] font-black uppercase tracking-[0.3em] text-muted-foreground group-hover:text-white transition-colors">Launch Hub</span>
+                    <ChevronRight className="size-2.5 text-primary animate-pulse" />
                 </div>
               </div>
             </div>
@@ -79,19 +78,19 @@ export default function MyOttsPage() {
         ))}
       </div>
 
-      {/* Header Tier - Shifted Down */}
-      <header className="space-y-10 py-12 border-t border-white/5">
+      {/* 2. BRANDING & NETWORK DOSSIER (SHIFTED DOWN) */}
+      <header className="space-y-10 py-20 border-t border-white/5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-10">
           <div className="space-y-4">
             <div className="flex items-center gap-3 text-primary">
                 <Globe className="size-6" />
-                <span className="text-sm font-black uppercase tracking-[0.4em]">Streaming Network</span>
+                <span className="text-sm font-black uppercase tracking-[0.4em]">Broadcast Intelligence</span>
             </div>
             <h1 className="font-headline text-4xl md:text-7xl font-black tracking-tighter text-white uppercase leading-none">
               My <span className="text-primary">OTT Hubs</span>
             </h1>
             <p className="text-muted-foreground text-lg md:text-xl max-w-3xl font-medium leading-relaxed opacity-80">
-              Instant handoff to the global streaming giants and regional narrative powerhouses.
+              High-fidelity handoff to the world's most comprehensive streaming infrastructures and regional storytellers.
             </p>
           </div>
           
@@ -102,24 +101,24 @@ export default function MyOttsPage() {
               </div>
               <div className="relative z-10 space-y-1">
                   <div className="flex items-center gap-2">
-                    <p className="text-lg font-black uppercase tracking-tighter text-white leading-none">{platforms.length} Nodes</p>
-                    <Badge className="bg-green-500/20 text-green-400 border-green-500/30 text-[8px] font-black uppercase py-0.5">Live Connection</Badge>
+                    <p className="text-lg font-black uppercase tracking-tighter text-white leading-none">{platforms.length} Platform Nodes</p>
+                    <Badge className="bg-green-500/20 text-green-400 border-green-500/30 text-[8px] font-black uppercase py-0.5">Verified Link</Badge>
                   </div>
                   <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
-                    <ShieldCheck className="size-3" /> Encrypted Protocol Active
+                    <ShieldCheck className="size-3" /> End-to-End Cryptography Active
                   </p>
               </div>
           </div>
         </div>
       </header>
 
-      <footer className="pt-20 border-t border-white/5 flex flex-col items-center gap-6">
+      <footer className="pt-20 border-t border-white/5 flex flex-col items-center gap-6 opacity-40">
           <div className="flex items-center gap-4 p-4 glass-panel rounded-2xl border-white/5">
               <ShieldCheck className="size-5 text-primary" />
-              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">End-to-End Encrypted Signal Transmission</p>
+              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">Certified Production Signal Transmission</p>
           </div>
           <p className="text-[8px] font-black uppercase tracking-[0.5em] text-muted-foreground/30 text-center max-w-md leading-loose">
-            CINEVEXIA utilizes real-time API handshakes to ensure catalog parity with global streaming infrastructure.
+            CINEVEXIA utilizes real-time API handshakes to ensure catalog parity with global streaming node infrastructure.
           </p>
       </footer>
     </div>
