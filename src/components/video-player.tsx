@@ -102,7 +102,7 @@ export function VideoPlayer() {
     setIsIframeLoading(true);
     setServer(id);
     toast({ 
-        title: "Viduki Sync", 
+        title: "Viduki Node Sync", 
         description: `Signal re-routed to Master Node 0${id}.` 
     });
   };
@@ -155,8 +155,8 @@ export function VideoPlayer() {
       );
     }
 
-    // Master Viduki API Logic (Nodes 1-4)
-    // Synchronized with specific parameters provided
+    // Viduki Master API Integration (Node 1-4)
+    // Synchronized Color: FF2A2A
     const colorHex = "FF2A2A";
     const baseUrl = `https://viduki.net/${server}`;
     const url = activeMedia.type === 'movie' 
@@ -187,7 +187,7 @@ export function VideoPlayer() {
       <DialogContent 
         className="max-w-[100vw] w-screen h-[100svh] p-0 border-none bg-black overflow-hidden rounded-none shadow-none gap-0 z-[100]"
       >
-        <DialogTitle className="sr-only">CINEVEXIA Production Player</DialogTitle>
+        <DialogTitle className="sr-only">CINEVEXIA Master Player</DialogTitle>
         
         <div 
           ref={playerContainerRef} 
@@ -264,20 +264,6 @@ export function VideoPlayer() {
                     </div>
                 </div>
 
-                {/* Side Rails (MX Pro Style) */}
-                {!isLocked && (
-                    <>
-                        <div className="absolute left-6 top-1/2 -translate-y-1/2 h-48 w-1.5 bg-white/5 rounded-full overflow-hidden hidden md:block">
-                            <div className="absolute bottom-0 inset-x-0 bg-blue-500 h-1/2 shadow-[0_0_10px_rgba(59,130,246,0.8)]" />
-                            <Sun className="absolute top-2 left-1/2 -translate-x-1/2 size-3 text-white/40" />
-                        </div>
-                        <div className="absolute right-6 top-1/2 -translate-y-1/2 h-48 w-1.5 bg-white/5 rounded-full overflow-hidden hidden md:block">
-                            <div className="absolute bottom-0 inset-x-0 bg-primary h-2/3 shadow-[0_0_10px_rgba(225,29,72,0.8)]" />
-                            <Volume2 className="absolute top-2 left-1/2 -translate-x-1/2 size-3 text-white/40" />
-                        </div>
-                    </>
-                )}
-
                 {/* Bottom Interface */}
                 {!isLocked && (
                     <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10 pointer-events-auto bg-gradient-to-t from-black/95 via-black/40 to-transparent space-y-6">
@@ -287,7 +273,7 @@ export function VideoPlayer() {
                             </div>
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-4">
-                                    <span className="text-[10px] font-black text-white/40 font-mono uppercase tracking-[0.2em]">Transmission Sync // 4K ULTRA</span>
+                                    <span className="text-[10px] font-black text-white/40 font-mono uppercase tracking-[0.2em]">Sync Active // Node 0{server}</span>
                                 </div>
                                 <div className="flex items-center gap-6">
                                     <button onClick={(e) => { e.stopPropagation(); toggleFullScreen(); }} className="text-white/60 hover:text-primary transition-all">
@@ -300,9 +286,9 @@ export function VideoPlayer() {
                         <div className="flex items-center justify-between border-t border-white/5 pt-6">
                             <div className="flex items-center gap-4">
                                 <div className="flex items-center gap-3">
-                                    <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">CINEVEXIA // NODE 0{server}</span>
+                                    <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">CINEVEXIA MASTER Node</span>
                                     <Separator orientation="vertical" className="h-3 bg-white/20" />
-                                    <Badge variant="outline" className="text-[8px] font-black uppercase border-white/20 text-muted-foreground px-2">MASTER FEED</Badge>
+                                    <Badge variant="outline" className="text-[8px] font-black uppercase border-white/20 text-muted-foreground px-2">Production Signal</Badge>
                                 </div>
                                 <Separator orientation="vertical" className="h-3 bg-white/20" />
                                 <div className="flex items-center gap-2">
@@ -341,14 +327,14 @@ export function VideoPlayer() {
                         <div className="space-y-4">
                             <div className="flex items-center gap-2 text-primary ml-1">
                                 <Zap className="size-4" />
-                                <h4 className="text-[10px] font-black uppercase tracking-[0.3em]">Viduki Nodes</h4>
+                                <h4 className="text-[10px] font-black uppercase tracking-[0.3em]">Transmission Nodes</h4>
                             </div>
                             <div className="grid grid-cols-1 gap-3">
                                 {[
                                     { id: 1, name: "Node 01: Multi Server", quality: "UHD Optimized" },
                                     { id: 2, name: "Node 02: Multi Language", quality: "Global Selection" },
                                     { id: 3, name: "Node 03: Multi Embeds", quality: "Redundant Relay" },
-                                    { id: 4, name: "Node 04: Premium", quality: "4K Cinema" }
+                                    { id: 4, name: "Node 04: Premium", quality: "4K Master" }
                                 ].map((n) => (
                                     <button
                                         key={n.id}
@@ -384,7 +370,7 @@ export function VideoPlayer() {
                     <footer className="mt-auto pt-8 border-t border-white/5 flex items-center justify-between opacity-30">
                         <div className="flex items-center gap-2">
                             <ShieldCheck className="size-4 text-muted-foreground" />
-                            <span className="text-[8px] font-black uppercase tracking-[0.4em] text-muted-foreground">Transmission Ver 4.9</span>
+                            <span className="text-[8px] font-black uppercase tracking-[0.4em] text-muted-foreground">Transmitter Ver 5.0</span>
                         </div>
                         <div className="size-5 grayscale opacity-50"><CinevexiaLogo /></div>
                     </footer>
