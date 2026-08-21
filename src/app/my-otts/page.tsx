@@ -11,6 +11,10 @@ import { CinevexiaLogo } from '@/components/icons/cinevexia-logo';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 
+/**
+ * My OTT Hubs Page.
+ * Layout: Interactive Grid at TOP, Descriptive Header shifted DOWN.
+ */
 export default function MyOttsPage() {
   const [platforms, setPlatforms] = useState<WatchProvider[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -48,8 +52,8 @@ export default function MyOttsPage() {
   return (
     <div className="space-y-0 py-12 px-4 md:px-8 lg:px-12 max-w-[2000px] mx-auto min-h-screen">
       
-      {/* 1. PRIMARY PLATFORM GRID (ELEVATED) */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-6 md:gap-10 pb-20">
+      {/* 1. PRIMARY PLATFORM GRID (ELEVATED TO TOP) */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-6 md:gap-10 pb-20 pt-8">
         {platforms.map((platform) => (
           <Link key={platform.provider_id} href={`/ott/${platform.provider_id}?name=${encodeURIComponent(platform.provider_name)}`} className="group">
             <div className="space-y-6 flex flex-col items-center">

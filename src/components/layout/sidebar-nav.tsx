@@ -3,6 +3,10 @@
 
 import { Compass, Home, ListVideo, Users, Tv, UserSquare, User as UserIcon, Music, Layers } from "lucide-react";
 
+/**
+ * Global Navigation Order.
+ * Elevated "Channels" (TV) and shifted "My OTTs" to lower priority.
+ */
 export const allNavItems = [
     { href: "/", label: "Home", icon: Home },
     { href: "/discover", label: "Discover", icon: Compass },

@@ -21,10 +21,6 @@ interface MovieWithImages extends Movie {
     trailerUrl?: string;
 }
 
-/**
- * Elite Cinematic Hero Architecture.
- * Restored Separator/Badge imports and optimized animations.
- */
 export default function HeroSection() {
     const isMobile = useIsMobile();
     const [movies, setMovies] = React.useState<MovieWithImages[]>([]);
@@ -119,7 +115,7 @@ export default function HeroSection() {
                                             <Badge className="bg-primary text-white font-black uppercase text-[9px] md:text-[11px] px-3 py-1 rounded-sm shadow-[0_0_20px_rgba(229,9,20,0.4)] flex items-center gap-2">
                                                 <ShieldCheck className="size-3" /> Master Selection
                                             </Badge>
-                                            <div className="flex items-center gap-2 text-white/90 font-black text-[11px] md:text-sm bg-black/60 px-4 py-1.5 rounded-full border border-white/10 backdrop-blur-md">
+                                            <div className="flex items-center gap-2 text-white/90 font-black text-[11px] md:sm bg-black/60 px-4 py-1.5 rounded-full border border-white/10 backdrop-blur-md">
                                                 <Star className="size-4 text-yellow-400 fill-current" />
                                                 <span>{movie.vote_average.toFixed(1)} Archive Grade</span>
                                             </div>
