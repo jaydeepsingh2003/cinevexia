@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -146,13 +145,11 @@ export default function HeroSection() {
                                             </button>
                                             
                                             <Link href={`/movie/${movie.id}`}>
-                                                <Button 
-                                                    variant="outline"
-                                                    size="lg"
-                                                    className="bg-white/5 hover:bg-white/10 text-white backdrop-blur-xl border-white/10 font-black rounded-2xl px-10 h-16 md:h-20 transition-all hover:scale-105 text-lg md:text-2xl flex items-center gap-4 uppercase tracking-tighter"
+                                                <button 
+                                                    className="bg-white/5 hover:bg-white/10 text-white backdrop-blur-xl border border-white/10 font-black rounded-2xl px-10 h-16 md:h-20 transition-all hover:scale-105 text-lg md:text-2xl flex items-center gap-4 uppercase tracking-tighter"
                                                 >
                                                     <Info className="size-6 md:size-8" /> Intelligence
-                                                </Button>
+                                                </button>
                                             </Link>
                                         </div>
                                     </div>

@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Compass, Home, ListVideo, Users, Tv, UserSquare, User as UserIcon, Music, Layers } from "lucide-react";

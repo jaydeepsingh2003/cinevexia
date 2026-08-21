@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -128,7 +127,7 @@ export function VideoPlayer() {
       );
     }
 
-    // Surgical Viewport Offset: 108% scale masks native controls
+    // Viduki Production Node - NO SANDBOX as requested
     const baseUrl = server === 1 ? 'https://www.viduki.net/embed' : 'https://vidsrc.wtf/embed';
     const url = activeMedia.type === 'movie' 
       ? `${baseUrl}/movie/${activeMedia.id}`

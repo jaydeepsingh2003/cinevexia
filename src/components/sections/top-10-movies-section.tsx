@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -12,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * High-fidelity Top 10 Global Archive section.
- * Restored navigation visibility by removing container clipping.
+ * Fixed navigation visibility and ranking number overlap.
  */
 export default function Top10MoviesSection() {
     const [movies, setMovies] = useState<Movie[]>([]);
@@ -47,7 +46,7 @@ export default function Top10MoviesSection() {
     }
 
     return (
-        <section className="py-20 space-y-16 border-t border-white/5 relative">
+        <section className="py-20 space-y-16 border-t border-white/5 relative overflow-visible">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-5">
                     <div className="p-4 bg-yellow-500/10 rounded-[2rem] border border-yellow-500/20 shadow-2xl shadow-yellow-500/10">
@@ -62,14 +61,12 @@ export default function Top10MoviesSection() {
                 </div>
             </div>
 
-            {/* Carousel Container - Overflow Visible to show arrows */}
-            <div className="relative group/carousel px-4">
-                <Carousel opts={{ align: 'start', loop: false, dragFree: true }} className="w-full">
-                    <CarouselContent className="-ml-4 md:-ml-8">
+            <div className="relative group/carousel px-4 overflow-visible">
+                <Carousel opts={{ align: 'start', loop: false, dragFree: true }} className="w-full overflow-visible">
+                    <CarouselContent className="-ml-4 md:-ml-8 overflow-visible">
                         {movies.map((movie, index) => (
-                            <CarouselItem key={movie.id} className="basis-[85%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 pl-4 md:pl-8">
-                                <div className="relative group h-full py-10">
-                                    {/* Ranking Number */}
+                            <CarouselItem key={movie.id} className="basis-[85%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 pl-4 md:pl-8 overflow-visible">
+                                <div className="relative group h-full py-10 overflow-visible">
                                     <div className={cn(
                                         "absolute bottom-10 z-0 select-none pointer-events-none transition-all duration-1000 opacity-20 group-hover:opacity-60",
                                         index === 9 ? "-left-20 md:-left-32" : "-left-10 md:-left-16"
@@ -83,7 +80,6 @@ export default function Top10MoviesSection() {
                                         </span>
                                     </div>
                                     
-                                    {/* Movie Card */}
                                     <div className="relative z-10 pl-16 md:pl-24">
                                         <MovieCard 
                                             id={movie.id} 
@@ -99,7 +95,6 @@ export default function Top10MoviesSection() {
                         ))}
                     </CarouselContent>
                     
-                    {/* Navigation Arrows - Forced Visibility */}
                     <div className="flex items-center gap-4 absolute -top-24 right-0 z-30">
                         <CarouselPrevious className="static translate-y-0 size-14 rounded-2xl bg-secondary/40 border-white/10 text-white hover:bg-primary hover:border-primary shadow-2xl transition-all disabled:opacity-20" />
                         <CarouselNext className="static translate-y-0 size-14 rounded-2xl bg-secondary/40 border-white/10 text-white hover:bg-primary hover:border-primary shadow-2xl transition-all disabled:opacity-20" />
