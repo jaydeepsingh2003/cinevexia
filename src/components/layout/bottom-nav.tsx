@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -61,8 +62,7 @@ export function BottomNav() {
 
               <span className={cn(
                 "text-[8px] font-black uppercase transition-all duration-300 truncate max-w-[60px] text-center",
-                isActive ? "tracking-[0.15em] text-white opacity-100 scale-105" : "tracking-normal opacity-60",
-                isOtt && !isActive && 'my-otts-text'
+                isActive ? "tracking-[0.15em] text-white opacity-100 scale-105" : "tracking-normal opacity-60"
               )}>
                 {item.label}
               </span>

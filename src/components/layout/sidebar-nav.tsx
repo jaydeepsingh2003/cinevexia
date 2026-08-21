@@ -1,19 +1,18 @@
 
 "use client"
 
-import { Compass, Home, ListVideo, Users, Tv, UserSquare, User as UserIcon, Music, Layers } from "lucide-react";
+import { Compass, Home, ListVideo, Users, Tv, UserSquare, User as UserIcon, Layers } from "lucide-react";
 
 /**
  * Global Navigation Order.
- * Elevated "Channels" (TV) and shifted "My OTTs" to lower priority.
- * Route mapping: /tv is used for the Channels suite.
+ * Music module removed globally.
+ * "My OTTs" repositioned to be the center node in mobile view.
  */
 export const allNavItems = [
     { href: "/", label: "Home", icon: Home },
     { href: "/discover", label: "Discover", icon: Compass },
-    { href: "/tv", label: "Channels", icon: Tv},
     { href: "/my-otts", label: "My OTTs", icon: Layers },
-    { href: "/music", label: "Music", icon: Music },
+    { href: "/tv", label: "Channels", icon: Tv},
     { href: "/playlists", label: "Playlists", icon: ListVideo },
     { href: "/people", label: "People", icon: UserSquare},
     { href: "/social", label: "Social", icon: Users },
@@ -23,9 +22,8 @@ export const allNavItems = [
 export const mobileNavItems = [
     { href: "/", label: "Home", icon: Home },
     { href: "/discover", label: "Discover", icon: Compass },
+    { href: "/my-otts", label: "My OTTs", icon: Layers }, // Mathematical Center
     { href: "/tv", label: "Channels", icon: Tv },
-    { href: "/my-otts", label: "My OTTs", icon: Layers },
-    { href: "/music", label: "Music", icon: Music },
     { href: "/playlists", label: "Playlists", icon: ListVideo },
 ];
 
