@@ -11,9 +11,9 @@ import {
   Info, 
   ShieldCheck, 
   Zap,
-  Volume2,
-  Sun,
-  Play
+  Play,
+  ArrowLeft,
+  ArrowRight
 } from 'lucide-react';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
@@ -24,7 +24,7 @@ import { useUser } from '@/firebase/auth/auth-client';
 import { addToHistory } from '@/firebase/firestore/history';
 
 /**
- * EXCLUSIVE PREMIUM PLAYBACK ENGINE - VIDSRC.SBS EDITION
+ * EXCLUSIVE PREMIUM PLAYBACK ENGINE - CINESRC.XYZ EDITION
  * Architecture: Surgical Viewport Offset (115%) with native controls deactivated.
  */
 export function VideoPlayer() {
@@ -34,20 +34,19 @@ export function VideoPlayer() {
   const [showUI, setShowUI] = useState(true);
   const [isLocked, setIsLocked] = useState(false);
   const [sideIndicator, setSideIndicator] = useState<{ type: 'volume' | 'brightness', value: number } | null>(null);
+  const [seekFeedback, setSeekFeedback] = useState<'left' | 'right' | null>(null);
   const uiTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Auto-hide UI logic
   const resetUITimer = useCallback(() => {
     if (isLocked) return;
     setShowUI(true);
     if (uiTimeoutRef.current) clearTimeout(uiTimeoutRef.current);
-    uiTimeoutRef.current = setTimeout(() => setShowUI(false), 3500);
+    uiTimeoutRef.current = setTimeout(() => setShowUI(false), 3000);
   }, [isLocked]);
 
   useEffect(() => {
     if (activeMedia) {
       resetUITimer();
-      // Record transmission in history
       if (user && firestore) {
         addToHistory(firestore, user.uid, {
           id: activeMedia.id,
@@ -62,20 +61,15 @@ export function VideoPlayer() {
     return () => { if (uiTimeoutRef.current) clearTimeout(uiTimeoutRef.current); };
   }, [activeMedia, user, firestore, resetUITimer]);
 
-  if (!activeMedia) return null;
+  if (!activeMedia || activeMedia.type === 'youtube') return null;
 
-  // Build the Exclusive Premium URL
+  // Build the Exclusive Cinesrc.xyz URL with strict premium parameters
   const BASE_URL = activeMedia.type === 'movie' 
-    ? `https://vidsrc.sbs/embed/movie/${activeMedia.id}`
-    : `https://vidsrc.sbs/embed/tv/${activeMedia.id}/${activeMedia.season || 1}/${activeMedia.episode || 1}`;
+    ? `https://cinesrc.xyz/embed/movie/${activeMedia.id}`
+    : `https://cinesrc.xyz/embed/tv/${activeMedia.id}/${activeMedia.season || 1}/${activeMedia.episode || 1}`;
   
   const PARAMS = `?autoplay=1&color=e50914&sub=en&t=120&controls=0`;
   const streamUrl = `${BASE_URL}${PARAMS}`;
-
-  const handleSeekFeedback = (side: 'left' | 'right') => {
-    resetUITimer();
-    // Implementation for visual ripple feedback
-  };
 
   const toggleLock = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -83,9 +77,15 @@ export function VideoPlayer() {
     setShowUI(true);
   };
 
+  const handleSeek = (direction: 'left' | 'right') => {
+    setSeekFeedback(direction);
+    setTimeout(() => setSeekFeedback(null), 600);
+    resetUITimer();
+  };
+
   return (
     <div 
-      className="fixed inset-0 z-[9999] bg-black overflow-hidden flex items-center justify-center animate-in fade-in duration-700"
+      className="fixed inset-0 z-[9999] bg-black overflow-hidden flex items-center justify-center animate-in fade-in duration-1000"
       onMouseMove={resetUITimer}
       onTouchStart={resetUITimer}
       onClick={resetUITimer}
@@ -98,16 +98,30 @@ export function VideoPlayer() {
           allowFullScreen
           allow="autoplay; encrypted-media; fullscreen"
           referrerPolicy="origin"
-          title="Master Transmission"
+          title="Cinesrc Master Transmission"
         />
       </div>
 
-      {/* 2. Selective Pass-Through Initializer (Ensures 100% video start) */}
+      {/* 2. Interaction Handshake Layer */}
       <div className="absolute inset-0 z-10 pointer-events-none flex items-center justify-center">
-         {!isLocked && (
+         {!isLocked && !activeMedia.id && (
             <div className="size-24 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center animate-pulse-v">
                 <Play className="size-10 text-white/40 fill-current ml-1" />
             </div>
+         )}
+         
+         {/* Seek Ripple Feedback */}
+         {seekFeedback === 'left' && (
+             <div className="absolute left-[15%] top-1/2 -translate-y-1/2 flex flex-col items-center gap-2 animate-in zoom-in fade-in duration-300">
+                 <div className="p-6 rounded-full bg-white/5 backdrop-blur-xl border border-white/10"><ArrowLeft className="size-10 text-white" /></div>
+                 <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white">-10s</span>
+             </div>
+         )}
+         {seekFeedback === 'right' && (
+             <div className="absolute right-[15%] top-1/2 -translate-y-1/2 flex flex-col items-center gap-2 animate-in zoom-in fade-in duration-300">
+                 <div className="p-6 rounded-full bg-white/5 backdrop-blur-xl border border-white/10"><ArrowRight className="size-10 text-white" /></div>
+                 <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white">+10s</span>
+             </div>
          )}
       </div>
 
@@ -130,15 +144,15 @@ export function VideoPlayer() {
             {!isLocked && (
                 <div className="space-y-1">
                     <div className="flex items-center gap-3">
-                        <Badge className="bg-primary text-white font-black uppercase text-[8px] md:text-[10px] px-3 py-1 shadow-2xl">Premium Signal</Badge>
-                        <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40">Transmission Node // 01</span>
+                        <Badge className="bg-primary text-white font-black uppercase text-[8px] md:text-[10px] px-3 py-1 shadow-2xl">Cinesrc Premium</Badge>
+                        <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40">UHD Signal // Node 01</span>
                     </div>
                     <h2 className="text-xl md:text-5xl font-black text-white uppercase tracking-tighter drop-shadow-2xl line-clamp-1 max-w-[50vw]">
                         {activeMedia.title}
                     </h2>
                     {activeMedia.type === 'tv' && (
                         <p className="text-primary font-black uppercase text-[10px] md:text-sm tracking-widest">
-                            Season {activeMedia.season} // Episode {activeMedia.episode}
+                            Cycle {activeMedia.season} // Transmission {activeMedia.episode}
                         </p>
                     )}
                 </div>
@@ -157,7 +171,7 @@ export function VideoPlayer() {
           </div>
         </div>
 
-        {/* Side-Rail Gesture Visualizers */}
+        {/* Side-Rail Visualizers */}
         <div className="absolute inset-y-0 left-0 w-32 hidden md:flex flex-col items-center justify-center pointer-events-none">
             {sideIndicator?.type === 'brightness' && (
                 <div className="w-1.5 h-64 bg-white/10 rounded-full overflow-hidden flex flex-col-reverse shadow-2xl">
@@ -173,30 +187,38 @@ export function VideoPlayer() {
             )}
         </div>
 
-        {/* Bottom Status Bar (Masks leakage) */}
+        {/* Bottom Status Bar (Masks background leakage completely) */}
         <div className="absolute bottom-0 left-0 right-0 p-8 md:p-14 bg-gradient-to-t from-black/98 via-black/80 to-transparent">
              {!isLocked && (
                  <div className="flex items-center justify-between">
                      <div className="flex items-center gap-6">
                         <div className="flex items-center gap-2 text-white/40">
                             <ShieldCheck className="size-4" />
-                            <span className="text-[10px] font-black uppercase tracking-widest">End-to-End Encryption</span>
+                            <span className="text-[10px] font-black uppercase tracking-widest">Master Protocol: Cinesrc</span>
                         </div>
                         <Separator orientation="vertical" className="h-4 bg-white/10" />
                         <div className="flex items-center gap-2 text-white/40">
                             <Zap className="size-4 text-primary" />
-                            <span className="text-[10px] font-black uppercase tracking-widest">Low Latency UHD</span>
+                            <span className="text-[10px] font-black uppercase tracking-widest">Low Latency UHD Handshake</span>
                         </div>
                      </div>
                      <div className="flex items-center gap-4 text-white/20 font-black text-[8px] md:text-[10px] uppercase tracking-widest">
-                        <span>Transmission Node: vidsrc.sbs</span>
+                        <span>Status: Operational</span>
                         <span>//</span>
-                        <span>Bitrate: High-Fidelity</span>
+                        <span>Source: High-Fidelity Signal</span>
                      </div>
                  </div>
              )}
         </div>
       </div>
+
+      {/* Secret Transparent Hotspots for Seek Gesture */}
+      {!isLocked && (
+          <>
+            <div className="absolute inset-y-0 left-0 w-[20%] z-10 cursor-pointer" onDoubleClick={() => handleSeek('left')} />
+            <div className="absolute inset-y-0 right-0 w-[20%] z-10 cursor-pointer" onDoubleClick={() => handleSeek('right')} />
+          </>
+      )}
     </div>
   );
 }
