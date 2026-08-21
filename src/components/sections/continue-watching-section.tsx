@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useMemo } from "react";
@@ -80,11 +81,11 @@ export default function ContinueWatchingSection() {
                 <CarouselContent className="-ml-4 md:-ml-8">
                     {historyItems.map((item: any) => {
                         const hItem = item as any;
-                        // Support both camelCase and snake_case for maximum data parity
+                        // Support both camelCase and snake_case for maximum data parity across all historical records
                         const posterPath = hItem.poster_path || hItem.posterPath;
                         
                         return (
-                            <CarouselItem key={hItem.id} className="basis-[70%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 2xl:basis-1/6 pl-4 md:pl-8 relative group/history">
+                            <CarouselItem key={hItem.id} className="basis-[75%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 2xl:basis-1/6 pl-4 md:pl-8 relative group/history">
                                 <div className="relative h-full transition-transform duration-500 hover:-translate-y-2">
                                     <button 
                                         onClick={(e) => handleRemove(e, hItem.id)}

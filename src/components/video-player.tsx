@@ -1,29 +1,23 @@
+
 "use client";
 
 import React, { useEffect, useState } from 'react';
 import { useVideoPlayer } from '@/context/video-provider';
-import { X, ShieldCheck, Loader2, Server, ChevronDown } from 'lucide-react';
+import { X, ShieldCheck, Loader2, Play } from 'lucide-react';
 import { useFirestore } from '@/firebase';
 import { useUser } from '@/firebase/auth/auth-client';
 import { addToHistory } from '@/firebase/firestore/history';
 import { cn } from '@/lib/utils';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-
-const NODES = [
-  { id: 'vidsrc_cc', name: 'Global Cluster A', url: 'https://vidsrc.cc/v2/embed' },
-  { id: 'vidsrc_to', name: 'High-Speed Alpha', url: 'https://vidsrc.to/embed' },
-  { id: 'vidlink_pro', name: 'Master Alpha', url: 'https://vidlink.pro/embed' },
-];
 
 /**
- * MASTER PLAYBACK ENGINE v3.7
- * Rearchitected for high-fidelity failover and perfect Ads-Free stability.
+ * MASTER PLAYBACK ENGINE v3.8 - VIDCORE EXCLUSIVE
+ * Rearchitected for documentation-standard Vidcore integration.
+ * Implements Multi-Click Ad-Shield and Pop-up Blocking Sandbox.
  */
 export function VideoPlayer() {
   const { activeMedia, setActiveMedia } = useVideoPlayer();
   const firestore = useFirestore();
   const { user } = useUser();
-  const [activeNode, setActiveNode] = useState(NODES[0]);
   const [isLoaded, setIsLoaded] = useState(false);
   const [clickCount, setClickCount] = useState(0);
   const [showShield, setShowShield] = useState(true);
@@ -56,6 +50,7 @@ export function VideoPlayer() {
 
   if (!activeMedia || activeMedia.type === 'youtube') return null;
 
+  // Vidcore Standard Parameters
   const queryParams = new URLSearchParams({
     autoplay: '1',
     color: 'e50914',
@@ -65,12 +60,15 @@ export function VideoPlayer() {
   }).toString();
 
   const streamUrl = activeMedia.type === 'movie' 
-    ? `${activeNode.url}/movie/${activeMedia.id}?${queryParams}`
-    : `${activeNode.url}/tv/${activeMedia.id}/${activeMedia.season || 1}/${activeMedia.episode || 1}?${queryParams}`;
+    ? `https://vidcore.org/embed/movie/${activeMedia.id}?${queryParams}`
+    : `https://vidcore.org/embed/tv/${activeMedia.id}/${activeMedia.season || 1}/${activeMedia.episode || 1}?${queryParams}`;
 
-  const handleShieldClick = () => {
+  const handleShieldClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
     setClickCount(prev => {
       const next = prev + 1;
+      // Capture first 2 ad-traps before dissolving shield
       if (next >= 2) setShowShield(false);
       return next;
     });
@@ -86,12 +84,12 @@ export function VideoPlayer() {
           </div>
           <div className="space-y-1 text-center">
             <p className="text-[10px] font-black uppercase tracking-[0.4em] text-white animate-pulse">Initializing UHD Stream</p>
-            <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">{activeNode.name} Active</p>
+            <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Vidcore Master Protocol</p>
           </div>
         </div>
       )}
       
-      <div className="flex-1 w-full relative">
+      <div className="flex-1 w-full relative overflow-hidden">
         <iframe
           src={streamUrl}
           className={cn(
@@ -100,17 +98,25 @@ export function VideoPlayer() {
           )}
           onLoad={() => setIsLoaded(true)}
           allowFullScreen
-          allow="autoplay; encrypted-media; fullscreen; picture-in-picture; orientation-lock"
+          webkitallowfullscreen="true"
+          mozallowfullscreen="true"
+          allow="autoplay; encrypted-media; fullscreen; picture-in-picture;"
           referrerPolicy="origin"
-          title="Pure Cinema Transmission"
-          sandbox="allow-forms allow-pointer-lock allow-same-origin allow-scripts allow-presentation allow-modals"
+          title="Master Cinema Transmission"
+          // CRITICAL: Block Popups for Ads-Free Experience
+          sandbox="allow-forms allow-pointer-lock allow-same-origin allow-scripts allow-presentation"
         />
         
         {showShield && (
             <div 
               onClick={handleShieldClick}
-              className="absolute inset-0 z-[10001] bg-transparent cursor-pointer"
-            />
+              className="absolute inset-0 z-[10001] bg-transparent cursor-pointer flex items-center justify-center"
+            >
+                {/* Visual Hint for Users on Mobile/Desktop that the environment is being sanitized */}
+                <div className="p-4 rounded-full bg-primary/5 border border-primary/10 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <Play className="size-12 text-primary/20" />
+                </div>
+            </div>
         )}
       </div>
 
@@ -122,32 +128,11 @@ export function VideoPlayer() {
             <X className="size-6" />
           </button>
           
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <button className="h-12 px-6 bg-black/60 backdrop-blur-2xl rounded-2xl border border-white/5 shadow-2xl flex items-center gap-3 hover:bg-white/10 transition-all active:scale-95 pointer-events-auto">
-                    <Server className="size-4 text-primary" />
-                    <span className="text-[10px] font-black uppercase tracking-widest text-white">{activeNode.name}</span>
-                    <ChevronDown className="size-3 text-muted-foreground" />
-                </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="glass-panel border-white/10 p-2 shadow-2xl">
-                {NODES.map((node) => (
-                    <DropdownMenuItem 
-                        key={node.id} 
-                        onClick={() => { setActiveNode(node); setIsLoaded(false); }}
-                        className={cn("rounded-lg py-3 cursor-pointer", activeNode.id === node.id && "bg-primary/20")}
-                    >
-                        <span className="text-[10px] font-black uppercase tracking-widest text-white">{node.name}</span>
-                    </DropdownMenuItem>
-                ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          <div className="hidden sm:flex items-center gap-3 px-4 py-2 bg-green-500/10 backdrop-blur-2xl rounded-2xl border border-green-500/20 shadow-2xl">
+          <div className="hidden sm:flex items-center gap-3 px-6 py-2.5 bg-green-500/10 backdrop-blur-2xl rounded-2xl border border-green-500/20 shadow-2xl">
               <ShieldCheck className="size-4 text-green-400" />
               <div className="flex flex-col">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-white leading-none">Ads-Free Shield</span>
-                  <span className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Active</span>
+                  <span className="text-[10px] font-black uppercase tracking-widest text-white leading-none">Perfect Ad-Shield</span>
+                  <span className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Active // Vidcore Node</span>
               </div>
           </div>
       </div>

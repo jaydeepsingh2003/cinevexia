@@ -1,3 +1,4 @@
+
 'use client';
 
 import { doc, setDoc, deleteDoc, serverTimestamp, type Firestore } from 'firebase/firestore';
@@ -14,7 +15,7 @@ export interface HistoryItem {
 
 /**
  * Adds a media item to the user's watch history.
- * Strictly uses poster_path for TMDB parity.
+ * Strictly uses poster_path for TMDB parity and correct thumbnail manifestation.
  */
 export const addToHistory = async (firestore: Firestore, userId: string, media: {
     id: number | string;
@@ -28,6 +29,7 @@ export const addToHistory = async (firestore: Firestore, userId: string, media: 
     
     const historyRef = doc(firestore, `users/${userId}/history/${media.id}`);
     
+    // Ensure the key is poster_path for the Card components
     const data: any = {
         id: media.id,
         type: media.type,
