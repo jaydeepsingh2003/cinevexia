@@ -17,7 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 
 /**
  * Enhanced Continue Watching section.
- * Standardizes thumbnail manifesting across naming conventions.
+ * Standardizes thumbnail manifesting by supporting multiple data conventions.
  */
 export default function ContinueWatchingSection() {
     const firestore = useFirestore();
@@ -81,7 +81,7 @@ export default function ContinueWatchingSection() {
                 <CarouselContent className="-ml-4 md:-ml-8">
                     {historyItems.map((item: any) => {
                         const hItem = item as any;
-                        // Support both camelCase and snake_case for maximum data parity across all historical records
+                        // Standardize image extraction from both camelCase and snake_case properties
                         const posterPath = hItem.poster_path || hItem.posterPath;
                         
                         return (

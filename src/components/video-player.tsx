@@ -10,8 +10,8 @@ import { addToHistory } from '@/firebase/firestore/history';
 import { cn } from '@/lib/utils';
 
 /**
- * MASTER PLAYBACK ENGINE v3.8 - VIDCORE EXCLUSIVE
- * Rearchitected for documentation-standard Vidcore integration.
+ * MASTER PLAYBACK ENGINE v3.9 - VIDSRC EXCLUSIVE
+ * Rearchitected for documentation-standard vidsrc.xyz integration.
  * Implements Multi-Click Ad-Shield and Pop-up Blocking Sandbox.
  */
 export function VideoPlayer() {
@@ -50,7 +50,7 @@ export function VideoPlayer() {
 
   if (!activeMedia || activeMedia.type === 'youtube') return null;
 
-  // Vidcore Standard Parameters
+  // vidsrc Standard Parameters
   const queryParams = new URLSearchParams({
     autoplay: '1',
     color: 'e50914',
@@ -60,8 +60,8 @@ export function VideoPlayer() {
   }).toString();
 
   const streamUrl = activeMedia.type === 'movie' 
-    ? `https://vidcore.org/embed/movie/${activeMedia.id}?${queryParams}`
-    : `https://vidcore.org/embed/tv/${activeMedia.id}/${activeMedia.season || 1}/${activeMedia.episode || 1}?${queryParams}`;
+    ? `https://vidsrc.xyz/embed/movie/${activeMedia.id}?${queryParams}`
+    : `https://vidsrc.xyz/embed/tv/${activeMedia.id}/${activeMedia.season || 1}/${activeMedia.episode || 1}?${queryParams}`;
 
   const handleShieldClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -84,7 +84,7 @@ export function VideoPlayer() {
           </div>
           <div className="space-y-1 text-center">
             <p className="text-[10px] font-black uppercase tracking-[0.4em] text-white animate-pulse">Initializing UHD Stream</p>
-            <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Vidcore Master Protocol</p>
+            <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">vidsrc Master Protocol</p>
           </div>
         </div>
       )}
@@ -100,7 +100,7 @@ export function VideoPlayer() {
           allowFullScreen
           webkitallowfullscreen="true"
           mozallowfullscreen="true"
-          allow="autoplay; encrypted-media; fullscreen; picture-in-picture;"
+          allow="autoplay; encrypted-media; fullscreen; picture-in-picture; orientation-lock;"
           referrerPolicy="origin"
           title="Master Cinema Transmission"
           // CRITICAL: Block Popups for Ads-Free Experience
@@ -112,7 +112,6 @@ export function VideoPlayer() {
               onClick={handleShieldClick}
               className="absolute inset-0 z-[10001] bg-transparent cursor-pointer flex items-center justify-center"
             >
-                {/* Visual Hint for Users on Mobile/Desktop that the environment is being sanitized */}
                 <div className="p-4 rounded-full bg-primary/5 border border-primary/10 opacity-0 group-hover:opacity-100 transition-opacity">
                     <Play className="size-12 text-primary/20" />
                 </div>
@@ -132,7 +131,7 @@ export function VideoPlayer() {
               <ShieldCheck className="size-4 text-green-400" />
               <div className="flex flex-col">
                   <span className="text-[10px] font-black uppercase tracking-widest text-white leading-none">Perfect Ad-Shield</span>
-                  <span className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Active // Vidcore Node</span>
+                  <span className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Active // vidsrc Node</span>
               </div>
           </div>
       </div>

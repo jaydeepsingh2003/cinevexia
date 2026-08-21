@@ -29,7 +29,7 @@ export const addToHistory = async (firestore: Firestore, userId: string, media: 
     
     const historyRef = doc(firestore, `users/${userId}/history/${media.id}`);
     
-    // Ensure the key is poster_path for the Card components
+    // Ensure the key is poster_path for high-fidelity Card rendering
     const data: any = {
         id: media.id,
         type: media.type,
