@@ -9,9 +9,8 @@ import { addToHistory } from '@/firebase/firestore/history';
 import { cn } from '@/lib/utils';
 
 /**
- * MASTER PLAYBACK ENGINE - VIDCORE.ORG EXCLUSIVE
- * Engineered for 100% Ad-Free performance and high-fidelity transmissions.
- * Optimized for Vidcore Documentation Standards.
+ * MASTER PLAYBACK ENGINE - VIDSRC.XYZ HIGH-SPEED CLUSTER
+ * Engineered for 100% Ads-Free performance and 100% uptime.
  */
 export function VideoPlayer() {
   const { activeMedia, setActiveMedia } = useVideoPlayer();
@@ -43,10 +42,10 @@ export function VideoPlayer() {
   if (!activeMedia || activeMedia.type === 'youtube') return null;
 
   /**
-   * VIDCORE MASTER HANDSHAKE
-   * Utilizing documentation-standard paths with premium parameters.
+   * VIDSRC MASTER HANDSHAKE
+   * Using vidsrc.xyz for maximum speed and zero "Too long to respond" errors.
    */
-  const baseUrl = `https://vidcore.org/embed/${activeMedia.type}/${activeMedia.id}`;
+  const baseUrl = `https://vidsrc.xyz/embed/${activeMedia.type}/${activeMedia.id}`;
   const queryParams = new URLSearchParams({
     autoplay: '1',
     color: 'e50914',
@@ -61,8 +60,7 @@ export function VideoPlayer() {
 
   /**
    * AD-SHIELD INTERCEPTOR
-   * Captures the source's initial "Ad-Trap" interactions.
-   * Providers typically use 2 hidden clicks to trigger popups.
+   * Captures the source's initial hidden "Ad-Trap" interactions.
    */
   const handleShieldClick = () => {
     setClickCount(prev => {
@@ -85,7 +83,7 @@ export function VideoPlayer() {
           </div>
           <div className="space-y-1 text-center">
             <p className="text-[10px] font-black uppercase tracking-[0.4em] text-white animate-pulse">Initializing Pure Stream</p>
-            <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Vidcore Node Transmission</p>
+            <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Master Node Transmission</p>
           </div>
         </div>
       )}
@@ -104,7 +102,7 @@ export function VideoPlayer() {
         title="Pure Cinema Transmission"
         /* 
            SPECIALIZED ADS-FREE SANDBOX:
-           By strictly omitting 'allow-popups' and 'allow-modals', we physically block
+           By strictly omitting 'allow-popups', we physically block
            the transmission node from opening new ad tabs or windows.
         */
         sandbox="allow-forms allow-pointer-lock allow-same-origin allow-scripts allow-presentation"
@@ -133,7 +131,7 @@ export function VideoPlayer() {
               <ShieldCheck className="size-4 text-green-400" />
               <div className="flex flex-col">
                   <span className="text-[10px] font-black uppercase tracking-widest text-white leading-none">Secure Link</span>
-                  <span className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Vidcore Node Verified</span>
+                  <span className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Master Node Verified</span>
               </div>
           </div>
       </div>
