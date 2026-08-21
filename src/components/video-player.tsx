@@ -1,9 +1,8 @@
-
 "use client";
 
 import React, { useEffect, useState } from 'react';
 import { useVideoPlayer } from '@/context/video-provider';
-import { X, ShieldCheck, Zap } from 'lucide-react';
+import { X, ShieldCheck, Loader2 } from 'lucide-react';
 import { useFirestore } from '@/firebase';
 import { useUser } from '@/firebase/auth/auth-client';
 import { addToHistory } from '@/firebase/firestore/history';
@@ -18,6 +17,7 @@ export function VideoPlayer() {
   const { activeMedia, setActiveMedia } = useVideoPlayer();
   const firestore = useFirestore();
   const { user } = useUser();
+  const [isLoaded, setIsLoaded] = useState(false);
   const [clickCount, setClickCount] = useState(0);
   const [showShield, setShowShield] = useState(true);
 
@@ -32,10 +32,11 @@ export function VideoPlayer() {
         episode: activeMedia.episode,
       });
     }
-    // Reset shield state when media changes
+    
     if (activeMedia) {
-        setClickCount(0);
-        setShowShield(true);
+      setIsLoaded(false);
+      setClickCount(0);
+      setShowShield(true);
     }
   }, [activeMedia, user, firestore]);
 
@@ -46,44 +47,70 @@ export function VideoPlayer() {
    * Utilizing documentation-standard paths with premium parameters.
    */
   const baseUrl = `https://vidcore.org/embed/${activeMedia.type}/${activeMedia.id}`;
-  const params = `?autoplay=1&color=e50914&sub=en&t=120&controls=0`;
-  
+  const queryParams = new URLSearchParams({
+    autoplay: '1',
+    color: 'e50914',
+    sub: 'en',
+    t: '120',
+    controls: '0'
+  }).toString();
+
   const streamUrl = activeMedia.type === 'movie' 
-    ? `${baseUrl}${params}`
-    : `${baseUrl}/${activeMedia.season || 1}/${activeMedia.episode || 1}${params}`;
+    ? `${baseUrl}?${queryParams}`
+    : `${baseUrl}/${activeMedia.season || 1}/${activeMedia.episode || 1}?${queryParams}`;
 
   /**
    * AD-SHIELD INTERCEPTOR
-   * Captures the source's initial "Ad-Trap" clicks before allowing access.
-   * This invisible layer handles the provider's hidden popup triggers.
+   * Captures the source's initial "Ad-Trap" interactions.
+   * Providers typically use 2 hidden clicks to trigger popups.
    */
   const handleShieldClick = () => {
-    setClickCount(prev => prev + 1);
-    // Providers often use up to 2 clicks for ad traps
-    if (clickCount >= 1) {
+    setClickCount(prev => {
+      const next = prev + 1;
+      if (next >= 2) {
         setShowShield(false);
-    }
+      }
+      return next;
+    });
   };
 
   return (
     <div className="fixed inset-0 z-[9999] bg-black animate-in fade-in duration-500 overflow-hidden">
-      {/* 1. MASTER TRANSMISSION LAYER */}
+      {/* 1. LOADING CATALYST */}
+      {!isLoaded && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center z-[10003] bg-black gap-6">
+          <div className="relative">
+            <Loader2 className="size-14 text-primary animate-spin" />
+            <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse" />
+          </div>
+          <div className="space-y-1 text-center">
+            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-white animate-pulse">Initializing Pure Stream</p>
+            <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Vidcore Node Transmission</p>
+          </div>
+        </div>
+      )}
+      
+      {/* 2. MASTER TRANSMISSION LAYER */}
       <iframe
         src={streamUrl}
-        className="w-full h-full border-none scale-100"
+        className={cn(
+          "w-full h-full border-none transition-opacity duration-1000",
+          isLoaded ? "opacity-100" : "opacity-0"
+        )}
+        onLoad={() => setIsLoaded(true)}
         allowFullScreen
         allow="autoplay; encrypted-media; fullscreen"
         referrerPolicy="origin"
         title="Pure Cinema Transmission"
         /* 
            SPECIALIZED ADS-FREE SANDBOX:
-           By omitting 'allow-popups' and 'allow-modals', we physically block
+           By strictly omitting 'allow-popups' and 'allow-modals', we physically block
            the transmission node from opening new ad tabs or windows.
         */
         sandbox="allow-forms allow-pointer-lock allow-same-origin allow-scripts allow-presentation"
       />
       
-      {/* 2. AD-SHIELD INTERCEPTOR (Invisible Overlay) */}
+      {/* 3. AD-SHIELD INTERCEPTOR (Invisible Overlay) */}
       {showShield && (
           <div 
             onClick={handleShieldClick}
@@ -92,7 +119,7 @@ export function VideoPlayer() {
           />
       )}
 
-      {/* 3. MINIMAL INTERFACE */}
+      {/* 4. PREMIUM INTERFACE */}
       <div className="absolute top-6 left-6 z-[10002] flex items-center gap-4 pointer-events-none">
           <button 
             onClick={() => setActiveMedia(null)} 
@@ -106,16 +133,8 @@ export function VideoPlayer() {
               <ShieldCheck className="size-4 text-green-400" />
               <div className="flex flex-col">
                   <span className="text-[10px] font-black uppercase tracking-widest text-white leading-none">Secure Link</span>
-                  <span className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Vidcore Node Active</span>
+                  <span className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Vidcore Node Verified</span>
               </div>
-          </div>
-      </div>
-
-      {/* Loading Catalyst */}
-      <div className="absolute bottom-6 right-6 z-[10002] opacity-20 pointer-events-none">
-          <div className="flex items-center gap-2">
-              <Zap className="size-3 text-primary animate-pulse" />
-              <span className="text-[8px] font-black uppercase tracking-[0.4em] text-white">Pure // Transmission</span>
           </div>
       </div>
     </div>
