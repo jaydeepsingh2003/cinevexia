@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect } from 'react';
@@ -8,8 +9,8 @@ import { useUser } from '@/firebase/auth/auth-client';
 import { addToHistory } from '@/firebase/firestore/history';
 
 /**
- * PURE CINEMATIC ENGINE - CINESRC EDITION
- * This component renders ONLY the player iframe as requested, removing all custom designs.
+ * PURE CINEMATIC ENGINE - VIDSRC.SBS EDITION
+ * Full-screen unrestricted iframe with premium parameter handshake.
  */
 export function VideoPlayer() {
   const { activeMedia, setActiveMedia } = useVideoPlayer();
@@ -31,10 +32,13 @@ export function VideoPlayer() {
 
   if (!activeMedia || activeMedia.type === 'youtube') return null;
 
-  // Build the minimal transmission URL
+  // Build the transmission URL with requested premium parameters
+  const baseUrl = `https://vidsrc.sbs/embed/${activeMedia.type}/${activeMedia.id}`;
+  const params = `?autoplay=1&color=e50914&sub=en&t=120&controls=0`;
+  
   const streamUrl = activeMedia.type === 'movie' 
-    ? `https://cinesrc.xyz/embed/movie/${activeMedia.id}?autoplay=1`
-    : `https://cinesrc.xyz/embed/tv/${activeMedia.id}/${activeMedia.season || 1}/${activeMedia.episode || 1}?autoplay=1`;
+    ? `${baseUrl}${params}`
+    : `${baseUrl}/${activeMedia.season || 1}/${activeMedia.episode || 1}${params}`;
 
   return (
     <div className="fixed inset-0 z-[9999] bg-black animate-in fade-in duration-500">
