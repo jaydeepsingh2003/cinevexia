@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 
 /**
  * MASTER PLAYBACK ENGINE - VIDCORE.ORG EXCLUSIVE NODE
- * Engineered for 100% Ads-Free performance and 100% uptime.
+ * Re-architected for stable Full-Screen support and 100% Mobile Parity.
  */
 export function VideoPlayer() {
   const { activeMedia, setActiveMedia } = useVideoPlayer();
@@ -26,7 +26,7 @@ export function VideoPlayer() {
         id: activeMedia.id,
         type: activeMedia.type as 'movie' | 'tv',
         title: activeMedia.title || 'Unknown Title',
-        posterPath: activeMedia.posterPath || null,
+        poster_path: activeMedia.posterPath || null,
         season: activeMedia.season,
         episode: activeMedia.episode,
       });
@@ -36,19 +36,28 @@ export function VideoPlayer() {
       setIsLoaded(false);
       setClickCount(0);
       setShowShield(true);
+      
+      // Ensure the body doesn't scroll while playing
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
     }
+
+    return () => {
+      document.body.style.overflow = '';
+    };
   }, [activeMedia, user, firestore]);
 
   if (!activeMedia || activeMedia.type === 'youtube') return null;
 
   /**
    * VIDCORE MASTER HANDSHAKE
-   * Using vidcore.org for documentation-standard UHD transmissions.
+   * Pointing to documentation-standard endpoints.
    */
   const baseUrl = `https://vidcore.org/embed/${activeMedia.type}/${activeMedia.id}`;
   const queryParams = new URLSearchParams({
     autoplay: '1',
-    color: 'e50914', // CINEVEXIA Red sync
+    color: 'e50914',
     sub: 'en',
     t: '120',
     controls: '0'
@@ -60,11 +69,12 @@ export function VideoPlayer() {
 
   /**
    * AD-SHIELD INTERCEPTOR
-   * Captures the source's initial hidden "Ad-Trap" interactions.
+   * Sanitizes the environment by capturing initial ad-traps.
    */
-  const handleShieldClick = () => {
+  const handleShieldClick = (e: React.MouseEvent | React.TouchEvent) => {
     setClickCount(prev => {
       const next = prev + 1;
+      // Usually 2 clicks are needed to exhaust the typical embed provider ad scripts
       if (next >= 2) {
         setShowShield(false);
       }
@@ -73,7 +83,7 @@ export function VideoPlayer() {
   };
 
   return (
-    <div className="fixed inset-0 z-[9999] bg-black animate-in fade-in duration-500 overflow-hidden">
+    <div className="fixed inset-0 z-[9999] bg-black animate-in fade-in duration-500 overflow-hidden flex flex-col">
       {/* 1. LOADING CATALYST */}
       {!isLoaded && (
         <div className="absolute inset-0 flex flex-col items-center justify-center z-[10003] bg-black gap-6">
@@ -89,33 +99,36 @@ export function VideoPlayer() {
       )}
       
       {/* 2. MASTER TRANSMISSION LAYER */}
-      <iframe
-        src={streamUrl}
-        className={cn(
-          "w-full h-full border-none transition-opacity duration-1000",
-          isLoaded ? "opacity-100" : "opacity-0"
+      <div className="flex-1 w-full relative">
+        <iframe
+          src={streamUrl}
+          className={cn(
+            "w-full h-full border-none transition-opacity duration-1000",
+            isLoaded ? "opacity-100" : "opacity-0"
+          )}
+          onLoad={() => setIsLoaded(true)}
+          allowFullScreen
+          allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+          referrerPolicy="origin"
+          title="Pure Cinema Transmission"
+          /* 
+             REINFORCED ADS-FREE SANDBOX:
+             - Omitted 'allow-popups' to physically kill ad windows.
+             - Included 'allow-modals' for player settings compatibility.
+          */
+          sandbox="allow-forms allow-pointer-lock allow-same-origin allow-scripts allow-presentation allow-modals"
+        />
+        
+        {/* 3. AD-SHIELD INTERCEPTOR */}
+        {showShield && (
+            <div 
+              onClick={handleShieldClick}
+              onTouchStart={handleShieldClick}
+              className="absolute inset-0 z-[10001] bg-transparent cursor-pointer touch-none"
+              title="Initialize Clean Stream"
+            />
         )}
-        onLoad={() => setIsLoaded(true)}
-        allowFullScreen
-        allow="autoplay; encrypted-media; fullscreen"
-        referrerPolicy="origin"
-        title="Pure Cinema Transmission"
-        /* 
-           SPECIALIZED ADS-FREE SANDBOX:
-           By strictly omitting 'allow-popups', we physically block
-           the transmission node from opening new ad tabs or windows.
-        */
-        sandbox="allow-forms allow-pointer-lock allow-same-origin allow-scripts allow-presentation"
-      />
-      
-      {/* 3. AD-SHIELD INTERCEPTOR (Invisible Overlay) */}
-      {showShield && (
-          <div 
-            onClick={handleShieldClick}
-            className="absolute inset-0 z-[10001] bg-transparent cursor-pointer"
-            title="Initialize Clean Stream"
-          />
-      )}
+      </div>
 
       {/* 4. PREMIUM INTERFACE */}
       <div className="absolute top-6 left-6 z-[10002] flex items-center gap-4 pointer-events-none">

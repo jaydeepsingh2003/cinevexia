@@ -1,4 +1,3 @@
-
 'use client';
 
 import { doc, setDoc, deleteDoc, serverTimestamp, type Firestore } from 'firebase/firestore';
@@ -7,7 +6,7 @@ export interface HistoryItem {
     id: number | string;
     type: 'movie' | 'tv';
     title: string;
-    posterPath: string | null;
+    poster_path: string | null;
     season?: number;
     episode?: number;
     lastPlayed: any;
@@ -20,7 +19,7 @@ export const addToHistory = async (firestore: Firestore, userId: string, media: 
     id: number | string;
     type: 'movie' | 'tv';
     title: string;
-    posterPath: string | null;
+    poster_path: string | null;
     season?: number;
     episode?: number;
 }) => {
@@ -33,7 +32,7 @@ export const addToHistory = async (firestore: Firestore, userId: string, media: 
         id: media.id,
         type: media.type,
         title: media.title,
-        posterPath: media.posterPath || null,
+        poster_path: media.poster_path || null,
         lastPlayed: serverTimestamp(),
     };
 

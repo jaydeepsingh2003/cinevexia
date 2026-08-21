@@ -11,7 +11,7 @@ import { MovieCard } from "@/components/movie-card";
 import { TVShowCard } from "@/components/tv-show-card";
 import { getPosterUrl } from "@/lib/tmdb.client";
 import { Skeleton } from "@/components/ui/skeleton";
-import { deleteFromHistory, type HistoryItem } from "@/firebase/firestore/history";
+import { deleteFromHistory } from "@/firebase/firestore/history";
 import { useToast } from "@/hooks/use-toast";
 
 export default function ContinueWatchingSection() {
@@ -68,7 +68,7 @@ export default function ContinueWatchingSection() {
                     <h2 className="font-headline text-3xl md:text-4xl font-black tracking-tighter uppercase text-white mb-0 leading-none">
                         Active <span className="text-blue-500">Transmissions</span>
                     </h2>
-                    <p className="text-[10px] md:text-xs font-black text-muted-foreground uppercase tracking-[0.3em] opacity-60">Continue precisely where you left off in the vault.</p>
+                    <p className="text-[10px] md:text-xs font-black text-muted-foreground uppercase tracking-[0.4em] opacity-60">Continue precisely where you left off in the vault.</p>
                 </div>
             </div>
 
@@ -76,8 +76,8 @@ export default function ContinueWatchingSection() {
                 <CarouselContent className="-ml-4 md:-ml-8">
                     {historyItems.map((item: any) => {
                         const hItem = item as any;
-                        // Handle both posterPath and poster_path naming conventions for 100% visibility
-                        const posterPath = hItem.posterPath || hItem.poster_path;
+                        // Support both camelCase and snake_case for maximum data parity
+                        const posterPath = hItem.poster_path || hItem.posterPath;
                         
                         return (
                             <CarouselItem key={hItem.id} className="basis-[70%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 2xl:basis-1/6 pl-4 md:pl-8 relative group/history">
