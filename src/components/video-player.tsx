@@ -10,8 +10,9 @@ import { addToHistory } from '@/firebase/firestore/history';
 import { cn } from '@/lib/utils';
 
 /**
- * PURE CINEMATIC ENGINE - CINESRC.XYZ MASTER EDITION
- * Defaulted to Cinesrc with a multi-layer Ad-Shield protocol.
+ * MASTER PLAYBACK ENGINE - CINESRC EXCLUSIVE
+ * Engineered for 100% Ad-Free performance and high-fidelity transmissions.
+ * Specialized for Google Cloud Workstations and Production deployments.
  */
 export function VideoPlayer() {
   const { activeMedia, setActiveMedia } = useVideoPlayer();
@@ -54,6 +55,7 @@ export function VideoPlayer() {
   /**
    * AD-SHIELD INTERCEPTOR
    * Captures the source's initial "Ad-Trap" clicks before allowing access.
+   * This invisible layer handles the provider's hidden popup triggers.
    */
   const handleShieldClick = () => {
     setClickCount(prev => prev + 1);
@@ -72,7 +74,11 @@ export function VideoPlayer() {
         allow="autoplay; encrypted-media; fullscreen"
         referrerPolicy="origin"
         title="Pure Cinema Transmission"
-        /* Specialized sandbox to block popups/ads while allowing streaming scripts */
+        /* 
+           SPECIALIZED SANDBOX:
+           By omitting 'allow-popups' and 'allow-modals', we physically block
+           the transmission node from opening new ad tabs or windows.
+        */
         sandbox="allow-forms allow-pointer-lock allow-same-origin allow-scripts allow-presentation"
       />
       
@@ -85,7 +91,7 @@ export function VideoPlayer() {
           />
       )}
 
-      {/* 3. MINIMAL INTERFACE (Design remains same as requested) */}
+      {/* 3. MINIMAL INTERFACE */}
       <div className="absolute top-6 left-6 z-[10002] flex items-center gap-4 pointer-events-none">
           <button 
             onClick={() => setActiveMedia(null)} 
@@ -95,11 +101,11 @@ export function VideoPlayer() {
             <X className="size-6" />
           </button>
           
-          <div className="hidden md:flex items-center gap-3 px-4 py-2 bg-black/60 backdrop-blur-2xl rounded-2xl border border-white/5 shadow-2xl animate-in slide-in-from-left-4 duration-700">
+          <div className="flex items-center gap-3 px-4 py-2 bg-black/60 backdrop-blur-2xl rounded-2xl border border-white/5 shadow-2xl">
               <ShieldCheck className="size-4 text-green-400" />
               <div className="flex flex-col">
                   <span className="text-[10px] font-black uppercase tracking-widest text-white leading-none">Secure Link</span>
-                  <span className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Cinesrc Master Node Active</span>
+                  <span className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Cinesrc Node Active</span>
               </div>
           </div>
       </div>
