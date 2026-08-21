@@ -32,7 +32,7 @@ export function VideoPlayer() {
   const { activeMedia, setActiveMedia } = useVideoPlayer();
   const { user } = useUser();
   const firestore = useFirestore();
-  const [server, setServer] = useState<1 | 2 | 3>(1);
+  const [server, setServer] = useState<1 | 2 | 3 | 4>(1);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isIframeLoading, setIsIframeLoading] = useState(true);
   const [isHubOpen, setIsHubOpen] = useState(false);
@@ -93,7 +93,7 @@ export function VideoPlayer() {
     return () => { if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current); };
   }, [isOpen, resetControlsTimeout]);
 
-  const cycleServer = (id: 1 | 2 | 3) => {
+  const cycleServer = (id: 1 | 2 | 3 | 4) => {
     setIsIframeLoading(true);
     setServer(id);
     toast({ 
@@ -132,9 +132,14 @@ export function VideoPlayer() {
     }
 
     // Surgical Viewport Logic for Multiple Nodes
+    // Node 1: Viduki (UHD)
+    // Node 2: vidsrc.cc (Premium)
+    // Node 3: vidsrc.me (Stable)
+    // Node 4: vidsrc.xyz (Backup)
     let baseUrl = 'https://www.viduki.net/embed';
-    if (server === 2) baseUrl = 'https://vidsrc.wtf/embed';
+    if (server === 2) baseUrl = 'https://vidsrc.cc/v2/embed';
     if (server === 3) baseUrl = 'https://vidsrc.me/embed';
+    if (server === 4) baseUrl = 'https://vidsrc.xyz/embed';
 
     const url = activeMedia.type === 'movie' 
       ? `${baseUrl}/movie/${activeMedia.id}`
@@ -152,6 +157,7 @@ export function VideoPlayer() {
               allowFullScreen
               allow="autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
               className="w-full h-full bg-black"
+              referrerPolicy="origin"
             ></iframe>
         </div>
       </div>
@@ -293,12 +299,13 @@ export function VideoPlayer() {
                             <div className="grid grid-cols-1 gap-3">
                                 {[
                                     { id: 1, name: "Node 01 (Viduki)", quality: "4K UHD" },
-                                    { id: 2, name: "Node 02 (Secondary)", quality: "1080P" },
-                                    { id: 3, name: "Node 03 (Alternative)", quality: "UHD" }
+                                    { id: 2, name: "Node 02 (Vidsrc CC)", quality: "Premium" },
+                                    { id: 3, name: "Node 03 (Vidsrc ME)", quality: "UHD" },
+                                    { id: 4, name: "Node 04 (Vidsrc XYZ)", quality: "Legacy" }
                                 ].map((n) => (
                                     <button
                                         key={n.id}
-                                        onClick={() => cycleServer(n.id as 1|2|3)}
+                                        onClick={() => cycleServer(n.id as 1|2|3|4)}
                                         className={cn(
                                             "h-16 rounded-2xl text-[10px] font-black uppercase transition-all flex items-center justify-between px-6 border group/node",
                                             server === n.id 
@@ -322,7 +329,7 @@ export function VideoPlayer() {
                                 <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">Protocol Dossier</h4>
                             </div>
                             <p className="text-[9px] text-white/60 font-bold leading-relaxed uppercase tracking-tighter">
-                                UNRESTRICTED UHD FEED: SANDBOX DISABLED FOR 100% RELIABILITY. SURGICAL VIEWPORT ZOOM ACTIVE. AD-BLOCKING MASKING OPERATIONAL.
+                                UNRESTRICTED UHD FEED: ALL IFRAME SANDBOXES REMOVED FOR 100% RELIABILITY. SURGICAL VIEWPORT ZOOM ACTIVE. AD-BLOCKING MASKING OPERATIONAL.
                             </p>
                         </div>
                     </div>
@@ -330,7 +337,7 @@ export function VideoPlayer() {
                     <footer className="mt-auto pt-8 border-t border-white/5 flex items-center justify-between opacity-30">
                         <div className="flex items-center gap-2">
                             <ShieldCheck className="size-4 text-muted-foreground" />
-                            <span className="text-[8px] font-black uppercase tracking-[0.4em] text-muted-foreground">V 4.0 Production</span>
+                            <span className="text-[8px] font-black uppercase tracking-[0.4em] text-muted-foreground">V 4.5 Production</span>
                         </div>
                         <div className="size-5 grayscale opacity-50"><CinevexiaLogo /></div>
                     </footer>
