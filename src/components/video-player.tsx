@@ -158,7 +158,6 @@ export function VideoPlayer() {
       );
     }
 
-    // Viduki Master API Integration (Node 1-4)
     const colorHex = "FF2A2A";
     const baseUrl = `https://viduki.net/${server}`;
     const url = activeMedia.type === 'movie' 
@@ -198,12 +197,10 @@ export function VideoPlayer() {
           onPointerDown={handleInteraction}
           onClick={handleSeekGesture}
         >
-            {/* Playback Layer - Handshake Pass-Through */}
             <div className="absolute inset-0 z-10 bg-black pointer-events-auto">
                 {renderContent()}
             </div>
 
-            {/* Gesture Feedback Ripples */}
             {showSeekRipple && (
                 <div className={cn(
                     "absolute inset-y-0 w-1/2 z-50 flex items-center justify-center pointer-events-none transition-all duration-500",
@@ -217,12 +214,10 @@ export function VideoPlayer() {
                 </div>
             )}
 
-            {/* Premium Control Overlay */}
             <div className={cn(
                 "absolute inset-0 z-40 transition-opacity duration-700 pointer-events-none",
                 showControls ? "opacity-100" : "opacity-0"
             )}>
-                {/* Top Interface */}
                 <div className="absolute top-0 left-0 right-0 p-6 md:p-10 flex items-center justify-between pointer-events-auto bg-gradient-to-b from-black/95 via-black/40 to-transparent">
                     <div className="flex items-center gap-6">
                         <button 
@@ -266,9 +261,8 @@ export function VideoPlayer() {
                     </div>
                 </div>
 
-                {/* Bottom Interface */}
                 {!isLocked && (
-                    <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10 pointer-events-auto bg-gradient-to-t from-black/95 via-black/40 to-transparent space-y-6">
+                    <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10 pointer-events-auto bg-black/95 backdrop-blur-md border-t border-white/5 space-y-6">
                         <div className="space-y-3">
                             <div className="relative h-1.5 w-full bg-white/10 rounded-full overflow-hidden cursor-pointer hover:h-2 transition-all">
                                 <div className="absolute inset-y-0 left-0 w-[45%] bg-primary shadow-[0_0_15px_rgba(225,29,72,0.8)] animate-pulse" />
@@ -285,7 +279,7 @@ export function VideoPlayer() {
                             </div>
                         </div>
 
-                        <div className="flex items-center justify-between border-t border-white/5 pt-6">
+                        <div className="flex items-center justify-between">
                             <div className="flex items-center gap-4">
                                 <div className="flex items-center gap-3">
                                     <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">CINEVEXIA MASTER Node</span>
@@ -303,7 +297,6 @@ export function VideoPlayer() {
                 )}
             </div>
 
-            {/* Archive Hub Panel */}
             <div className={cn(
                 "absolute top-0 right-0 bottom-0 w-full sm:w-[400px] z-[60] transition-transform duration-700 ease-in-out transform pointer-events-auto",
                 isHubOpen ? "translate-x-0" : "translate-x-full"
@@ -360,7 +353,7 @@ export function VideoPlayer() {
 
                         <div className="p-6 bg-white/[0.02] border border-white/5 rounded-3xl space-y-4">
                             <div className="flex items-center gap-2">
-                                <Info className="size-4 text-muted-foreground" />
+                                <div className="p-1 bg-white/10 rounded"><Info className="size-3 text-muted-foreground" /></div>
                                 <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">Master Dossier</h4>
                             </div>
                             <p className="text-[9px] text-white/60 font-bold leading-relaxed uppercase tracking-tighter">
@@ -379,7 +372,6 @@ export function VideoPlayer() {
                 </div>
             </div>
 
-            {/* Universal Loading Catalyst */}
             {isIframeLoading && (
                 <div className="absolute inset-0 z-[70] bg-black flex flex-col items-center justify-center gap-10">
                     <div className="relative size-20 md:size-28">
