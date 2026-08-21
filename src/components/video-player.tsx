@@ -10,9 +10,9 @@ import { addToHistory } from '@/firebase/firestore/history';
 import { cn } from '@/lib/utils';
 
 /**
- * MASTER PLAYBACK ENGINE - CINESRC EXCLUSIVE
+ * MASTER PLAYBACK ENGINE - VIDCORE.ORG EXCLUSIVE
  * Engineered for 100% Ad-Free performance and high-fidelity transmissions.
- * Specialized for Google Cloud Workstations and Production deployments.
+ * Optimized for Vidcore Documentation Standards.
  */
 export function VideoPlayer() {
   const { activeMedia, setActiveMedia } = useVideoPlayer();
@@ -42,10 +42,10 @@ export function VideoPlayer() {
   if (!activeMedia || activeMedia.type === 'youtube') return null;
 
   /**
-   * CINESRC MASTER HANDSHAKE
-   * Utilizing requested premium parameters for a 100% synced experience.
+   * VIDCORE MASTER HANDSHAKE
+   * Utilizing documentation-standard paths with premium parameters.
    */
-  const baseUrl = `https://cinesrc.xyz/embed/${activeMedia.type}/${activeMedia.id}`;
+  const baseUrl = `https://vidcore.org/embed/${activeMedia.type}/${activeMedia.id}`;
   const params = `?autoplay=1&color=e50914&sub=en&t=120&controls=0`;
   
   const streamUrl = activeMedia.type === 'movie' 
@@ -59,6 +59,7 @@ export function VideoPlayer() {
    */
   const handleShieldClick = () => {
     setClickCount(prev => prev + 1);
+    // Providers often use up to 2 clicks for ad traps
     if (clickCount >= 1) {
         setShowShield(false);
     }
@@ -69,13 +70,13 @@ export function VideoPlayer() {
       {/* 1. MASTER TRANSMISSION LAYER */}
       <iframe
         src={streamUrl}
-        className="w-full h-full border-none"
+        className="w-full h-full border-none scale-100"
         allowFullScreen
         allow="autoplay; encrypted-media; fullscreen"
         referrerPolicy="origin"
         title="Pure Cinema Transmission"
         /* 
-           SPECIALIZED SANDBOX:
+           SPECIALIZED ADS-FREE SANDBOX:
            By omitting 'allow-popups' and 'allow-modals', we physically block
            the transmission node from opening new ad tabs or windows.
         */
@@ -105,7 +106,7 @@ export function VideoPlayer() {
               <ShieldCheck className="size-4 text-green-400" />
               <div className="flex flex-col">
                   <span className="text-[10px] font-black uppercase tracking-widest text-white leading-none">Secure Link</span>
-                  <span className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Cinesrc Node Active</span>
+                  <span className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Vidcore Node Active</span>
               </div>
           </div>
       </div>
