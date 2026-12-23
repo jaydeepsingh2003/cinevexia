@@ -1,131 +1,99 @@
-
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { ChevronRight, Search } from 'lucide-react';
 import { getWatchProviders, getLogoUrl } from '@/lib/tmdb.client';
 import type { WatchProvider } from '@/lib/tmdb';
-import { Cast, Globe, ChevronRight, Zap, ShieldCheck } from 'lucide-react';
-import { CinevexiaLogo } from '@/components/icons/cinevexia-logo';
 import { cn } from '@/lib/utils';
-import { Badge } from '@/components/ui/badge';
 
-/**
- * My OTT Hubs Page.
- * Architecture: Catalog-First hierarchy.
- * Interaction grid at top, Branding dossier at mid-section.
- */
-export default function MyOttsPage() {
-  const [platforms, setPlatforms] = useState<WatchProvider[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+const FEATURED_SERVICES = [8, 119, 337, 220, 237, 232];
 
-  useEffect(() => {
-    async function fetchProviders() {
-      setIsLoading(true);
-      try {
-        const providers = await getWatchProviders();
-        const filteredAndSortedProviders = providers
-            .filter(p => p.logo_path)
-            .sort((a, b) => a.provider_name.localeCompare(b.provider_name));
-        setPlatforms(filteredAndSortedProviders);
-      } catch (error) {
-        console.error("Failed to fetch OTT providers:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-    fetchProviders();
-  }, []);
-
-  if (isLoading) {
-    return (
-      <div className="flex flex-col justify-center items-center h-svh gap-6 bg-transparent">
-        <div className="relative size-10 md:size-12 animate-pulse">
-            <CinevexiaLogo />
-            <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse -z-10" />
-        </div>
-        <p className="text-muted-foreground font-black tracking-[0.4em] uppercase text-[10px] animate-pulse">Syncing Broadcast Hubs...</p>
-      </div>
-    )
-  }
+function ServiceCard({ service, featured = false }: { service: WatchProvider; featured?: boolean }) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const logo = getLogoUrl(service.logo_path);
 
   return (
-    <div className="space-y-0 py-12 px-4 md:px-8 lg:px-12 max-w-[2000px] mx-auto min-h-screen">
-      
-      {/* 1. PRIMARY PLATFORM GRID (ELEVATED TO TOP) */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-6 md:gap-10 pb-20 pt-8">
-        {platforms.map((platform) => (
-          <Link key={platform.provider_id} href={`/ott/${platform.provider_id}?name=${encodeURIComponent(platform.provider_name)}`} className="group">
-            <div className="space-y-6 flex flex-col items-center">
-              <div className="relative aspect-square w-full rounded-[2.5rem] overflow-hidden border-2 border-white/5 bg-gradient-to-br from-secondary/40 to-background group-hover:border-primary group-hover:scale-105 transition-all duration-700 shadow-2xl group-hover:shadow-[0_20px_40px_rgba(225,29,72,0.2)] flex items-center justify-center p-8 lg:p-12 backdrop-blur-xl">
-                  <Image 
-                    src={getLogoUrl(platform.logo_path)!} 
-                    alt={platform.provider_name} 
-                    fill 
-                    className="object-contain p-8 lg:p-12 transition-all duration-700 group-hover:scale-110 filter drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)]" 
-                    unoptimized
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-primary/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                  <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-all transform translate-x-4 group-hover:translate-x-0">
-                      <Zap className="size-4 text-primary fill-current" />
-                  </div>
-              </div>
-              <div className="text-center space-y-1 w-full px-4 transform transition-transform duration-500 group-hover:-translate-y-1">
-                <p className="text-[11px] lg:text-sm font-black text-white group-hover:text-primary transition-colors truncate uppercase tracking-tighter">{platform.provider_name}</p>
-                <div className="flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-all transform translate-y-2 group-hover:translate-y-0">
-                    <span className="text-[8px] font-black uppercase tracking-[0.3em] text-muted-foreground group-hover:text-white transition-colors">Launch Hub</span>
-                    <ChevronRight className="size-2.5 text-primary animate-pulse" />
-                </div>
-              </div>
-            </div>
-          </Link>
-        ))}
-      </div>
+    <Link href={`/ott/${service.provider_id}?name=${encodeURIComponent(service.provider_name)}`} prefetch={false}
+      className={cn('catalog-service-card', featured && 'catalog-service-card-featured')}>
+      <span className="catalog-service-logo" aria-hidden="true">
+        {logo && !imageFailed
+          ? <Image src={logo} alt="" width={37} height={37} unoptimized onError={() => setImageFailed(true)} />
+          : service.provider_name.charAt(0)}
+      </span>
+      <span>{service.provider_name}</span>
+      <ChevronRight size={15} aria-hidden="true" />
+    </Link>
+  );
+}
 
-      {/* 2. BRANDING & NETWORK DOSSIER (SHIFTED DOWN) */}
-      <header className="space-y-10 py-20 border-t border-white/5">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-10">
-          <div className="space-y-4">
-            <div className="flex items-center gap-3 text-primary">
-                <Globe className="size-6" />
-                <span className="text-sm font-black uppercase tracking-[0.4em]">Broadcast Intelligence</span>
-            </div>
-            <h1 className="font-headline text-4xl md:text-7xl font-black tracking-tighter text-white uppercase leading-none">
-              My <span className="text-primary">OTT Hubs</span>
-            </h1>
-            <p className="text-muted-foreground text-lg md:text-xl max-w-3xl font-medium leading-relaxed opacity-80">
-              High-fidelity handoff to the world's most comprehensive streaming infrastructures and regional storytellers.
-            </p>
-          </div>
-          
-          <div className="flex items-center gap-6 bg-secondary/20 border border-white/5 p-6 rounded-[2.5rem] backdrop-blur-3xl shadow-2xl relative group">
-              <div className="absolute inset-0 bg-primary/5 rounded-[2.5rem] blur-xl opacity-0 group-hover:opacity-100 transition-opacity" />
-              <div className="size-16 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 shadow-2xl">
-                  <Cast className="size-8 text-primary" />
-              </div>
-              <div className="relative z-10 space-y-1">
-                  <div className="flex items-center gap-2">
-                    <p className="text-lg font-black uppercase tracking-tighter text-white leading-none">{platforms.length} Platform Nodes</p>
-                    <Badge className="bg-green-500/20 text-green-400 border-green-500/30 text-[8px] font-black uppercase py-0.5">Verified Link</Badge>
-                  </div>
-                  <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
-                    <ShieldCheck className="size-3" /> End-to-End Cryptography Active
-                  </p>
-              </div>
-          </div>
+export default function ServicesPage() {
+  const [services, setServices] = useState<WatchProvider[]>([]);
+  const [query, setQuery] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    getWatchProviders()
+      .then(results => {
+        if (active) setServices([...results].sort((a, b) => a.provider_name.localeCompare(b.provider_name)));
+      })
+      .catch(error => console.error('Services could not be loaded:', error))
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [attempt]);
+
+  const search = query.trim().toLowerCase();
+  const featured = FEATURED_SERVICES.map(id => services.find(service => service.provider_id === id))
+    .filter((service): service is WatchProvider => !!service);
+  const filtered = services.filter(service => search
+    ? service.provider_name.toLowerCase().includes(search)
+    : !featured.some(item => item.provider_id === service.provider_id));
+
+  return (
+    <div className="cinema-container catalog-page">
+      <header className="catalog-header">
+        <div>
+          <h1 className="cinema-page-title">Streaming services</h1>
+          <p>Browse movies and TV shows by provider in India.</p>
         </div>
+        <label className="catalog-search">
+          <Search size={17} aria-hidden="true" />
+          <input type="search" aria-label="Find a streaming service" placeholder="Find a service" value={query} onChange={event => setQuery(event.target.value)} />
+        </label>
       </header>
 
-      <footer className="pt-20 border-t border-white/5 flex flex-col items-center gap-6 opacity-40">
-          <div className="flex items-center gap-4 p-4 glass-panel rounded-2xl border-white/5">
-              <ShieldCheck className="size-5 text-primary" />
-              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">Certified Production Signal Transmission</p>
-          </div>
-          <p className="text-[8px] font-black uppercase tracking-[0.5em] text-muted-foreground/30 text-center max-w-md leading-loose">
-            CINEVEXIA utilizes real-time API handshakes to ensure catalog parity with global streaming node infrastructure.
-          </p>
-      </footer>
+      {loading ? (
+        <div className="catalog-service-grid" role="status" aria-label="Loading streaming services">
+          {Array.from({ length: 8 }, (_, index) => <div key={index} className="min-h-[74px] rounded-lg bg-white/5 motion-safe:animate-pulse" />)}
+        </div>
+      ) : !services.length ? (
+        <div className="catalog-empty">
+          <h2>Services are unavailable right now</h2>
+          <button type="button" className="cinema-button cinema-button-secondary" onClick={() => { setLoading(true); setAttempt(value => value + 1); }}>Try again</button>
+        </div>
+      ) : (
+        <div className="space-y-8">
+          {!search && featured.length > 0 && (
+            <section aria-labelledby="featured-services">
+              <h2 id="featured-services" className="catalog-section-title mb-3">Featured services</h2>
+              <div className="catalog-service-grid catalog-services-featured">
+                {featured.map(service => <ServiceCard key={service.provider_id} service={service} featured />)}
+              </div>
+            </section>
+          )}
+          <section aria-labelledby="services-list">
+            <h2 id="services-list" className="catalog-section-title mb-3">{search ? 'Matching services' : featured.length ? 'More services' : 'All services'}</h2>
+            {filtered.length > 0 ? (
+              <div className="catalog-service-grid">
+                {filtered.map(service => <ServiceCard key={service.provider_id} service={service} />)}
+              </div>
+            ) : <p className="catalog-empty" role="status">No services match your search.</p>}
+          </section>
+        </div>
+      )}
     </div>
   );
 }

@@ -8,11 +8,12 @@
  */
 
 import {ai} from '@/ai/genkit';
+import { assertPublicAiBudget } from '@/lib/public-rate-limit';
 import {z} from 'genkit';
 
 const MovieMatchmakerInputSchema = z.object({
-  movie1: z.string().describe('The first movie title.'),
-  movie2: z.string().describe('The second movie title.'),
+  movie1: z.string().trim().min(1).max(240).describe('The first movie title.'),
+  movie2: z.string().trim().min(1).max(240).describe('The second movie title.'),
 });
 export type MovieMatchmakerInput = z.infer<typeof MovieMatchmakerInputSchema>;
 
@@ -22,7 +23,9 @@ const MovieMatchmakerOutputSchema = z.object({
 export type MovieMatchmakerOutput = z.infer<typeof MovieMatchmakerOutputSchema>;
 
 export async function movieMatchmaker(input: MovieMatchmakerInput): Promise<MovieMatchmakerOutput> {
-  return movieMatchmakerFlow(input);
+  const validated = MovieMatchmakerInputSchema.parse(input);
+  await assertPublicAiBudget();
+  return movieMatchmakerFlow(validated);
 }
 
 const prompt = ai.definePrompt({

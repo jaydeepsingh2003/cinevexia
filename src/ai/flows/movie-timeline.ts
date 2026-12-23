@@ -8,11 +8,12 @@
  */
 
 import {ai} from '@/ai/genkit';
+import { assertPublicAiBudget } from '@/lib/public-rate-limit';
 import {z} from 'genkit';
 
 const MovieTimelineInputSchema = z.object({
   movieFranchise: z
-    .string()
+    .string().trim().min(1).max(240)
     .describe('The movie franchise to create a timeline for.'),
 });
 export type MovieTimelineInput = z.infer<typeof MovieTimelineInputSchema>;
@@ -37,7 +38,9 @@ export type MovieTimelineOutput = z.infer<typeof MovieTimelineOutputSchema>;
 export async function getMovieTimeline(
   input: MovieTimelineInput
 ): Promise<MovieTimelineOutput> {
-  return movieTimelineFlow(input);
+  const validated = MovieTimelineInputSchema.parse(input);
+  await assertPublicAiBudget();
+  return movieTimelineFlow(validated);
 }
 
 const prompt = ai.definePrompt({

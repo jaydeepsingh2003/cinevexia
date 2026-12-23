@@ -1,13 +1,13 @@
 
 // src/lib/tmdb.ts
 
-const TMDB_API_KEY = "2dc0bd12c7bd63b2c691d3a64f3a3db7";
-const TMDB_API_BASE_URL = 'https://api.themoviedb.org/3';
 const TMDB_IMAGE_BASE_URL_POSTER = 'https://image.tmdb.org/t/p/w500';
 const TMDB_IMAGE_BASE_URL_BACKDROP = 'https://image.tmdb.org/t/p/w1280';
 
 export interface Movie {
   id: number;
+  popularity?: number;
+  vote_count?: number;
   title: string;
   poster_path: string | null;
   overview: string;
@@ -20,6 +20,7 @@ export interface Movie {
 
 export interface TVShow {
   id: number;
+  popularity?: number;
   name: string;
   poster_path: string | null;
   overview: string;
@@ -188,51 +189,24 @@ export interface TmdbVideo {
 }
 
 export async function searchMovies(query: string): Promise<Movie[]> {
-  if (!TMDB_API_KEY) {
-    console.error('TMDB_API_KEY is not set. API requests will be skipped.');
-    return [];
-  }
-
-  const url = `${TMDB_API_BASE_URL}/search/movie?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(query)}&include_adult=false&language=en-US&page=1`;
-  
+  const { fetchTmdb } = await import('./tmdb-server');
   try {
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        accept: 'application/json',
-      },
-    });
-
-    if (!response.ok) {
-      console.error(`TMDB API request failed with status ${response.status}`);
-      return [];
-    }
-
-    const data = await response.json();
-    return data.results;
-  } catch (error) {
-    console.error('Error fetching from TMDB API:', error);
+    const response = await fetchTmdb('/3/search/movie', new URLSearchParams({
+      query: query.slice(0, 120), include_adult: 'false', language: 'en-US', page: '1',
+    }));
+    return response.ok ? (await response.json()).results ?? [] : [];
+  } catch {
     return [];
   }
 }
 
 export async function getMovieVideos(movieId: number): Promise<TmdbVideo[]> {
-  if (!TMDB_API_KEY) {
-    console.error('TMDB_API_KEY is not set. API requests will be skipped.');
-    return [];
-  }
-
-  const url = `${TMDB_API_BASE_URL}/movie/${movieId}/videos?api_key=${TMDB_API_KEY}&language=en-US`;
+  if (!Number.isSafeInteger(movieId) || movieId < 1) return [];
+  const { fetchTmdb } = await import('./tmdb-server');
   try {
-    const response = await fetch(url);
-    if (!response.ok) {
-      console.error(`TMDB API request for videos failed with status ${response.status}`);
-      return [];
-    }
-    const data = await response.json();
-    return data.results;
-  } catch (error) {
-    console.error('Error fetching movie videos from TMDB API:', error);
+    const response = await fetchTmdb(`/3/movie/${movieId}/videos`, new URLSearchParams({ language: 'en-US' }));
+    return response.ok ? (await response.json()).results ?? [] : [];
+  } catch {
     return [];
   }
 }

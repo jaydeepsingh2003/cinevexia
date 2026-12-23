@@ -11,8 +11,8 @@ import { Compass, Home, ListVideo, Users, Tv, UserSquare, User as UserIcon, Laye
 export const allNavItems = [
     { href: "/", label: "Home", icon: Home },
     { href: "/discover", label: "Discover", icon: Compass },
-    { href: "/my-otts", label: "My OTTs", icon: Layers },
-    { href: "/tv", label: "Channels", icon: Tv},
+    { href: "/my-otts", label: "Services", icon: Layers },
+    { href: "/tv", label: "TV shows", icon: Tv},
     { href: "/playlists", label: "Playlists", icon: ListVideo },
     { href: "/people", label: "People", icon: UserSquare},
     { href: "/social", label: "Social", icon: Users },
@@ -22,8 +22,8 @@ export const allNavItems = [
 export const mobileNavItems = [
     { href: "/", label: "Home", icon: Home },
     { href: "/discover", label: "Discover", icon: Compass },
-    { href: "/my-otts", label: "My OTTs", icon: Layers }, // Mathematical Center
-    { href: "/tv", label: "Channels", icon: Tv },
+    { href: "/my-otts", label: "Services", icon: Layers }, // Mathematical Center
+    { href: "/tv", label: "TV shows", icon: Tv },
     { href: "/playlists", label: "Playlists", icon: ListVideo },
 ];
 

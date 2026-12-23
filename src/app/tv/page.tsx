@@ -1,120 +1,81 @@
-
 'use client';
 
-import { useState, useEffect } from 'react';
-import { getAiringTodayTvShows, getOnTheAirTvShows, getPopularTvShows, getTopRatedTvShows, getPosterUrl } from '@/lib/tmdb.client';
+import { useEffect, useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { Play, Star } from 'lucide-react';
+import {
+  discoverTvShows, getAiringTodayTvShows, getOnTheAirTvShows, getPopularTvShows,
+  getTopRatedTvShows, getBackdropUrl, getPosterUrl,
+} from '@/lib/tmdb.client';
 import type { TVShow } from '@/lib/tmdb';
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import { CatalogRail } from '@/components/movie-carousel';
 import { TVShowCard } from '@/components/tv-show-card';
-import { Skeleton } from '@/components/ui/skeleton';
-import EnglishTvSection from '@/components/sections/english-tv-section';
-import HindiTvSection from '@/components/sections/hindi-tv-section';
-import KannadaTvSection from '@/components/sections/kannada-tv-section';
+import { useVideoPlayer } from '@/context/video-provider';
 
-interface TVShowWithPoster extends Partial<TVShow> {
-    posterUrl: string | null;
-    title: string;
-}
+const TV_ROWS = [
+  { key: 'popular', title: 'Popular now', load: getPopularTvShows },
+  { key: 'airingToday', title: 'Airing today', load: getAiringTodayTvShows },
+  { key: 'topRated', title: 'Top-rated shows', load: getTopRatedTvShows },
+  { key: 'onTheAir', title: 'Currently airing', load: getOnTheAirTvShows },
+  { key: 'en', title: 'English-language TV', load: () => discoverTvShows({ with_original_language: 'en' }) },
+  { key: 'hi', title: 'Hindi TV', load: async () => (await discoverTvShows({ with_original_language: 'hi' }))
+    .filter(show => show.name.toLowerCase() !== 'charmsukh') },
+  { key: 'kn', title: 'Kannada TV', load: () => discoverTvShows({ with_original_language: 'kn' }) },
+] as const;
 
-interface TvCarouselProps {
-  title: string;
-  shows: TVShowWithPoster[];
-  isLoading: boolean;
-}
-
-function TvCarousel({ title, shows, isLoading }: TvCarouselProps) {
-  if (isLoading) {
-    return (
-      <div className="space-y-4">
-        <Skeleton className="h-8 w-1/4" />
-        <div className="flex gap-4 overflow-x-auto pb-4">
-          {[...Array(7)].map((_, i) => (
-            <Skeleton key={i} className="aspect-[2/3] w-48 md:w-56 flex-shrink-0 rounded-lg" />
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="space-y-4">
-      <h2 className="font-headline text-2xl font-bold tracking-tight text-foreground">{title}</h2>
-      {shows.length > 0 ? (
-        <Carousel
-          opts={{
-            align: "start",
-            loop: false,
-            dragFree: true,
-          }}
-          className="w-full"
-        >
-          <CarouselContent className="-ml-2 md:-ml-4">
-            {shows.map((show, index) => (
-              <CarouselItem key={show.id || index} className="basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/5 xl:basis-1/6 2xl:basis-1/7 pl-2 md:pl-4">
-                <TVShowCard id={show.id!} title={show.title} posterUrl={show.posterUrl} />
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-          <CarouselPrevious className="ml-12 bg-background/50 hover:bg-background" />
-          <CarouselNext className="mr-12 bg-background/50 hover:bg-background" />
-        </Carousel>
-      ) : (
-        <p className="text-muted-foreground">No shows to display right now.</p>
-      )}
-    </div>
-  );
-}
+type RowKey = typeof TV_ROWS[number]['key'];
 
 export default function TVPage() {
-    const [airingToday, setAiringToday] = useState<TVShowWithPoster[]>([]);
-    const [onTheAir, setOnTheAir] = useState<TVShowWithPoster[]>([]);
-    const [popular, setPopular] = useState<TVShowWithPoster[]>([]);
-    const [topRated, setTopRated] = useState<TVShowWithPoster[]>([]);
-    const [loadingState, setLoadingState] = useState({
-        airingToday: true,
-        onTheAir: true,
-        popular: true,
-        topRated: true,
-    });
+  const [rows, setRows] = useState<Partial<Record<RowKey, TVShow[]>>>({});
+  const { setActiveMedia } = useVideoPlayer();
 
-    useEffect(() => {
-        const fetchAllShows = async () => {
-            const fetchCategory = async (fetchFn: () => Promise<TVShow[]>, category: keyof typeof loadingState) => {
-                try {
-                    const shows = await fetchFn();
-                    return shows.map(s => ({ ...s, posterUrl: getPosterUrl(s.poster_path), title: s.name }));
-                } catch (error) {
-                    console.error(`Failed to fetch ${category} shows:`, error);
-                    return [];
-                } finally {
-                    setLoadingState(prev => ({...prev, [category]: false}));
-                }
-            };
+  useEffect(() => {
+    let active = true;
+    for (const row of TV_ROWS) {
+      row.load()
+        .then(shows => { if (active) setRows(previous => ({ ...previous, [row.key]: shows })); })
+        .catch(error => {
+          console.error(`Could not load ${row.title}:`, error);
+          if (active) setRows(previous => ({ ...previous, [row.key]: [] }));
+        });
+    }
+    return () => { active = false; };
+  }, []);
 
-            fetchCategory(getAiringTodayTvShows, 'airingToday').then(setAiringToday);
-            fetchCategory(getOnTheAirTvShows, 'onTheAir').then(setOnTheAir);
-            fetchCategory(getPopularTvShows, 'popular').then(setPopular);
-            fetchCategory(getTopRatedTvShows, 'topRated').then(setTopRated);
-        };
-        fetchAllShows();
-    }, []);
+  const featured = rows.popular?.find(show => show.backdrop_path && show.overview);
+  const backdrop = featured ? getBackdropUrl(featured.backdrop_path, 'w1280') : null;
 
   return (
-    <div className="space-y-12 py-8 px-4 md:px-8">
-      <header className="space-y-2">
-          <h1 className="font-headline text-3xl font-bold tracking-tight text-foreground uppercase tracking-widest">Channels</h1>
-          <p className="text-muted-foreground font-medium uppercase text-[10px] tracking-[0.4em] opacity-60">High-fidelity series sequences and broadcast archives.</p>
-      </header>
-      
-      <TvCarousel title="Airing Today" shows={airingToday} isLoading={loadingState.airingToday} />
-      <TvCarousel title="Currently On The Air" shows={onTheAir} isLoading={loadingState.onTheAir} />
-      <TvCarousel title="Popular TV Shows" shows={popular} isLoading={loadingState.popular} />
-      <TvCarousel title="Top Rated TV Shows" shows={topRated} isLoading={loadingState.topRated} />
-
-      <div className="space-y-12">
-          <EnglishTvSection />
-          <HindiTvSection />
-          <KannadaTvSection />
+    <div className="cinema-container catalog-page">
+      <header className="catalog-header"><h1 className="cinema-page-title">TV shows</h1></header>
+      {featured && backdrop && (
+        <section className="cinema-hero catalog-feature" aria-labelledby="featured-show">
+          <div className="cinema-hero-art"><Image src={backdrop} alt="" fill sizes="(max-width: 700px) 100vw, 70vw" unoptimized priority /></div>
+          <div className="cinema-hero-copy">
+            <p className="cinema-eyebrow"><span /> Featured series</p>
+            <h2 id="featured-show">{featured.name}</h2>
+            <div className="cinema-hero-meta">
+              {featured.first_air_date && <span>{featured.first_air_date.slice(0, 4)}</span>}
+              {featured.vote_average > 0 && <span className="cinema-score"><Star size={14} fill="currentColor" aria-hidden="true" /> {featured.vote_average.toFixed(1)}</span>}
+            </div>
+            <p className="cinema-hero-description">{featured.overview}</p>
+            <div className="cinema-hero-actions">
+              <button type="button" className="cinema-button cinema-button-primary" onClick={() => setActiveMedia({
+                type: 'tv', id: featured.id, title: featured.name, posterPath: featured.poster_path, season: 1, episode: 1,
+              })}><Play size={17} fill="currentColor" aria-hidden="true" /> Play series</button>
+              <Link href={`/tv/${featured.id}`} prefetch={false} className="cinema-button cinema-button-secondary">Details</Link>
+            </div>
+          </div>
+        </section>
+      )}
+      <div className="cinema-rows">
+        {TV_ROWS.map(row => (
+          <CatalogRail key={row.key} title={row.title} loading={!rows[row.key]}>
+            {rows[row.key]?.map(show => <TVShowCard key={show.id} id={show.id} title={show.name}
+              posterUrl={getPosterUrl(show.poster_path)} poster_path={show.poster_path} overview={show.overview} />)}
+          </CatalogRail>
+        ))}
       </div>
     </div>
   );

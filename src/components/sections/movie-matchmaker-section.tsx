@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Loader2, Shuffle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { movieMatchmaker } from '@/ai/flows/movie-matchmaker';
-import { getPosterUrl, searchMovies as searchTmdb, getMovieVideos } from '@/lib/tmdb.client';
+import { getPosterUrl, searchMovies as searchTmdb } from '@/lib/tmdb.client';
 import type { Movie } from '@/lib/tmdb';
 import { MovieCard } from '@/components/movie-card';
 
@@ -40,10 +40,6 @@ export default function MovieMatchmakerSection() {
       const movie = searchResults.length > 0 ? searchResults[0] : null;
 
       if (movie) {
-        const videos = await getMovieVideos(movie.id);
-        const trailer = videos.find(v => v.type === 'Trailer' && v.site === 'YouTube' && v.official);
-        movie.trailerUrl = trailer ? `https://www.youtube.com/watch?v=${trailer.key}` : undefined;
-        
         const movieWithPoster = {
             ...movie,
             posterUrl: getPosterUrl(movie.poster_path),
@@ -120,7 +116,6 @@ export default function MovieMatchmakerSection() {
                     id={result.id}
                     title={result.title}
                     posterUrl={result.posterUrl}
-                    trailerUrl={result.trailerUrl}
                     overview={result.overview}
                     poster_path={result.poster_path}
                 />

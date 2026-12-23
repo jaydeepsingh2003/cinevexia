@@ -2,16 +2,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getMovieVideos, getPosterUrl, getCollection } from "@/lib/tmdb.client";
-import { MovieCarousel } from "../movie-carousel";
-import { Movie } from "@/lib/tmdb";
-import { Skeleton } from "../ui/skeleton";
-import { Layers } from "lucide-react";
-
-interface MovieWithPoster extends Partial<Movie> {
-  posterUrl: string | null;
-  title: string;
-}
+import { getPosterUrl, getCollection } from "@/lib/tmdb.client";
+import { MovieCarousel, type MovieWithPoster } from "../movie-carousel";
+import type { Movie } from "@/lib/tmdb";
 
 const POPULAR_FRANCHISES = [
     { id: 87359, name: "Mission: Impossible" },
@@ -42,20 +35,13 @@ export default function FranchiseFocusSection() {
                 if (collection && collection.parts) {
                     setFranchiseName(collection.name);
                     
-                    const moviePromises = collection.parts.map(async (movie: any) => {
-                        const videos = await getMovieVideos(movie.id);
-                        const trailer = videos.find(v => v.type === 'Trailer' && v.site === 'YouTube' && v.official);
-                        return {
-                            id: movie.id,
-                            title: movie.title,
+                    const movies = (collection.parts as Movie[])
+                        .filter(movie => movie.poster_path)
+                        .map(movie => ({
+                            ...movie,
                             posterUrl: getPosterUrl(movie.poster_path),
-                            overview: movie.overview,
-                            trailerUrl: trailer ? `https://www.youtube.com/watch?v=${trailer.key}` : undefined,
-                        };
-                    });
-
-                    const resolvedMovies = await Promise.all(moviePromises);
-                    setMoviesData(resolvedMovies.filter(m => m.posterUrl));
+                        }));
+                    setMoviesData(movies);
                 }
             } catch (error) {
                 console.error("Failed to fetch franchise movies:", error);
@@ -66,35 +52,6 @@ export default function FranchiseFocusSection() {
         fetchMovies();
     }, []);
 
-    if (isLoading) {
-         return (
-             <div className="py-4 space-y-4">
-                <Skeleton className="h-8 w-1/4" />
-                <div className="flex gap-4 overflow-hidden">
-                    {[...Array(7)].map((_, i) => (
-                        <Skeleton key={i} className="aspect-[2/3] w-40 md:w-56 flex-shrink-0 rounded-lg" />
-                    ))}
-                </div>
-            </div>
-        )
-    }
-
-    if (moviesData.length === 0) return null;
-
-    return (
-        <section className="py-4 space-y-8 border-b border-white/5">
-            <div className="flex items-center gap-3">
-                <div className="p-2 bg-blue-400/10 rounded-lg border border-blue-400/20">
-                    <Layers className="text-blue-400 size-6 md:size-7" />
-                </div>
-                <div className="space-y-1">
-                    <h2 className="font-headline text-2xl md:text-3xl font-black tracking-tighter uppercase text-white mb-0">
-                        Franchise <span className="text-blue-400">Focus: {franchiseName}</span>
-                    </h2>
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.2em]">Deep dives into the worlds most successful cinematic universes.</p>
-                </div>
-            </div>
-            <MovieCarousel title="" movies={moviesData} />
-        </section>
-    );
+    if (!isLoading && !moviesData.length) return null;
+    return <MovieCarousel title={franchiseName || "Franchise spotlight"} movies={moviesData} loading={isLoading} />;
 }

@@ -1,132 +1,219 @@
+'use client';
 
-"use client";
-
-import React, { useEffect, useState } from 'react';
-import { useVideoPlayer } from '@/context/video-provider';
-import { X, ShieldCheck, Loader2, Play } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Loader2, X } from 'lucide-react';
+import { useVideoPlayer, type MediaState } from '@/context/video-provider';
 import { useFirestore } from '@/firebase';
 import { useUser } from '@/firebase/auth/auth-client';
-import { addToHistory } from '@/firebase/firestore/history';
-import { cn } from '@/lib/utils';
+import { addToHistory, getMovieProgress, saveMovieProgress } from '@/firebase/firestore/history';
+import { readBrowserLibrary, recordBrowserHistory, saveBrowserProgress } from '@/lib/browser-library';
+import { readMovieProgress, resumePosition, type MovieProgress } from '@/lib/movie-progress';
 
-/**
- * MASTER PLAYBACK ENGINE v4.0 - VIDSRC.SBS EXCLUSIVE
- * Rearchitected for documentation-standard vidsrc.sbs integration.
- * Implements Multi-Click Ad-Shield and Pop-up Blocking Sandbox.
- */
+const CINESRC_ORIGIN = 'https://cinesrc.st';
+const SAVE_INTERVAL = 15_000;
+type PlayableMedia = NonNullable<MediaState>;
+
 export function VideoPlayer() {
   const { activeMedia, setActiveMedia } = useVideoPlayer();
-  const firestore = useFirestore();
-  const { user } = useUser();
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [showShield, setShowShield] = useState(true);
-
-  useEffect(() => {
-    if (activeMedia && user && firestore) {
-      addToHistory(firestore, user.uid, {
-        id: activeMedia.id,
-        type: activeMedia.type as 'movie' | 'tv',
-        title: activeMedia.title || 'Unknown Title',
-        poster_path: activeMedia.posterPath || null,
-        season: activeMedia.season,
-        episode: activeMedia.episode,
-      });
-    }
-    
-    if (activeMedia) {
-      setIsLoaded(false);
-      setShowShield(true);
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [activeMedia, user, firestore]);
+  const closePlayer = useCallback(() => setActiveMedia(null), [setActiveMedia]);
 
   if (!activeMedia || activeMedia.type === 'youtube') return null;
+  return <PlaybackSession key={`${activeMedia.type}-${activeMedia.id}-${activeMedia.season}-${activeMedia.episode}`}
+    media={activeMedia} onClose={closePlayer} />;
+}
 
-  // vidsrc.sbs Standard Parameters
-  const queryParams = new URLSearchParams({
-    autoplay: '1',
-    color: 'e50914',
-    sub: 'en',
-    t: '120',
-    controls: '0'
-  }).toString();
+function PlaybackSession({ media, onClose }: { media: PlayableMedia; onClose: () => void }) {
+  const firestore = useFirestore();
+  const { user } = useUser();
+  const userId = user?.uid;
+  const isMovie = media.type === 'movie';
+  const [startTime, setStartTime] = useState<number | null>(() => {
+    if (!isMovie) return 0;
+    if (media.resumeAt !== undefined) return media.resumeAt;
+    if (firestore && userId) return null;
+    const history = readBrowserLibrary().history.find(item => item.type === 'movie' && String(item.id) === String(media.id));
+    return resumePosition(history?.movieProgress);
+  });
 
-  const streamUrl = activeMedia.type === 'movie' 
-    ? `https://vidsrc.sbs/embed/movie/${activeMedia.id}?${queryParams}`
-    : `https://vidsrc.sbs/embed/tv/${activeMedia.id}/${activeMedia.season || 1}/${activeMedia.episode || 1}?${queryParams}`;
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, []);
 
-  const handleShieldClick = (e: React.MouseEvent) => {
-    // Absorbs initial ad-trap clicks used by embed nodes
-    setShowShield(false);
-  };
+  useEffect(() => {
+    const entry = {
+      id: media.id,
+      type: isMovie ? 'movie' as const : 'tv' as const,
+      title: media.title || 'Unknown Title',
+      poster_path: media.posterPath ?? null,
+      season: media.season,
+      episode: media.episode,
+    };
+    if (firestore && userId) void addToHistory(firestore, userId, entry).catch(() => {});
+    else recordBrowserHistory(entry);
+  }, [firestore, userId, media, isMovie]);
+
+  useEffect(() => {
+    if (!isMovie || !firestore || !userId || media.resumeAt !== undefined) return;
+    let active = true;
+    const timeout = window.setTimeout(() => setStartTime(current => current ?? 0), 1_800);
+    getMovieProgress(firestore, userId, media.id)
+      .then(progress => { if (active) setStartTime(current => current ?? resumePosition(progress)); })
+      .catch(() => { if (active) setStartTime(current => current ?? 0); })
+      .finally(() => window.clearTimeout(timeout));
+    return () => {
+      active = false;
+      window.clearTimeout(timeout);
+    };
+  }, [isMovie, firestore, userId, media.id, media.resumeAt]);
+
+  const storeProgress = useCallback((progress: MovieProgress) => {
+    if (!isMovie) return;
+    if (firestore && userId) void saveMovieProgress(firestore, userId, media.id, progress).catch(() => {});
+    else saveBrowserProgress(media.id, progress);
+  }, [isMovie, firestore, userId, media.id]);
+
+  const id = encodeURIComponent(String(media.id));
+  const movieOptions = new URLSearchParams({ autoplay: 'true', color: '#e50914', back: 'close' });
+  if (startTime && startTime > 0) {
+    movieOptions.set('t', String(startTime));
+    movieOptions.set('continueprompt', 'false');
+  }
+  const url = isMovie
+    ? `${CINESRC_ORIGIN}/embed/movie/${id}?${movieOptions}`
+    : `https://vidsrc.sbs/embed/tv/${id}/${media.season || 1}/${media.episode || 1}?autoplay=1&color=e50914&sub=en&t=120&controls=0`;
 
   return (
-    <div className="fixed inset-0 z-[9999] bg-black animate-in fade-in duration-500 overflow-hidden flex flex-col">
-      {!isLoaded && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center z-[10003] bg-black gap-6">
-          <div className="relative">
-            <Loader2 className="size-14 text-primary animate-spin" />
-            <div className="absolute inset-0 blur-2xl bg-primary/20 rounded-full animate-pulse -z-10" />
-          </div>
-          <div className="space-y-1 text-center">
-            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-white animate-pulse">Initializing UHD Stream</p>
-            <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">vidsrc.sbs Master Protocol</p>
-          </div>
+    <div role="dialog" aria-label="Video player" aria-modal="true" className="fixed inset-0 z-[9999] flex flex-col overflow-hidden bg-black">
+      {startTime === null
+        ? <p role="status" className="m-auto text-sm text-white">Checking your watch progress…</p>
+        : <StreamFrame url={url} title={media.title || 'Video player'} isCineSrc={isMovie}
+            onClose={onClose} saveProgress={storeProgress} />}
+      <button type="button" aria-label="Close player" onClick={onClose}
+        className="absolute right-6 top-6 z-10 flex size-12 items-center justify-center rounded-full border border-white/10 bg-black/60 text-white backdrop-blur-xl transition-colors hover:bg-primary">
+        <X className="size-6" />
+      </button>
+    </div>
+  );
+}
+
+function StreamFrame({ url, title, isCineSrc, onClose, saveProgress }: {
+  url: string;
+  title: string;
+  isCineSrc: boolean;
+  onClose: () => void;
+  saveProgress: (progress: MovieProgress) => void;
+}) {
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [streamUrl, setStreamUrl] = useState(url);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const latest = useRef<MovieProgress | null>(null);
+  const lastSaved = useRef<MovieProgress | null>(null);
+  const lastWriteAt = useRef(Date.now());
+
+  useEffect(() => {
+    if (!isCineSrc) return;
+
+    function flush() {
+      const progress = latest.current;
+      const previous = lastSaved.current;
+      if (!progress || (previous?.position === progress.position && previous?.duration === progress.duration &&
+        previous?.completed === progress.completed)) return;
+      lastSaved.current = progress;
+      lastWriteAt.current = Date.now();
+      saveProgress(progress);
+    }
+
+    function handleMessage(event: MessageEvent) {
+      if (event.origin !== CINESRC_ORIGIN || event.source !== frameRef.current?.contentWindow) return;
+      switch (event.data?.type) {
+        case 'cinesrc:ready':
+        case 'cinesrc:play':
+          setStatus('ready');
+          break;
+        case 'cinesrc:timeupdate':
+        case 'cinesrc:seeked': {
+          const position = readMovieProgress(event.data.currentTime, event.data.duration);
+          if (!position || (position.position === 0 && !latest.current)) break;
+          latest.current = position;
+          if (event.data.type === 'cinesrc:seeked' || Date.now() - lastWriteAt.current >= SAVE_INTERVAL) flush();
+          break;
+        }
+        case 'cinesrc:pause':
+          flush();
+          break;
+        case 'cinesrc:ended':
+          if (latest.current) {
+            latest.current = { ...latest.current, position: latest.current.duration, completed: true };
+            flush();
+          }
+          break;
+        case 'cinesrc:error':
+          flush();
+          setStatus('error');
+          break;
+        case 'cinesrc:close':
+          flush();
+          onClose();
+          break;
+      }
+    }
+
+    function onVisibilityChange() {
+      if (document.hidden) flush();
+    }
+    window.addEventListener('message', handleMessage);
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      flush();
+      window.removeEventListener('message', handleMessage);
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [isCineSrc, onClose, saveProgress]);
+
+  useEffect(() => {
+    if (status !== 'loading') return;
+    const timeout = window.setTimeout(() => setStatus('error'), 20_000);
+    return () => window.clearTimeout(timeout);
+  }, [attempt, status]);
+
+  function retry() {
+    if (isCineSrc && latest.current) {
+      const next = new URL(url);
+      const position = resumePosition(latest.current);
+      if (position > 0) {
+        next.searchParams.set('t', String(position));
+        next.searchParams.set('continueprompt', 'false');
+      } else {
+        next.searchParams.delete('t');
+      }
+      setStreamUrl(next.href);
+    }
+    setStatus('loading');
+    setAttempt(current => current + 1);
+  }
+
+  return (
+    <div className="relative min-h-0 flex-1">
+      <iframe key={attempt} ref={frameRef} src={streamUrl} title={title} className="size-full border-0"
+        onLoad={isCineSrc ? undefined : () => setStatus('ready')} onError={() => setStatus('error')}
+        allowFullScreen allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerPolicy="origin"
+        sandbox="allow-forms allow-pointer-lock allow-same-origin allow-scripts allow-presentation" />
+      {status === 'loading' && (
+        <div role="status" className="pointer-events-none absolute bottom-8 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-lg bg-black/80 px-4 py-2 text-sm text-white">
+          <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Loading stream…
         </div>
       )}
-      
-      <div className="flex-1 w-full relative overflow-hidden">
-        <iframe
-          src={streamUrl}
-          className={cn(
-            "w-full h-full border-none transition-opacity duration-1000",
-            isLoaded ? "opacity-100" : "opacity-0"
-          )}
-          onLoad={() => setIsLoaded(true)}
-          allowFullScreen
-          webkitallowfullscreen="true"
-          mozallowfullscreen="true"
-          allow="autoplay; encrypted-media; fullscreen; picture-in-picture; orientation-lock;"
-          referrerPolicy="origin"
-          title="Master Cinema Transmission"
-          // CRITICAL: Block Popups for Ads-Free Experience
-          sandbox="allow-forms allow-pointer-lock allow-same-origin allow-scripts allow-presentation"
-        />
-        
-        {showShield && (
-            <div 
-              onClick={handleShieldClick}
-              className="absolute inset-0 z-[10001] bg-transparent cursor-pointer flex items-center justify-center"
-            >
-                <div className="p-4 rounded-full bg-primary/5 border border-primary/10 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Play className="size-12 text-primary/20" />
-                </div>
-            </div>
-        )}
-      </div>
-
-      <div className="absolute top-6 left-6 z-[10002] flex items-center gap-4 pointer-events-none">
-          <button 
-            onClick={() => setActiveMedia(null)} 
-            className="size-12 bg-black/40 hover:bg-primary rounded-full flex items-center justify-center text-white backdrop-blur-xl transition-all active:scale-90 border border-white/10 shadow-2xl pointer-events-auto"
-          >
-            <X className="size-6" />
-          </button>
-          
-          <div className="hidden sm:flex items-center gap-3 px-6 py-2.5 bg-green-500/10 backdrop-blur-2xl rounded-2xl border border-green-500/20 shadow-2xl">
-              <ShieldCheck className="size-4 text-green-400" />
-              <div className="flex flex-col">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-white leading-none">Perfect Ad-Shield</span>
-                  <span className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Active // vidsrc.sbs Node</span>
-              </div>
-          </div>
-      </div>
+      {status === 'error' && (
+        <div role="status" className="absolute bottom-8 left-1/2 flex max-w-[90%] -translate-x-1/2 items-center gap-4 rounded-lg bg-black/90 px-4 py-3 text-sm text-white">
+          <span>The stream is unavailable or took too long to load.</span>
+          <button type="button" className="rounded bg-primary px-3 py-1.5 font-semibold" onClick={retry}>Retry</button>
+        </div>
+      )}
     </div>
   );
 }

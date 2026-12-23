@@ -8,6 +8,7 @@ import { useUser } from '@/firebase/auth/auth-client';
 import { useFirestore } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { setDoc, doc, serverTimestamp } from 'firebase/firestore';
+import { setBrowserRating, useBrowserLibrary } from '@/lib/browser-library';
 import { useDocumentData } from 'react-firebase-hooks/firestore';
 
 interface TvShowRatingProps {
@@ -25,15 +26,15 @@ export function TvShowRating({ showId }: TvShowRatingProps) {
   const [ratingDoc] = useDocumentData(ratingRef);
   
   const [hoverRating, setHoverRating] = useState<number | null>(null);
-  
-  const userRating = ratingDoc?.rating;
+  const library = useBrowserLibrary();
+  const userRating = user ? ratingDoc?.rating : library.tvRatings[String(showId)];
 
   const handleRating = async (rating: number) => {
     if (!user || !firestore) {
+      setBrowserRating('tv', showId, rating);
       toast({
-        variant: 'destructive',
-        title: 'Please log in',
-        description: 'You need to be logged in to rate TV shows.',
+        title: 'Rating Saved!',
+        description: `Saved ${rating}/10 in this browser.`,
       });
       return;
     }

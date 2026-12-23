@@ -7,7 +7,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem,
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Play, LogOut, Settings, User, Bell, Shield, Zap, Sparkles, Activity, CheckCircle2, Loader2, Save } from "lucide-react"
+import { Play, LogOut, Settings, User, Users, UserSquare, Loader2, Save } from "lucide-react"
 import { MovieSearch } from "../movie-search"
 import { useUser, logout, updateUserProfile } from "@/firebase/auth/auth-client";
 import Link from "next/link";
@@ -16,44 +16,21 @@ import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { allNavItems } from "./sidebar-nav";
 import { useToast } from "@/hooks/use-toast";
-import { CinevexiaLogo } from "@/components/icons/cinevexia-logo";
 
-export function DesktopNav() {
+const desktopLinks = allNavItems.filter(item => ['/', '/discover', '/tv', '/my-otts', '/playlists'].includes(item.href));
+
+function DesktopNav() {
     const pathname = usePathname();
-    const { user } = useUser();
-    const [mounted, setMounted] = useState(false);
-
-    useEffect(() => {
-        setMounted(true);
-    }, []);
-
-    const items = allNavItems.map(item => {
-        if (item.href === '/profile') {
-            if (!mounted || !user) return { ...item, href: '/login' };
-            return { ...item, href: `/profile/${user.uid}` };
-        }
-        return item;
-    });
 
     return (
-        <nav className="flex items-center gap-4 lg:gap-6 h-full">
-            {items.map((item) => {
-                const isActive = pathname === item.href;
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
+            {desktopLinks.map(item => {
+                const active = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href + '/'));
                 return (
-                    <Link
-                        key={item.href}
-                        href={item.href}
-                        className={cn(
-                            "transition-all duration-300 text-[10px] lg:text-[11px] font-black uppercase tracking-[0.15em] hover:text-primary relative group flex items-center gap-2 h-full whitespace-nowrap active:scale-95",
-                            isActive ? "text-primary" : "text-muted-foreground"
-                        )}
-                    >
-                        <item.icon className={cn("size-4 transition-transform group-hover:scale-110", isActive && "text-primary")} />
-                        <span className="hidden xl:inline">{item.label}</span>
-                        <span className={cn(
-                            "absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full",
-                            isActive && "w-full shadow-[0_0_10px_rgba(229,9,20,0.5)]"
-                        )} />
+                    <Link key={item.href} href={item.href} aria-current={active ? 'page' : undefined}
+                        className={cn('whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-semibold transition-colors xl:px-3',
+                            active ? 'bg-white/[.06] text-[#ff6672]' : 'text-slate-300 hover:bg-white/5 hover:text-white')}>
+                        {item.label}
                     </Link>
                 );
             })}
@@ -65,19 +42,10 @@ export function Header() {
     const { user } = useUser();
     const router = useRouter();
     const { toast } = useToast();
-    const [isClient, setIsClient] = useState(false);
-    const [scrolled, setScrolled] = useState(false);
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
     const [newDisplayName, setNewDisplayName] = useState("");
     const [newPhotoURL, setNewPhotoURL] = useState("");
     const [isUpdating, setIsUpdating] = useState(false);
-
-    useEffect(() => {
-        setIsClient(true);
-        const handleScroll = () => setScrolled(window.scrollY > 10);
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
 
     useEffect(() => {
         if (user) {
@@ -88,7 +56,7 @@ export function Header() {
 
     const handleLogout = async () => {
         await logout();
-        router.push('/login');
+        router.push('/');
     };
 
     const handleUpdateProfile = async (e: React.FormEvent) => {
@@ -107,39 +75,24 @@ export function Header() {
     };
 
     return (
-        <header className={cn(
-            "fixed top-0 z-50 w-full transition-all duration-500 h-16 md:h-18",
-            scrolled ? "bg-background/95 backdrop-blur-xl border-b shadow-2xl border-white/5" : "bg-black/80 backdrop-blur-sm border-b border-white/5"
-        )}>
-            <div className="w-full px-4 md:px-8 lg:px-12 max-w-[2200px] mx-auto flex items-center justify-between gap-2 md:gap-4 h-full">
-                <Link href="/" className="flex items-center gap-2 md:gap-3 group flex-shrink-0 active:scale-95 transition-transform">
-                    <div className="size-7 md:hidden group-hover:scale-110 transition-transform">
-                        <CinevexiaLogo />
-                    </div>
-                    <div className="flex items-center">
-                        <span className="font-headline text-lg md:text-2xl font-black uppercase tracking-[0.1em] text-white">
-                            CINE<span className="text-primary">V</span>EXIA
-                        </span>
-                    </div>
+        <header className="fixed inset-x-0 top-0 z-50 h-16 border-b border-white/10 bg-[#0e0e10]/95 backdrop-blur-xl">
+            <div className="cinema-container flex h-full items-center gap-2 sm:gap-5">
+                <Link href="/" aria-label="Cinevexia home" className="flex shrink-0 items-center gap-2 rounded-md">
+                    <span className="grid size-7 place-items-center rounded-lg border border-[#ff6672]/40 bg-[#321c22] text-[#ff6672] sm:size-8">
+                        <Play className="size-3.5 fill-current" aria-hidden="true" />
+                    </span>
+                    <span className="hidden font-headline text-[15px] font-bold tracking-[-.02em] text-white min-[400px]:inline">Cinevexia</span>
                 </Link>
-                
-                <div className="flex-1 flex items-center justify-center gap-4 lg:gap-8 h-full max-w-[1000px]">
-                    <div className="hidden lg:block h-full">
-                        <DesktopNav />
-                    </div>
-                    <div className="flex-1 w-full max-w-[240px] xs:max-w-[280px] sm:max-w-[320px] lg:max-w-[400px]">
-                        <MovieSearch />
-                    </div>
+                <DesktopNav />
+                <div className="ml-auto min-w-0 flex-1 sm:max-w-[280px]">
+                    <MovieSearch />
                 </div>
-                
-                <div className="flex items-center gap-2 md:gap-4 flex-shrink-0">
-                    {!isClient ? (
-                        <div className="h-8 w-8 md:h-9 md:w-9 rounded-full bg-secondary animate-pulse" />
-                    ) : user ? (
+                <div className="flex shrink-0 items-center">
+                    {user ? (
                         <div className="flex items-center">
                             <DropdownMenu modal={false}>
                                 <DropdownMenuTrigger asChild>
-                                    <button className="relative h-9 w-9 md:h-10 md:w-10 rounded-full focus:outline-none ring-2 ring-primary/20 hover:ring-primary transition-all overflow-hidden group active:scale-90 touch-none">
+                                    <button type="button" aria-label="Account menu" className="relative h-9 w-9 md:h-10 md:w-10 rounded-full focus:outline-none ring-1 ring-white/15 hover:ring-[#ff6672] transition-all overflow-hidden group active:scale-90 touch-none">
                                         <Avatar className="h-full w-full group-hover:scale-110 transition-transform">
                                             {user.photoURL && <AvatarImage src={user.photoURL} alt={user.displayName || 'User'} />}
                                             <AvatarFallback className="bg-primary/10 text-primary font-bold text-xs">
@@ -154,7 +107,6 @@ export function Header() {
                                         <div className="flex flex-col space-y-2">
                                             <div className="flex items-center gap-2">
                                                 <p className="text-sm font-bold leading-none text-white">{user.displayName || 'Streamer'}</p>
-                                                <CheckCircle2 className="size-3 text-blue-400" />
                                             </div>
                                             <p className="text-[10px] leading-none text-muted-foreground truncate">{user.email}</p>
                                         </div>
@@ -174,6 +126,12 @@ export function Header() {
                                             <Settings className="mr-3 h-4 w-4 text-primary" />
                                             <span className="text-[11px] font-black uppercase tracking-widest">Settings</span>
                                         </DropdownMenuItem>
+                                        <DropdownMenuItem asChild className="cursor-pointer py-2.5">
+                                            <Link href="/people"><UserSquare className="mr-3 size-4" /> People</Link>
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem asChild className="cursor-pointer py-2.5">
+                                            <Link href="/social"><Users className="mr-3 size-4" /> Social</Link>
+                                        </DropdownMenuItem>
                                     </DropdownMenuGroup>
                                     <DropdownMenuSeparator className="bg-white/10 mx-2" />
                                     <DropdownMenuItem onClick={handleLogout} className="rounded-lg text-destructive focus:bg-destructive/10 focus:text-destructive cursor-pointer py-3 active:scale-95 transition-transform">
@@ -183,11 +141,7 @@ export function Header() {
                                 </DropdownMenuContent>
                             </DropdownMenu>
                         </div>
-                    ) : (
-                        <Button asChild size="sm" className="font-black rounded-full px-4 h-9 shadow-lg text-[10px] md:text-xs uppercase tracking-widest bg-primary hover:bg-primary/90">
-                            <Link href="/login">Sign In</Link>
-                        </Button>
-                    )}
+                    ) : null}
                 </div>
             </div>
 

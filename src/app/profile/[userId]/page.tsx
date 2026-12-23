@@ -52,7 +52,7 @@ export default function ProfilePage(props: { params: Promise<{ userId: string }>
   const isOwnProfile = currentUser?.uid === userId;
 
   const fetchProfileData = useCallback(async () => {
-    if (!firestore || !userId) return;
+    if (!firestore || !isOwnProfile) return;
 
     setIsLoading(true);
     try {
@@ -79,10 +79,10 @@ export default function ProfilePage(props: { params: Promise<{ userId: string }>
 
       onSnapshot(followersRef, async (snapshot) => {
           const list = await Promise.all(snapshot.docs.map(async (d) => {
-              const uDoc = await getDoc(doc(firestore, 'users', d.id));
-              return uDoc.data() as UserProfile;
+              const uDoc = await getDoc(doc(firestore, 'users', d.id)).catch(() => null);
+              return uDoc?.data() as UserProfile | undefined;
           }));
-          setFollowers(list.filter(Boolean));
+          setFollowers(list.filter((profile): profile is UserProfile => !!profile));
           if (currentUser) {
               setIsFollowing(snapshot.docs.some(d => d.id === currentUser.uid));
           }
@@ -91,9 +91,9 @@ export default function ProfilePage(props: { params: Promise<{ userId: string }>
       onSnapshot(followingRef, async (snapshot) => {
           const list = await Promise.all(snapshot.docs.map(async (d) => {
               const uDoc = await getDoc(doc(firestore, 'users', d.id));
-              return uDoc.data() as UserProfile;
+              return uDoc?.data() as UserProfile | undefined;
           }));
-          setFollowing(list.filter(Boolean));
+          setFollowing(list.filter((profile): profile is UserProfile => !!profile));
       });
       
     } catch (error) {
@@ -101,7 +101,7 @@ export default function ProfilePage(props: { params: Promise<{ userId: string }>
     } finally {
       setIsLoading(false);
     }
-  }, [firestore, userId, currentUser]);
+  }, [firestore, userId, currentUser, isOwnProfile]);
 
   useEffect(() => {
     fetchProfileData();
@@ -121,6 +121,12 @@ export default function ProfilePage(props: { params: Promise<{ userId: string }>
         console.error(error);
     }
   };
+
+  if (!isOwnProfile) {
+    return <div className="cinema-container catalog-page"><h1 className="cinema-page-title">Private profile</h1>
+      <p className="mt-3 text-slate-300">You can still browse the catalog and vote in watch parties.</p>
+      <Link href="/discover" className="cinema-button cinema-button-secondary mt-4">Discover titles</Link></div>;
+  }
 
   if (isLoading) {
     return (

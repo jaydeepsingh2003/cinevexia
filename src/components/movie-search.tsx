@@ -124,8 +124,9 @@ export function MovieSearch() {
           </div>
           <Input
             ref={inputRef}
-            placeholder="Search movies or shows..."
-            className="pl-9 pr-20 h-9 bg-secondary/40 border-white/5 rounded-xl text-xs font-medium focus:ring-primary/20 focus:border-primary/50 transition-all glass-panel"
+            placeholder="Search titles"
+            aria-label="Search movies and shows"
+            className="h-10 rounded-lg border-white/10 bg-white/[.045] pl-9 pr-14 text-sm font-medium placeholder:text-slate-400"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onFocus={() => query.trim() && setIsOpen(true)}
@@ -179,12 +180,12 @@ export function MovieSearch() {
           {!isListening && isLoading && results.length === 0 && (
             <div className="p-6 text-center flex flex-col items-center gap-2">
                 <Loader2 className="size-6 animate-spin text-primary" />
-                <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Scanning the Vault...</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Searching…</span>
             </div>
           )}
           {!isListening && !isLoading && results.length === 0 && debouncedQuery && (
             <div className="p-6 text-center space-y-1">
-                <p className="text-xs font-bold text-muted-foreground italic">"No matches found in the archive."</p>
+                <p className="text-xs font-bold text-muted-foreground italic">No matching titles.</p>
             </div>
           )}
           {results.length > 0 && !isListening && (

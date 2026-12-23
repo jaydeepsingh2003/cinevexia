@@ -3,9 +3,8 @@
 
 import { Movie, MovieDetails, Person, PersonDetails, TVShow, TVShowDetails, WatchProvider } from "./tmdb";
 
-// Hardcoded fallback key to ensure the app works during setup
-const FALLBACK_KEY = "2dc0bd12c7bd63b2c691d3a64f3a3db7";
-const TMDB_API_KEY = process.env.NEXT_PUBLIC_TMDB_API_KEY || FALLBACK_KEY;
+import { isReleaseDate, localDate, type WatchlistRelease } from './watchlist-calendar';
+
 const TMDB_IMAGE_BASE_URL_POSTER = 'https://image.tmdb.org/t/p/w500'; 
 const TMDB_IMAGE_BASE_URL_BACKDROP = 'https://image.tmdb.org/t/p/original'; 
 const TMDB_IMAGE_BASE_URL_LOGO = 'https://image.tmdb.org/t/p/w500';
@@ -23,8 +22,7 @@ interface TmdbVideo {
 }
 
 export async function searchMovies(query: string): Promise<Movie[]> {
-  if (!TMDB_API_KEY) return [];
-  const url = `/api/tmdb/3/search/movie?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(query)}&include_adult=false&language=en-US&page=1`;
+  const url = `/api/tmdb/3/search/movie?query=${encodeURIComponent(query)}&include_adult=false&language=en-US&page=1`;
   try {
     const response = await fetch(url);
     if (!response.ok) return [];
@@ -36,8 +34,7 @@ export async function searchMovies(query: string): Promise<Movie[]> {
 }
 
 export async function searchTvShows(query: string): Promise<TVShow[]> {
-  if (!TMDB_API_KEY) return [];
-  const url = `/api/tmdb/3/search/tv?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(query)}&include_adult=false&language=en-US&page=1`;
+  const url = `/api/tmdb/3/search/tv?query=${encodeURIComponent(query)}&include_adult=false&language=en-US&page=1`;
   try {
     const response = await fetch(url);
     if (!response.ok) return [];
@@ -49,8 +46,7 @@ export async function searchTvShows(query: string): Promise<TVShow[]> {
 }
 
 export async function getMovieVideos(movieId: number): Promise<TmdbVideo[]> {
-  if (!TMDB_API_KEY) return [];
-  const url = `/api/tmdb/3/movie/${movieId}/videos?api_key=${TMDB_API_KEY}&language=en-US`;
+  const url = `/api/tmdb/3/movie/${movieId}/videos?language=en-US`;
   try {
     const response = await fetch(url);
     const data = await response.json();
@@ -61,8 +57,7 @@ export async function getMovieVideos(movieId: number): Promise<TmdbVideo[]> {
 }
 
 export async function getTvShowVideos(tvId: number): Promise<TmdbVideo[]> {
-  if (!TMDB_API_KEY) return [];
-  const url = `/api/tmdb/3/tv/${tvId}/videos?api_key=${TMDB_API_KEY}&language=en-US`;
+  const url = `/api/tmdb/3/tv/${tvId}/videos?language=en-US`;
   try {
     const response = await fetch(url);
     const data = await response.json();
@@ -73,52 +68,47 @@ export async function getTvShowVideos(tvId: number): Promise<TmdbVideo[]> {
 }
 
 export async function getMovieDetails(movieId: number): Promise<MovieDetails> {
-  const url = `/api/tmdb/3/movie/${movieId}?api_key=${TMDB_API_KEY}&append_to_response=credits,videos,keywords,reviews,watch/providers,similar`;
+  const url = `/api/tmdb/3/movie/${movieId}?append_to_response=credits,videos,keywords,reviews,watch/providers,similar`;
   const response = await fetch(url);
   return response.json();
 }
 
 export async function getTvShowDetails(tvId: number): Promise<TVShowDetails> {
-  const url = `/api/tmdb/3/tv/${tvId}?api_key=${TMDB_API_KEY}&append_to_response=credits,videos,keywords,watch/providers,similar,external_ids`;
+  const url = `/api/tmdb/3/tv/${tvId}?append_to_response=credits,videos,keywords,watch/providers,similar,external_ids`;
   const response = await fetch(url);
   return response.json();
 }
 
 export async function getPopularMovies(region?: string): Promise<Movie[]> {
-  if (!TMDB_API_KEY) return [];
-  const url = `/api/tmdb/3/movie/popular?api_key=${TMDB_API_KEY}&language=en-US&page=1${region ? `&region=${region}` : ''}`;
+  const url = `/api/tmdb/3/movie/popular?language=en-US&page=1${region ? `&region=${region}` : ''}`;
   const response = await fetch(url);
   const data = await response.json();
   return data.results;
 }
 
 export async function getTrendingMovies(timeWindow: 'day' | 'week' = 'week'): Promise<Movie[]> {
-  if (!TMDB_API_KEY) return [];
-  const url = `/api/tmdb/3/trending/movie/${timeWindow}?api_key=${TMDB_API_KEY}&language=en-US&page=1`;
+  const url = `/api/tmdb/3/trending/movie/${timeWindow}?language=en-US&page=1`;
   const response = await fetch(url);
   const data = await response.json();
   return data.results;
 }
 
 export async function getNowPlayingMovies(language: string = 'en-US', region: string = 'IN'): Promise<Movie[]> {
-  if (!TMDB_API_KEY) return [];
-  const url = `/api/tmdb/3/movie/now_playing?api_key=${TMDB_API_KEY}&language=${language}&region=${region}&page=1`;
+  const url = `/api/tmdb/3/movie/now_playing?language=${language}&region=${region}&page=1`;
   const response = await fetch(url);
   const data = await response.json();
   return data.results;
 }
 
 export async function getUpcomingMovies(language: string = 'en-US'): Promise<Movie[]> {
-  if (!TMDB_API_KEY) return [];
-  const url = `/api/tmdb/3/movie/upcoming?api_key=${TMDB_API_KEY}&language=${language}&page=1`;
+  const url = `/api/tmdb/3/movie/upcoming?language=${language}&page=1`;
   const response = await fetch(url);
   const data = await response.json();
   return data.results;
 }
 
 export async function getAiringTodayTvShows(): Promise<TVShow[]> {
-  if (!TMDB_API_KEY) return [];
-  const url = `/api/tmdb/3/tv/airing_today?api_key=${TMDB_API_KEY}&language=en-US&page=1`;
+  const url = `/api/tmdb/3/tv/airing_today?language=en-US&page=1`;
   try {
     const response = await fetch(url);
     const data = await response.json();
@@ -129,8 +119,7 @@ export async function getAiringTodayTvShows(): Promise<TVShow[]> {
 }
 
 export async function getOnTheAirTvShows(): Promise<TVShow[]> {
-  if (!TMDB_API_KEY) return [];
-  const url = `/api/tmdb/3/tv/on_the_air?api_key=${TMDB_API_KEY}&language=en-US&page=1`;
+  const url = `/api/tmdb/3/tv/on_the_air?language=en-US&page=1`;
   try {
     const response = await fetch(url);
     const data = await response.json();
@@ -141,8 +130,7 @@ export async function getOnTheAirTvShows(): Promise<TVShow[]> {
 }
 
 export async function getPopularTvShows(): Promise<TVShow[]> {
-  if (!TMDB_API_KEY) return [];
-  const url = `/api/tmdb/3/tv/popular?api_key=${TMDB_API_KEY}&language=en-US&page=1`;
+  const url = `/api/tmdb/3/tv/popular?language=en-US&page=1`;
   try {
     const response = await fetch(url);
     const data = await response.json();
@@ -153,8 +141,7 @@ export async function getPopularTvShows(): Promise<TVShow[]> {
 }
 
 export async function getTopRatedTvShows(): Promise<TVShow[]> {
-  if (!TMDB_API_KEY) return [];
-  const url = `/api/tmdb/3/tv/top_rated?api_key=${TMDB_API_KEY}&language=en-US&page=1`;
+  const url = `/api/tmdb/3/tv/top_rated?language=en-US&page=1`;
   try {
     const response = await fetch(url);
     const data = await response.json();
@@ -162,6 +149,22 @@ export async function getTopRatedTvShows(): Promise<TVShow[]> {
   } catch (error) {
     return [];
   }
+}
+
+export async function resolveKeywordIds(input: string): Promise<string | undefined> {
+  const keywords = input.trim();
+  if (!keywords) return undefined;
+  if (/^\d+(?:[,|]\d+)*$/.test(keywords)) return keywords;
+  const terms = keywords.split(',').map(term => term.trim()).filter(Boolean).slice(0, 4);
+  const matches = await Promise.all(terms.map(async term => {
+    const params = new URLSearchParams({ query: term });
+    const response = await fetch(`/api/tmdb/3/search/keyword?${params}`);
+    if (!response.ok) throw new Error('Could not look up catalog keywords');
+    const { results } = await response.json() as { results: { id: number; name: string }[] };
+    return (results.find(keyword => keyword.name.toLowerCase() === term.toLowerCase()) ?? results[0])?.id;
+  }));
+  const ids = matches.filter(id => id !== undefined).join(',');
+  return ids || undefined;
 }
 
 export async function discoverMovies(options: {
@@ -175,12 +178,10 @@ export async function discoverMovies(options: {
   with_original_language?: string;
   with_origin_country?: string;
   sort_by?: string;
-}, totalPages: number = 1): Promise<Movie[]> {
-  if (!TMDB_API_KEY) return [];
+}, totalPages = 1, startPage = 1): Promise<Movie[]> {
   let allMovies: Movie[] = [];
-  for (let page = 1; page <= totalPages; page++) {
+  for (let page = startPage; page < startPage + totalPages; page++) {
     const params = new URLSearchParams({
-      api_key: TMDB_API_KEY,
       language: 'en-US',
       page: page.toString(),
       sort_by: options.sort_by || 'popularity.desc',
@@ -217,12 +218,10 @@ export async function discoverTvShows(options: {
   with_watch_monetization_types?: string;
   with_original_language?: string;
   with_origin_country?: string;
-}, totalPages: number = 1): Promise<TVShow[]> {
-  if (!TMDB_API_KEY) return [];
+}, totalPages = 1, startPage = 1): Promise<TVShow[]> {
   let allTvShows: TVShow[] = [];
-  for (let page = 1; page <= totalPages; page++) {
+  for (let page = startPage; page < startPage + totalPages; page++) {
     const params = new URLSearchParams({
-      api_key: TMDB_API_KEY,
       language: 'en-US',
       page: page.toString(),
       sort_by: options.sortBy || 'popularity.desc',
@@ -247,8 +246,7 @@ export async function discoverTvShows(options: {
 }
 
 export async function getCollection(collectionId: number): Promise<any> {
-  if (!TMDB_API_KEY) return null;
-  const url = `/api/tmdb/3/collection/${collectionId}?api_key=${TMDB_API_KEY}&language=en-US`;
+  const url = `/api/tmdb/3/collection/${collectionId}?language=en-US`;
   try {
     const response = await fetch(url);
     if (!response.ok) return null;
@@ -259,8 +257,7 @@ export async function getCollection(collectionId: number): Promise<any> {
 }
 
 export async function getWatchProviders(): Promise<WatchProvider[]> {
-  if (!TMDB_API_KEY) return [];
-  const url = `/api/tmdb/3/watch/providers/movie?api_key=${TMDB_API_KEY}&language=en-US&watch_region=IN`;
+  const url = `/api/tmdb/3/watch/providers/movie?language=en-US&watch_region=IN`;
   try {
     const response = await fetch(url);
     if (!response.ok) return [];
@@ -272,8 +269,7 @@ export async function getWatchProviders(): Promise<WatchProvider[]> {
 }
 
 export async function getPopularPeople(): Promise<Person[]> {
-  if (!TMDB_API_KEY) return [];
-  const url = `/api/tmdb/3/person/popular?api_key=${TMDB_API_KEY}&language=en-US&page=1`;
+  const url = `/api/tmdb/3/person/popular?language=en-US&page=1`;
   try {
     const response = await fetch(url);
     if (!response.ok) return [];
@@ -285,8 +281,7 @@ export async function getPopularPeople(): Promise<Person[]> {
 }
 
 export async function searchPeople(query: string): Promise<Person[]> {
-  if (!TMDB_API_KEY) return [];
-  const url = `/api/tmdb/3/search/person?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(query)}&include_adult=false&language=en-US&page=1`;
+  const url = `/api/tmdb/3/search/person?query=${encodeURIComponent(query)}&include_adult=false&language=en-US&page=1`;
   try {
     const response = await fetch(url);
     if (!response.ok) return [];
@@ -298,9 +293,36 @@ export async function searchPeople(query: string): Promise<Person[]> {
 }
 
 export async function getPersonDetails(personId: number): Promise<PersonDetails> {
-  const url = `/api/tmdb/3/person/${personId}?api_key=${TMDB_API_KEY}&append_to_response=movie_credits,images`;
+  const url = `/api/tmdb/3/person/${personId}?append_to_response=movie_credits,images`;
   const response = await fetch(url);
   return response.json();
+}
+
+export type WatchlistTitle = Pick<WatchlistRelease, 'id' | 'title' | 'type'>;
+
+export async function getWatchlistRelease(title: WatchlistTitle, signal?: AbortSignal): Promise<WatchlistRelease | null> {
+  const params = new URLSearchParams({ language: 'en-US' });
+  const url = `/api/tmdb/3/${title.type}/${title.id}?${params}`;
+  const response = await fetch(url, { signal });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error('Could not check the release date');
+
+  const data = await response.json() as {
+    release_date?: string;
+    first_air_date?: string;
+    next_episode_to_air?: { air_date?: string; season_number?: number; episode_number?: number } | null;
+  };
+  const today = localDate();
+  if (title.type === 'movie') {
+    return isReleaseDate(data.release_date) && data.release_date >= today ? { ...title, date: data.release_date } : null;
+  }
+  const episode = data.next_episode_to_air;
+  if (episode && isReleaseDate(episode.air_date) && episode.air_date >= today) {
+    const label = episode.season_number !== undefined && episode.episode_number !== undefined
+      ? `Season ${episode.season_number}, episode ${episode.episode_number}` : 'Next episode';
+    return { ...title, date: episode.air_date, episode: label };
+  }
+  return isReleaseDate(data.first_air_date) && data.first_air_date >= today ? { ...title, date: data.first_air_date } : null;
 }
 
 export function getPosterUrl(path: string | null, size: 'w342' | 'w500' | 'w780' = 'w500') {

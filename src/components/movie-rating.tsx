@@ -7,7 +7,8 @@ import { cn } from '@/lib/utils';
 import { useUser } from '@/firebase/auth/auth-client';
 import { useFirestore } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
-import { setMovieRating, getMovieRating } from '@/firebase/firestore/ratings';
+import { setMovieRating } from '@/firebase/firestore/ratings';
+import { setBrowserRating, useBrowserLibrary } from '@/lib/browser-library';
 import { useDocumentData } from 'react-firebase-hooks/firestore';
 import { doc } from 'firebase/firestore';
 
@@ -27,15 +28,15 @@ export function MovieRating({ movieId }: MovieRatingProps) {
   const [ratingDoc, loading] = useDocumentData(ratingRef);
   
   const [hoverRating, setHoverRating] = useState<number | null>(null);
-  
-  const userRating = ratingDoc?.rating;
+  const library = useBrowserLibrary();
+  const userRating = user ? ratingDoc?.rating : library.movieRatings[String(movieId)];
 
   const handleRating = async (rating: number) => {
     if (!user || !firestore) {
+      setBrowserRating('movie', movieId, rating);
       toast({
-        variant: 'destructive',
-        title: 'Please log in',
-        description: 'You need to be logged in to rate movies.',
+        title: 'Rating Saved!',
+        description: `Saved ${rating}/10 in this browser.`,
       });
       return;
     }

@@ -9,10 +9,11 @@
  */
 
 import {ai} from '@/ai/genkit';
+import { assertPublicAiBudget } from '@/lib/public-rate-limit';
 import {z} from 'genkit';
 
 const AIChatbotInputSchema = z.object({
-  query: z.string().describe('The user query or question.'),
+  query: z.string().trim().min(1).max(240).describe('The user query or question.'),
 });
 export type AIChatbotInput = z.infer<typeof AIChatbotInputSchema>;
 
@@ -22,7 +23,9 @@ const AIChatbotOutputSchema = z.object({
 export type AIChatbotOutput = z.infer<typeof AIChatbotOutputSchema>;
 
 export async function aiChatbot(input: AIChatbotInput): Promise<AIChatbotOutput> {
-  return aiChatbotFlow(input);
+  const validated = AIChatbotInputSchema.parse(input);
+  await assertPublicAiBudget();
+  return aiChatbotFlow(validated);
 }
 
 const prompt = ai.definePrompt({

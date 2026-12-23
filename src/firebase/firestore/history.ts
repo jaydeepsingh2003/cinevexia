@@ -1,7 +1,9 @@
 
 'use client';
 
-import { doc, setDoc, deleteDoc, serverTimestamp, type Firestore } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp, type Firestore } from 'firebase/firestore';
+
+import type { MovieProgress } from '@/lib/movie-progress';
 
 export interface HistoryItem {
     id: number | string;
@@ -11,6 +13,7 @@ export interface HistoryItem {
     season?: number;
     episode?: number;
     lastPlayed: any;
+    movieProgress?: MovieProgress;
 }
 
 /**
@@ -48,6 +51,15 @@ export const addToHistory = async (firestore: Firestore, userId: string, media: 
         throw error;
     }
 };
+
+export async function getMovieProgress(firestore: Firestore, userId: string, id: string | number) {
+    const snapshot = await getDoc(doc(firestore, 'users', userId, 'history', String(id)));
+    return snapshot.data()?.movieProgress as MovieProgress | undefined;
+}
+
+export function saveMovieProgress(firestore: Firestore, userId: string, id: string | number, progress: MovieProgress) {
+    return updateDoc(doc(firestore, 'users', userId, 'history', String(id)), { movieProgress: progress });
+}
 
 export const deleteFromHistory = async (firestore: Firestore, userId: string, mediaId: string | number) => {
     if (!userId || !firestore || !mediaId) return;

@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { getPersonDetails, getPosterUrl, getMovieVideos } from '@/lib/tmdb.client';
+import { getPersonDetails, getPosterUrl } from '@/lib/tmdb.client';
 import type { PersonDetails, Movie as FilmographyMovie } from '@/lib/tmdb';
 import { Cake, MapPin, Film, Clapperboard } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -11,7 +11,7 @@ import { Separator } from '@/components/ui/separator';
 import { CinevexiaLogo } from '@/components/icons/cinevexia-logo';
 import Image from 'next/image';
 
-export default function PersonPage(props: { params: { id: string } }) {
+export default function PersonPage(props: { params: Promise<{ id: string }> }) {
   const params = React.use(props.params);
   const [person, setPerson] = useState<PersonDetails | null>(null);
   const [knownForMovies, setKnownForMovies] = useState<FilmographyMovie[]>([]);
@@ -35,17 +35,7 @@ export default function PersonPage(props: { params: { id: string } }) {
           .sort((a, b) => b.vote_average - a.vote_average)
           .slice(0, 18);
 
-        const moviePromises = filmography.map(async (movie) => {
-          const videos = await getMovieVideos(movie.id);
-          const trailer = videos.find(v => v.type === 'Trailer' && v.site === 'YouTube' && v.official);
-          return {
-            ...movie,
-            trailerUrl: trailer ? `https://www.youtube.com/watch?v=${trailer.key}` : undefined,
-          };
-        });
-        
-        const moviesWithTrailers = await Promise.all(moviePromises);
-        setKnownForMovies(moviesWithTrailers);
+        setKnownForMovies(filmography);
 
       } catch (error) {
         console.error("Error fetching person data:", error);
@@ -157,7 +147,6 @@ export default function PersonPage(props: { params: { id: string } }) {
                 posterUrl={getPosterUrl(movie.poster_path)}
                 overview={movie.overview}
                 poster_path={movie.poster_path}
-                trailerUrl={movie.trailerUrl}
               />
             ))}
           </div>

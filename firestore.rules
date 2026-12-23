@@ -6,17 +6,16 @@ service cloud.firestore {
 
     // Helper functions
     function isOwner(userId) {
-      return request.auth.uid == userId;
+      return request.auth != null && request.auth.uid == userId;
     }
     
     function isSignedIn() {
       return request.auth != null;
     }
 
-    // USERS collection
+    // Private account records contain email addresses and sign-in metadata.
     match /users/{userId} {
-      allow read: if true;
-      allow write: if isOwner(userId);
+      allow get, write: if isOwner(userId);
 
       // HISTORY sub-collection
       match /history/{mediaId} {
@@ -41,13 +40,13 @@ service cloud.firestore {
       
       // FOLLOWING sub-collection
       match /following/{followedUserId} {
-        allow read: if true;
+        allow read: if isOwner(userId);
         allow write, delete: if isOwner(userId);
       }
 
       // FOLLOWERS sub-collection
       match /followers/{followerUserId} {
-        allow read: if true;
+        allow read: if isOwner(userId);
         allow write, delete: if isOwner(followerUserId);
       }
 

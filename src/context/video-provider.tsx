@@ -10,6 +10,7 @@ export type MediaState = {
   posterPath?: string | null;
   season?: number;
   episode?: number;
+  resumeAt?: number;
 } | null;
 
 type VideoContextType = {

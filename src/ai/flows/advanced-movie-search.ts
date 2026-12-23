@@ -7,13 +7,14 @@
  */
 
 import {ai} from '@/ai/genkit';
+import { assertPublicAiBudget } from '@/lib/public-rate-limit';
 import {z} from 'genkit';
 
-const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY || "AIzaSyB16kP8toNtn3QboWGkI0L_9Y1VHb3BlQE";
+const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
 const YOUTUBE_API_URL = 'https://www.googleapis.com/youtube/v3/search';
 
 const AdvancedMovieSearchInputSchema = z.object({
-  query: z.string().describe('The search query for movies or music videos.'),
+  query: z.string().trim().min(1).max(240).describe('The search query for movies or music videos.'),
 });
 export type AdvancedMovieSearchInput = z.infer<
   typeof AdvancedMovieSearchInputSchema
@@ -85,7 +86,9 @@ const searchYoutube = ai.defineTool(
 );
 
 export async function advancedMovieSearch(input: AdvancedMovieSearchInput): Promise<AdvancedMovieSearchOutput> {
-  return advancedMovieSearchFlow(input);
+  const validated = AdvancedMovieSearchInputSchema.parse(input);
+  await assertPublicAiBudget();
+  return advancedMovieSearchFlow(validated);
 }
 
 const advancedMovieSearchFlow = ai.defineFlow(

@@ -13,6 +13,7 @@ import { useVideoPlayer } from '@/context/video-provider';
 import { Button } from '@/components/ui/button';
 import { useUser } from '@/firebase/auth/auth-client';
 import { useFirestore } from '@/firebase';
+import { toggleBrowserSave, useBrowserLibrary } from '@/lib/browser-library';
 import { useToast } from '@/hooks/use-toast';
 import { saveTvShowToPlaylist, removeTvShowFromPlaylist } from '@/firebase/firestore/tv-playlists';
 import { doc } from 'firebase/firestore';
@@ -62,7 +63,8 @@ export default function TVShowDetailsPage(props: { params: Promise<{ id: string 
   const [savedShowDoc, isSavedShowLoading] = useDocumentData(savedShowRef);
   const [historyDoc] = useDocumentData(historyRef);
   
-  const isSaved = !!savedShowDoc;
+  const library = useBrowserLibrary();
+  const isSaved = user && firestore ? !!savedShowDoc : library.tv.some(item => item.id === Number(id));
   const isPreviouslyWatched = !!historyDoc;
 
   useEffect(() => {
@@ -110,9 +112,11 @@ export default function TVShowDetailsPage(props: { params: Promise<{ id: string 
   };
 
   const handleSaveToggle = async () => {
-    if (!user || !firestore || !show) {
-        toast({ variant: "destructive", title: "Sign in required", description: "Please log in to curate your TV collection." });
-        return;
+    if (!show) return;
+    if (!user || !firestore) {
+      const saved = toggleBrowserSave('tv', { id: show.id, title: show.name, overview: show.overview ?? '', poster_path: show.poster_path });
+      toast({ title: saved ? 'Saved to your list' : 'Removed from your list' });
+      return;
     }
     try {
         if (isSaved) {
