@@ -54,7 +54,7 @@ export default function HeroSection() {
   }, [index, movies.length, rotating]);
 
   const movie = movies[index];
-  const backdrop = movie ? getBackdropUrl(movie.backdrop_path, 'w1280') : null;
+  const backdrop = movie ? getBackdropUrl(movie.backdrop_path, 'original') : null;
 
   if (loading) {
     return <div className="cinema-hero cinema-hero-loading motion-safe:animate-pulse" role="status" aria-label="Loading featured movies" />;
@@ -108,13 +108,13 @@ export default function HeroSection() {
         <div className="cinema-hero-actions">
           <button
             type="button"
-            className="cinema-button cinema-button-primary"
+            className="cinema-button cinema-hero-play"
             onClick={() => setActiveMedia({ type: 'movie', id: movie.id, title: movie.title, posterPath: movie.poster_path })}
           >
-            <Play size={18} fill="currentColor" aria-hidden="true" /> Play movie
+            <Play size={18} fill="currentColor" aria-hidden="true" /> Play Now
           </button>
-          <Link href={`/movie/${movie.id}`} prefetch={false} className="cinema-button cinema-button-secondary">
-            Details
+          <Link href={`/movie/${movie.id}`} prefetch={false} className="cinema-button cinema-hero-info">
+            More Info
           </Link>
         </div>
       </div>

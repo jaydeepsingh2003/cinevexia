@@ -139,54 +139,61 @@
   isolation: isolate;
   display: flex;
   align-items: flex-end;
-  min-height: clamp(420px, 37vw, 560px);
+  min-height: clamp(440px, 42vw, 620px);
   overflow: hidden;
-  border: 1px solid #ffffff14;
-  border-radius: 22px;
-  background: #19191d;
+  border: 1px solid #ffffff22;
+  border-radius: 20px;
+  background: #0a0a0c;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75), 0 0 60px rgba(229, 9, 20, 0.14);
 }
 
 .cinema-hero-art {
   position: absolute;
-  inset: 0 0 0 25%;
+  inset: 0;
   z-index: -1;
 }
 
 .cinema-hero-art img {
   object-fit: cover;
-  object-position: center 34%;
+  object-position: center 22%;
+  filter: brightness(1.08) saturate(1.22) contrast(1.05);
 }
 
 .cinema-hero-art::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #19191d 0%, #19191dd4 18%, #19191d42 52%, transparent 78%),
-              linear-gradient(0deg, #111114ea 0%, #1111143b 48%, transparent 76%);
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0.45) 38%, rgba(0, 0, 0, 0.08) 72%, transparent 100%),
+              linear-gradient(0deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.25) 45%, rgba(0, 0, 0, 0.1) 100%);
 }
 
 .cinema-hero-copy {
-  width: min(100%, 640px);
+  width: min(100%, 660px);
   min-width: 0;
-  padding: clamp(24px, 4vw, 62px);
+  padding: clamp(26px, 4.2vw, 64px);
 }
 
 .cinema-eyebrow {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 9px;
-  margin-bottom: 16px;
-  color: var(--cinema-accent);
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #e50914;
+  color: #ffffff;
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .15em;
+  font-weight: 800;
+  letter-spacing: .12em;
   text-transform: uppercase;
+  box-shadow: 0 4px 18px rgba(229, 9, 20, 0.55);
 }
 
 .cinema-eyebrow > span {
-  width: 18px;
-  height: 1px;
-  background: currentColor;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #ffffff;
 }
 
 .cinema-hero h1 {
@@ -195,10 +202,12 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   font-family: Poppins, system-ui, sans-serif;
-  font-size: clamp(35px, 4.7vw, 74px);
-  font-weight: 700;
-  letter-spacing: -.055em;
-  line-height: 1.04;
+  font-size: clamp(36px, 5vw, 76px);
+  font-weight: 800;
+  letter-spacing: -.04em;
+  line-height: 1.02;
+  color: #ffffff;
+  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.75);
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
@@ -209,12 +218,14 @@
   align-items: center;
   gap: 12px;
   margin-top: 14px;
-  color: #d7d9e1;
+  color: #f3f4f6;
   font-size: 14px;
+  font-weight: 600;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
 }
 
 .cinema-hero-meta > span + span {
-  border-left: 1px solid #ffffff28;
+  border-left: 1px solid #ffffff45;
   padding-left: 12px;
 }
 
@@ -222,7 +233,8 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: var(--cinema-accent);
+  color: #facc15;
+  font-weight: 700;
 }
 
 .cinema-hero-description {
@@ -230,18 +242,40 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
-  margin-top: 15px;
-  max-width: 46ch;
-  color: #d7d9e1;
+  margin-top: 14px;
+  max-width: 48ch;
+  color: #f1f5f9;
   font-size: 15px;
   line-height: 1.55;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
 }
 
 .cinema-hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
   margin-top: 24px;
+}
+
+.cinema-hero-play {
+  color: #000000;
+  background: #ffffff;
+  border-color: #ffffff;
+  box-shadow: 0 6px 24px rgba(255, 255, 255, 0.25);
+}
+.cinema-hero-play:hover {
+  background: #e5e5e5;
+  border-color: #e5e5e5;
+}
+.cinema-hero-info {
+  border-color: #ffffff50;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px);
+}
+.cinema-hero-info:hover {
+  border-color: #ffffff90;
+  background: rgba(255, 255, 255, 0.28);
 }
 
 .cinema-button {
@@ -349,24 +383,24 @@
   flex: 0 0 auto;
   display: inline-block;
   font-family: system-ui, -apple-system, 'Arial Black', sans-serif;
-  font-size: clamp(5rem, 8.6vw, 8.5rem);
+  font-size: clamp(3.6rem, 5.6vw, 5.6rem);
   font-weight: 900;
   line-height: 0.78;
   letter-spacing: -0.06em;
   color: #000000;
-  -webkit-text-stroke: 3px #e5e5e5;
+  -webkit-text-stroke: 2.5px #e5e5e5;
   paint-order: stroke fill;
-  margin-right: -0.14em;
-  padding-bottom: 0.04em;
+  margin-right: -0.16em;
+  padding-bottom: 0.03em;
   user-select: none;
   pointer-events: none;
   z-index: 1;
   transition: -webkit-text-stroke-color 180ms ease, transform 180ms ease;
 }
 .cinema-rank-giant-double {
-  font-size: clamp(4.1rem, 7vw, 6.8rem);
+  font-size: clamp(3rem, 4.5vw, 4.5rem);
   letter-spacing: -0.1em;
-  margin-right: -0.12em;
+  margin-right: -0.13em;
 }
 .cinema-ranked-card:hover .cinema-rank-giant {
   -webkit-text-stroke-color: #ffffff;

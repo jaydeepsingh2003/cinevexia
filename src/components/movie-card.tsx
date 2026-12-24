@@ -83,7 +83,6 @@ export function PosterCard({ href, title, posterUrl, className, isSaved, saveDis
           <Play size={18} fill="currentColor" aria-hidden="true" />
         </button>
       </div>
-      <Link href={href} prefetch={false} className="cinema-poster-title" tabIndex={-1}>{title}</Link>
     </div>
   );
 }
