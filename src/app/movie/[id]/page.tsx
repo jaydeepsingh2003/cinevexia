@@ -6,7 +6,7 @@ import type { MovieDetails } from '@/lib/tmdb';
 import Image from 'next/image';
 import {
   Play, Plus, Check, ChevronLeft, Share2, ThumbsUp, Film,
-  Volume2, VolumeX, Maximize2, Server,
+  Maximize2, Server, ShieldCheck, X,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useUser } from '@/firebase/auth/auth-client';
@@ -52,6 +52,7 @@ export default function MovieDetailsPage(props: { params: Promise<{ id: string }
   const firestore = useFirestore();
   const { toast } = useToast();
   const playerContainerRef = useRef<HTMLDivElement | null>(null);
+  const trailerOverlayRef = useRef<HTMLDivElement | null>(null);
 
   const [movie, setMovie] = useState<MovieDetailsWithMedia | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -59,10 +60,11 @@ export default function MovieDetailsPage(props: { params: Promise<{ id: string }
   const [activeTab, setActiveTab] = useState<'more' | 'cast'>('more');
   const [showRating, setShowRating] = useState(false);
 
-  // Netflix inline player state: trailer autoplays muted, Play switches to full movie inside the app
-  const [mode, setMode] = useState<'trailer' | 'movie'>('trailer');
-  const [muted, setMuted] = useState(true);
+  // Explicit user-controlled states (NO autoplaying trailer)
+  const [playingMovie, setPlayingMovie] = useState(false);
+  const [trailerOpen, setTrailerOpen] = useState(false);
   const [server, setServer] = useState<1 | 2>(1);
+  const [adShield, setAdShield] = useState(true);
 
   const savedMovieRef = useMemo(
     () => (user && firestore && id ? doc(firestore, `users/${user.uid}/savedMovies/${id}`) : null),
@@ -75,9 +77,10 @@ export default function MovieDetailsPage(props: { params: Promise<{ id: string }
 
   useEffect(() => {
     let active = true;
-    setMode('trailer');
-    setMuted(true);
+    setPlayingMovie(false);
+    setTrailerOpen(false);
     setServer(1);
+    setAdShield(true);
     async function fetchData() {
       setIsLoading(true);
       window.scrollTo(0, 0);
@@ -114,9 +117,49 @@ export default function MovieDetailsPage(props: { params: Promise<{ id: string }
     return () => { active = false; };
   }, [id]);
 
+  // Enter fullscreen + lock landscape when user taps Play Trailer
+  useEffect(() => {
+    if (!trailerOpen) return;
+    const el = trailerOverlayRef.current;
+    const enterLandscape = async () => {
+      try {
+        if (el?.requestFullscreen && !document.fullscreenElement) {
+          await el.requestFullscreen();
+        }
+        const orientation = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
+        if (orientation?.lock) {
+          await orientation.lock('landscape').catch(() => {});
+        }
+      } catch {
+        // Fallback: fullscreen modal still fills the viewport cleanly.
+      }
+    };
+    void enterLandscape();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeTrailer();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [trailerOpen]);
+
+  const closeTrailer = () => {
+    setTrailerOpen(false);
+    try {
+      const orientation = screen.orientation as ScreenOrientation & { unlock?: () => void };
+      orientation?.unlock?.();
+      if (document.fullscreenElement) {
+        void document.exitFullscreen().catch(() => {});
+      }
+    } catch {
+      // Ignore browser unlock restrictions.
+    }
+  };
+
   const handlePlayMovie = () => {
     if (!movie) return;
-    setMode('movie');
+    setTrailerOpen(false);
+    setPlayingMovie(true);
     const entry = {
       id: movie.id,
       type: 'movie' as const,
@@ -214,46 +257,60 @@ export default function MovieDetailsPage(props: { params: Promise<{ id: string }
     : `https://vidsrc.sbs/embed/movie/${safeId}?autoplay=1&color=e50914`;
 
   const trailerEmbedUrl = trailer
-    ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(trailer.key)}?autoplay=1&mute=${muted ? 1 : 0}&controls=0&modestbranding=1&rel=0&playsinline=1&loop=1&playlist=${encodeURIComponent(trailer.key)}`
+    ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(trailer.key)}?autoplay=1&rel=0&modestbranding=1&playsinline=0`
     : null;
 
   return (
     <div className="min-h-screen bg-black pb-20 text-white">
+      {/* Fullscreen landscape trailer modal */}
+      {trailerOpen && trailerEmbedUrl && (
+        <div
+          ref={trailerOverlayRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${movie.title} trailer`}
+          className="fixed inset-0 z-[9999] flex flex-col bg-black"
+        >
+          <div className="flex items-center justify-between bg-black/90 px-4 py-3">
+            <p className="truncate text-sm font-bold text-white">{movie.title} — Trailer</p>
+            <button
+              type="button"
+              onClick={closeTrailer}
+              aria-label="Close trailer"
+              className="grid size-9 shrink-0 place-items-center rounded-full bg-white/15 text-white transition hover:bg-[#e50914]"
+            >
+              <X className="size-5" />
+            </button>
+          </div>
+          <div className="relative flex-1 bg-black">
+            <iframe
+              src={trailerEmbedUrl}
+              title={`${movie.title} trailer`}
+              className="size-full border-0 bg-black"
+              allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+              allowFullScreen
+            />
+          </div>
+        </div>
+      )}
+
       <div className="relative mx-auto w-full max-w-5xl bg-black">
-        {/* Top 16:9 In-App Trailer / Full Movie Player */}
+        {/* Taller cinematic top banner / inline movie player */}
         <div
           ref={playerContainerRef}
-          className="relative aspect-video w-full overflow-hidden bg-black"
+          className="relative h-[270px] w-full overflow-hidden bg-black sm:h-[380px] md:h-[460px] lg:h-[520px]"
         >
-          {mode === 'movie' ? (
+          {playingMovie ? (
             <iframe
-              key={`movie-${movie.id}-${server}`}
+              key={`movie-${movie.id}-${server}-${adShield ? 'shield' : 'open'}`}
               src={movieEmbedUrl}
               title={`Watch ${movie.title}`}
               className="size-full border-0 bg-black"
               allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
               allowFullScreen
               referrerPolicy="no-referrer"
+              sandbox={adShield ? 'allow-scripts allow-same-origin allow-forms allow-presentation' : undefined}
             />
-          ) : trailerEmbedUrl ? (
-            <>
-              <iframe
-                key={`trailer-${trailer!.key}-${muted ? 'm' : 'u'}`}
-                src={trailerEmbedUrl}
-                title={`${movie.title} trailer`}
-                className="pointer-events-none size-full scale-[1.03] border-0 bg-black"
-                allow="autoplay; encrypted-media; picture-in-picture"
-              />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/35" />
-              <button
-                type="button"
-                onClick={() => setMuted(m => !m)}
-                aria-label={muted ? 'Unmute trailer' : 'Mute trailer'}
-                className="absolute bottom-3 right-3 z-10 grid size-9 place-items-center rounded-full border border-white/25 bg-black/70 text-white backdrop-blur-md transition hover:border-white hover:bg-black sm:bottom-4 sm:right-4"
-              >
-                {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
-              </button>
-            </>
           ) : (
             <>
               {movie.backdropUrl ? (
@@ -264,21 +321,21 @@ export default function MovieDetailsPage(props: { params: Promise<{ id: string }
                   priority
                   unoptimized
                   sizes="(max-width: 1024px) 100vw, 1024px"
-                  className="object-cover brightness-105 contrast-105 saturate-115"
+                  className="object-cover object-top brightness-105 contrast-105 saturate-115"
                 />
               ) : (
                 <div className="grid size-full place-items-center bg-[#141414] text-neutral-600">
                   <Film className="size-14" />
                 </div>
               )}
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/15 to-black/40" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/15 to-black/35" />
               <button
                 type="button"
                 onClick={handlePlayMovie}
                 aria-label={`Play ${movie.title}`}
                 className="absolute inset-0 z-[1] flex items-center justify-center group"
               >
-                <span className="grid size-14 place-items-center rounded-full border-2 border-white/80 bg-black/55 text-white backdrop-blur-sm transition group-hover:scale-110 group-hover:bg-[#e50914] group-hover:border-[#e50914] sm:size-16">
+                <span className="grid size-14 place-items-center rounded-full border-2 border-white/85 bg-black/55 text-white backdrop-blur-sm transition group-hover:scale-110 group-hover:bg-[#e50914] group-hover:border-[#e50914] sm:size-16">
                   <Play className="ml-0.5 size-6 fill-current sm:size-7" />
                 </span>
               </button>
@@ -297,9 +354,9 @@ export default function MovieDetailsPage(props: { params: Promise<{ id: string }
         </div>
 
         {/* Inline player controls bar when watching full movie */}
-        {mode === 'movie' && (
+        {playingMovie && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#0d0d0d] px-4 py-2.5 sm:px-6">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Server className="size-3.5 text-[#e50914]" aria-hidden="true" />
               <button
                 type="button"
@@ -321,26 +378,28 @@ export default function MovieDetailsPage(props: { params: Promise<{ id: string }
               >
                 Server 2
               </button>
-            </div>
-            <div className="flex items-center gap-2">
-              {trailerEmbedUrl && (
-                <button
-                  type="button"
-                  onClick={() => setMode('trailer')}
-                  className="rounded-full bg-[#1f1f1f] px-3 py-1 text-xs font-semibold text-neutral-200 transition hover:bg-[#2a2a2a]"
-                >
-                  Watch Trailer
-                </button>
-              )}
               <button
                 type="button"
-                onClick={handleFullscreen}
-                aria-label="Toggle fullscreen"
-                className="inline-flex items-center gap-1 rounded-full bg-[#1f1f1f] px-3 py-1 text-xs font-semibold text-neutral-200 transition hover:bg-[#2a2a2a]"
+                onClick={() => setAdShield(v => !v)}
+                aria-pressed={adShield}
+                title="Blocks popup and redirect ads from embed players. Turn off only if a server refuses to load."
+                className={cn(
+                  'inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold transition',
+                  adShield ? 'bg-emerald-600/25 text-emerald-300 ring-1 ring-emerald-500/50' : 'bg-[#1f1f1f] text-neutral-400',
+                )}
               >
-                <Maximize2 className="size-3" /> Fullscreen
+                <ShieldCheck className="size-3.5" />
+                {adShield ? 'Ad Shield ON' : 'Ad Shield OFF'}
               </button>
             </div>
+            <button
+              type="button"
+              onClick={handleFullscreen}
+              aria-label="Toggle fullscreen"
+              className="inline-flex items-center gap-1 rounded-full bg-[#1f1f1f] px-3 py-1 text-xs font-semibold text-neutral-200 transition hover:bg-[#2a2a2a]"
+            >
+              <Maximize2 className="size-3" /> Fullscreen
+            </button>
           </div>
         )}
 
@@ -373,20 +432,16 @@ export default function MovieDetailsPage(props: { params: Promise<{ id: string }
               className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-white px-5 text-sm font-extrabold text-black transition hover:bg-neutral-200 sm:h-12 sm:text-base"
             >
               <Play className="size-4 fill-current sm:size-5" aria-hidden="true" />
-              {mode === 'movie' ? 'Playing Now' : 'Play'}
+              {playingMovie ? 'Playing Now' : 'Play'}
             </button>
             {trailerEmbedUrl && (
               <button
                 type="button"
-                onClick={() => {
-                  setMode('trailer');
-                  setMuted(false);
-                  playerContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }}
+                onClick={() => setTrailerOpen(true)}
                 className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[#262626] px-5 text-sm font-bold text-white transition hover:bg-[#333333] sm:h-12 sm:text-base"
               >
                 <Film className="size-4" aria-hidden="true" />
-                {mode === 'trailer' && !muted ? 'Playing Trailer' : 'Play Trailer'}
+                Play Trailer
               </button>
             )}
           </div>
