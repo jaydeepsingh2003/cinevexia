@@ -13,6 +13,7 @@ import NowPlayingSection from '@/components/sections/now-playing-section';
 import UpcomingSection from '@/components/sections/upcoming-section';
 import TrendingOttsSection from '@/components/sections/trending-otts-section';
 import Top10MoviesSection from '@/components/sections/top-10-movies-section';
+import Top10ShowsSection from '@/components/sections/top-10-shows-section';
 import RegionalTop10Section from '@/components/sections/regional-top-10-section';
 import ContinueWatchingSection from '@/components/sections/continue-watching-section';
 
@@ -26,6 +27,7 @@ export default function DashboardPage() {
           <TrendingSection />
           <Top10MoviesSection />
           <RegionalTop10Section />
+          <Top10ShowsSection />
           <NowPlayingSection />
           <UpcomingSection />
           <TrendingOttsSection />

@@ -24,5 +24,5 @@ export default function Top10MoviesSection() {
         fetchTop10();
     }, []);
 
-    return <MovieCarousel title="Top 10 movies" movies={movies} loading={isLoading} ranked />;
+    return <MovieCarousel title="Top 10 Movies Today" movies={movies} loading={isLoading} ranked />;
 }

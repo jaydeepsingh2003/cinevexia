@@ -9,14 +9,14 @@ import { useUser } from '@/firebase/auth/auth-client';
 import { saveTvShowToPlaylist, removeTvShowFromPlaylist } from '@/firebase/firestore/tv-playlists';
 import { toggleBrowserSave, useBrowserLibrary } from '@/lib/browser-library';
 import { useToast } from '@/hooks/use-toast';
-import { PosterCard, type PosterProps } from './movie-card';
+import { isRecentlyAdded, PosterCard, type PosterProps } from './movie-card';
 
 interface TVShowCardProps extends PosterProps {
   season?: number;
   episode?: number;
 }
 
-export const TVShowCard = memo(function TVShowCard({ id, title, posterUrl, overview, poster_path, className, season = 1, episode = 1 }: TVShowCardProps) {
+export const TVShowCard = memo(function TVShowCard({ id, title, posterUrl, overview, poster_path, className, season = 1, episode = 1, release_date, badge, isTop10 }: TVShowCardProps) {
   const { setActiveMedia } = useVideoPlayer();
   const { user } = useUser();
   const firestore = useFirestore();
@@ -26,6 +26,7 @@ export const TVShowCard = memo(function TVShowCard({ id, title, posterUrl, overv
   const [savedDoc, isSavedLoading] = useDocumentData(savedRef);
   const library = useBrowserLibrary();
   const isSaved = user && firestore ? !!savedDoc : library.tv.some(item => item.id === id);
+  const computedBadge = badge === undefined ? (isRecentlyAdded(release_date) ? 'recently-added' : null) : badge;
   const href = `/tv/${id}`;
 
   async function toggleSave() {
@@ -67,6 +68,7 @@ export const TVShowCard = memo(function TVShowCard({ id, title, posterUrl, overv
 
   return (
     <PosterCard href={href} title={title} posterUrl={posterUrl} className={className}
+      badge={computedBadge} isTop10={isTop10}
       isSaved={isSaved} saveDisabled={isSavedLoading || saving} onSave={toggleSave} onShare={shareShow}
       onPlay={() => setActiveMedia({ type: 'tv', id, title, posterPath: poster_path, season, episode })} />
   );

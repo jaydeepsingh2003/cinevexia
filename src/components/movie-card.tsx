@@ -22,9 +22,20 @@ export interface PosterProps {
   poster_path?: string | null;
   className?: string;
   resumeAt?: number;
+  release_date?: string;
+  badge?: 'recently-added' | 'new-episode' | null;
+  isTop10?: boolean;
 }
 
-interface PosterCardProps extends Pick<PosterProps, 'title' | 'posterUrl' | 'className'> {
+export function isRecentlyAdded(dateStr?: string, maxAgeDays = 180): boolean {
+  if (!dateStr) return false;
+  const released = Date.parse(dateStr);
+  if (Number.isNaN(released)) return false;
+  const ageDays = (Date.now() - released) / 86_400_000;
+  return ageDays >= -30 && ageDays <= maxAgeDays;
+}
+
+interface PosterCardProps extends Pick<PosterProps, 'title' | 'posterUrl' | 'className' | 'badge' | 'isTop10'> {
   href: string;
   isSaved: boolean;
   saveDisabled: boolean;
@@ -33,11 +44,16 @@ interface PosterCardProps extends Pick<PosterProps, 'title' | 'posterUrl' | 'cla
   onShare?: () => void;
 }
 
-export function PosterCard({ href, title, posterUrl, className, isSaved, saveDisabled, onPlay, onSave, onShare }: PosterCardProps) {
+export function PosterCard({ href, title, posterUrl, className, isSaved, saveDisabled, onPlay, onSave, onShare, badge, isTop10 }: PosterCardProps) {
   const [failedPoster, setFailedPoster] = useState<string | null>(null);
   return (
     <div className="cinema-poster-card">
       <div className={cn('cinema-poster-art', className)}>
+        {isTop10 && (
+          <span className="cinema-badge-top10" aria-label="Top 10">
+            TOP<span>10</span>
+          </span>
+        )}
         <Link href={href} prefetch={false} className="cinema-poster-link" aria-label={`Details for ${title}`}>
           {posterUrl && failedPoster !== posterUrl ? (
             <Image src={posterUrl} alt="" fill sizes="(max-width: 640px) 42vw, (max-width: 1024px) 23vw, 16vw"
@@ -46,6 +62,12 @@ export function PosterCard({ href, title, posterUrl, className, isSaved, saveDis
             <span className="cinema-poster-fallback"><Film size={26} aria-hidden="true" /><span>{title}</span></span>
           )}
         </Link>
+        {badge === 'recently-added' && (
+          <span className="cinema-badge-recent">Recently added</span>
+        )}
+        {badge === 'new-episode' && (
+          <span className="cinema-badge-recent">New Episode</span>
+        )}
         <div className="cinema-poster-tools">
           <button type="button" className="cinema-icon-button cinema-save-button" onClick={onSave} disabled={saveDisabled}
             aria-pressed={isSaved} aria-label={isSaved ? `Remove ${title} from your list` : `Save ${title} to your list`}>
@@ -66,7 +88,7 @@ export function PosterCard({ href, title, posterUrl, className, isSaved, saveDis
   );
 }
 
-export const MovieCard = memo(function MovieCard({ id, title, posterUrl, overview, poster_path, className, resumeAt }: PosterProps) {
+export const MovieCard = memo(function MovieCard({ id, title, posterUrl, overview, poster_path, className, resumeAt, release_date, badge, isTop10 }: PosterProps) {
   const { setActiveMedia } = useVideoPlayer();
   const { user } = useUser();
   const firestore = useFirestore();
@@ -76,6 +98,7 @@ export const MovieCard = memo(function MovieCard({ id, title, posterUrl, overvie
   const [savedDoc, isSavedLoading] = useDocumentData(savedRef);
   const library = useBrowserLibrary();
   const isSaved = user && firestore ? !!savedDoc : library.movie.some(item => item.id === id);
+  const computedBadge = badge === undefined ? (isRecentlyAdded(release_date) ? 'recently-added' : null) : badge;
 
   async function toggleSave() {
     if (!user || !firestore) {
@@ -101,6 +124,7 @@ export const MovieCard = memo(function MovieCard({ id, title, posterUrl, overvie
 
   return (
     <PosterCard href={`/movie/${id}`} title={title} posterUrl={posterUrl} className={className}
+      badge={computedBadge} isTop10={isTop10}
       isSaved={isSaved} saveDisabled={isSavedLoading || saving} onSave={toggleSave}
       onPlay={() => setActiveMedia({ type: 'movie', id, title, posterPath: poster_path, resumeAt })} />
   );

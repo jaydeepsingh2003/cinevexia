@@ -3,6 +3,7 @@
 import { Children, useId, type ReactNode } from 'react';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import type { Movie } from '@/lib/tmdb';
+import { cn } from '@/lib/utils';
 import { MovieCard } from './movie-card';
 
 export interface MovieWithPoster extends Partial<Movie> {
@@ -17,12 +18,14 @@ interface CatalogRailProps {
   filters?: ReactNode;
   children?: ReactNode;
   id?: string;
+  ranked?: boolean;
 }
 
 const itemClass = 'basis-[43%] pl-3 sm:basis-[29%] md:basis-[23%] lg:basis-[18%] xl:basis-1/6';
-const arrowClass = 'static size-9 translate-y-0 border-white/10 bg-[#19191d] text-white hover:bg-[#292930] hover:text-white';
+const rankedItemClass = 'basis-[64%] pl-4 sm:basis-[44%] md:basis-[32%] lg:basis-[24%] xl:basis-[20%]';
+const arrowClass = 'static size-9 translate-y-0 border-white/15 bg-[#141416] text-white hover:bg-[#e50914] hover:border-[#e50914] hover:text-white';
 
-export function CatalogRail({ title, loading = false, filters, children, id }: CatalogRailProps) {
+export function CatalogRail({ title, loading = false, filters, children, id, ranked = false }: CatalogRailProps) {
   const headingId = useId();
   const hasItems = Children.count(children) > 0;
 
@@ -44,8 +47,10 @@ export function CatalogRail({ title, loading = false, filters, children, id }: C
             {Array.from({ length: 6 }, (_, index) => <div key={index} className="cinema-poster-skeleton motion-safe:animate-pulse" />)}
           </div>
         ) : hasItems ? (
-          <CarouselContent className="-ml-3">
-            {Children.map(children, child => child ? <CarouselItem className={itemClass}>{child}</CarouselItem> : null)}
+          <CarouselContent className={ranked ? '-ml-4' : '-ml-3'}>
+            {Children.map(children, child => child ? (
+              <CarouselItem className={ranked ? rankedItemClass : itemClass}>{child}</CarouselItem>
+            ) : null)}
           </CarouselContent>
         ) : <p className="cinema-rail-empty">No titles available right now.</p>}
       </Carousel>
@@ -53,17 +58,47 @@ export function CatalogRail({ title, loading = false, filters, children, id }: C
   );
 }
 
-export function MovieCarousel({ movies, ranked = false, ...rail }: Omit<CatalogRailProps, 'children'> & {
+export function MovieCarousel({ movies, ranked = false, showRecentBadge = true, ...rail }: Omit<CatalogRailProps, 'children'> & {
   movies: MovieWithPoster[];
   ranked?: boolean;
+  showRecentBadge?: boolean;
 }) {
   return (
-    <CatalogRail {...rail}>
+    <CatalogRail {...rail} ranked={ranked}>
       {movies.map((movie, index) => (
-        <div key={movie.id} className="relative">
-          {ranked && <span className="cinema-rank" aria-label={`Rank ${index + 1}`}>{index + 1}</span>}
-          <MovieCard id={movie.id} title={movie.title} posterUrl={movie.posterUrl} overview={movie.overview} poster_path={movie.poster_path} />
-        </div>
+        ranked ? (
+          <div key={movie.id} className="cinema-ranked-card">
+            <span
+              className={cn('cinema-rank-giant', index + 1 >= 10 && 'cinema-rank-giant-double')}
+              aria-label={`Rank ${index + 1}`}
+            >
+              {index + 1}
+            </span>
+            <div className="cinema-ranked-poster">
+              <MovieCard
+                id={movie.id}
+                title={movie.title}
+                posterUrl={movie.posterUrl}
+                overview={movie.overview}
+                poster_path={movie.poster_path}
+                release_date={movie.release_date}
+                badge={showRecentBadge ? 'recently-added' : undefined}
+              />
+            </div>
+          </div>
+        ) : (
+          <div key={movie.id} className="relative">
+            <MovieCard
+              id={movie.id}
+              title={movie.title}
+              posterUrl={movie.posterUrl}
+              overview={movie.overview}
+              poster_path={movie.poster_path}
+              release_date={movie.release_date}
+              isTop10={index === 0 && !ranked && showRecentBadge}
+            />
+          </div>
+        )
       ))}
     </CatalogRail>
   );
