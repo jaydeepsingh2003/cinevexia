@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { Bookmark, ChevronDown, Loader2, Search, Users } from 'lucide-react';
+import { Bookmark, ChevronDown, Loader2, Search } from 'lucide-react';
 import { collection, type DocumentData, type QuerySnapshot } from 'firebase/firestore';
 import { useCollection } from 'react-firebase-hooks/firestore';
 import { useBrowserLibrary } from '@/lib/browser-library';
@@ -115,9 +115,6 @@ export default function PlaylistsPage() {
           <h1 className="cinema-page-title">Playlists</h1>
           <p>{userId ? "Your saved movies and TV shows." : "Your saved titles stay in this browser."}</p>
         </div>
-        <Link href="/watch-party" className="cinema-button cinema-button-secondary">
-          <Users size={17} aria-hidden="true" /> Start a watch party vote
-        </Link>
       </header>
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <div className="catalog-bar">

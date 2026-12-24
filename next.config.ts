@@ -24,10 +24,6 @@ const nextConfig: NextConfig = {
         { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive, nosnippet' },
         { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },
       ] },
-      { source: '/watch-party/:id', headers: [
-        { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
-        { key: 'Referrer-Policy', value: 'no-referrer' },
-      ] },
     ];
   },
   /* config options here */

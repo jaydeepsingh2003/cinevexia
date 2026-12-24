@@ -124,7 +124,7 @@ export default function ProfilePage(props: { params: Promise<{ userId: string }>
 
   if (!isOwnProfile) {
     return <div className="cinema-container catalog-page"><h1 className="cinema-page-title">Private profile</h1>
-      <p className="mt-3 text-slate-300">You can still browse the catalog and vote in watch parties.</p>
+      <p className="mt-3 text-slate-300">You can still browse the catalog and save titles in this browser.</p>
       <Link href="/discover" className="cinema-button cinema-button-secondary mt-4">Discover titles</Link></div>;
   }
 
