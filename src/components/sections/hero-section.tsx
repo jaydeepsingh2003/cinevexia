@@ -3,9 +3,10 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, Pause, Play, Star } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { useVideoPlayer } from '@/context/video-provider';
-import { getBackdropUrl, getTrendingMovies } from '@/lib/tmdb.client';
+import { getBackdropUrl, getMovieDetails, getTrendingMovies } from '@/lib/tmdb.client';
+import { ExternalRatings } from '@/components/external-ratings';
 import type { Movie } from '@/lib/tmdb';
 
 const SLIDE_DURATION = 8_000;
@@ -18,6 +19,7 @@ export default function HeroSection() {
   const [rotationChoice, setRotationChoice] = useState<boolean | null>(null);
   const [hovered, setHovered] = useState(false);
   const [pageVisible, setPageVisible] = useState(false);
+  const [heroImdbId, setHeroImdbId] = useState<string | null>(null);
   const { activeMedia, setActiveMedia } = useVideoPlayer();
   const rotationEnabled = rotationChoice ?? motionAllowed;
   const rotating = rotationEnabled && !hovered && pageVisible && !activeMedia && movies.length > 1;
@@ -55,6 +57,24 @@ export default function HeroSection() {
 
   const movie = movies[index];
   const backdrop = movie ? getBackdropUrl(movie.backdrop_path, 'original') : null;
+
+  useEffect(() => {
+    if (!movie?.id) {
+      setHeroImdbId(null);
+      return;
+    }
+    let active = true;
+    getMovieDetails(movie.id)
+      .then((details) => {
+        if (!active) return;
+        const imdbId = (details as { imdb_id?: string | null } | null)?.imdb_id ?? null;
+        setHeroImdbId(imdbId);
+      })
+      .catch(() => {
+        if (active) setHeroImdbId(null);
+      });
+    return () => { active = false; };
+  }, [movie?.id]);
 
   if (loading) {
     return <div className="cinema-hero cinema-hero-loading motion-safe:animate-pulse" role="status" aria-label="Loading featured movies" />;
@@ -97,12 +117,8 @@ export default function HeroSection() {
           <div className="cinema-hero-meta">
             {year && <span>{year}</span>}
             <span>Movie</span>
-            {movie.vote_average > 0 && (
-              <span className="cinema-score" aria-label={`${movie.vote_average.toFixed(1)} out of 10`}>
-                <Star size={14} fill="currentColor" aria-hidden="true" /> {movie.vote_average.toFixed(1)}
-              </span>
-            )}
           </div>
+          <ExternalRatings imdbId={heroImdbId} className="mt-3" />
         </div>
         {movie.overview && <p className="cinema-hero-description">{movie.overview}</p>}
         <div className="cinema-hero-actions">

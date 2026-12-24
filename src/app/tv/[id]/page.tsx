@@ -198,10 +198,6 @@ export default function TVShowDetailsPage(props: { params: Promise<{ id: string 
                     <Badge className="bg-primary text-white font-black uppercase text-[8px] md:text-[10px] px-3 md:px-4 py-1 md:py-1.5 rounded-sm shadow-2xl shadow-primary/20 flex items-center gap-2">
                         <ShieldCheck className="size-2.5 md:size-3" /> Original Series
                     </Badge>
-                    <div className="flex items-center gap-1.5 md:gap-2 text-yellow-400 font-black text-[10px] md:text-sm bg-black/60 backdrop-blur-3xl px-3 md:px-4 py-1 md:py-1.5 rounded-full border border-white/10 shadow-2xl">
-                        <Star className="size-3 md:size-4 fill-current" />
-                        {show.vote_average.toFixed(1)} <span className="hidden sm:inline text-muted-foreground font-medium text-[10px] ml-1">Series Grade</span>
-                    </div>
                     <Badge variant="outline" className="border-white/20 text-white font-black backdrop-blur-md uppercase tracking-[0.3em] text-[8px] md:text-[9px] px-3 md:px-4 py-1 md:py-1.5">ULTRA HD 4K</Badge>
                     <ExternalRatings imdbId={(show as TVShowDetailsWithMedia & { external_ids?: { imdb_id?: string | null } }).external_ids?.imdb_id} />
                 </div>

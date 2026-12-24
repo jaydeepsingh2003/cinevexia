@@ -175,11 +175,6 @@ export default function MovieDetailsPage(props: { params: Promise<{ id: string }
             {movie.release_date && <span>{movie.release_date.slice(0, 4)}</span>}
             {movie.runtime > 0 && <span>{Math.floor(movie.runtime / 60)}h {movie.runtime % 60}m</span>}
             {movie.genres.length > 0 && <span>{movie.genres.slice(0, 2).map(genre => genre.name).join(' · ')}</span>}
-            {movie.vote_average > 0 && (
-              <span className="cinema-score" aria-label={`${movie.vote_average.toFixed(1)} out of 10`}>
-                <Star size={14} fill="currentColor" aria-hidden="true" /> {movie.vote_average.toFixed(1)}
-              </span>
-            )}
           </div>
           <ExternalRatings imdbId={movie.imdb_id} className="mt-3" />
           {movie.overview && <p className="cinema-hero-description">{movie.overview}</p>}
