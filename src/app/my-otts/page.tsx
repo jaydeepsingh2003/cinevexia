@@ -19,11 +19,11 @@ function ServiceCard({ service, featured = false }: { service: WatchProvider; fe
       className={cn('catalog-service-card', featured && 'catalog-service-card-featured')}>
       <span className="catalog-service-logo" aria-hidden="true">
         {logo && !imageFailed
-          ? <Image src={logo} alt="" width={37} height={37} unoptimized onError={() => setImageFailed(true)} />
+          ? <Image src={logo} alt="" width={featured ? 52 : 36} height={featured ? 52 : 36} className="size-full object-cover" unoptimized onError={() => setImageFailed(true)} />
           : service.provider_name.charAt(0)}
       </span>
-      <span>{service.provider_name}</span>
-      <ChevronRight size={15} aria-hidden="true" />
+      <span className="catalog-service-name">{service.provider_name}</span>
+      <ChevronRight size={14} aria-hidden="true" />
     </Link>
   );
 }
@@ -67,7 +67,7 @@ export default function ServicesPage() {
 
       {loading ? (
         <div className="catalog-service-grid" role="status" aria-label="Loading streaming services">
-          {Array.from({ length: 8 }, (_, index) => <div key={index} className="min-h-[74px] rounded-lg bg-white/5 motion-safe:animate-pulse" />)}
+          {Array.from({ length: 8 }, (_, index) => <div key={index} className="h-[54px] rounded-xl bg-white/5 motion-safe:animate-pulse" />)}
         </div>
       ) : !services.length ? (
         <div className="catalog-empty">
