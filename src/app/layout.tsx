@@ -50,7 +50,7 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet" />
         <link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap" rel="stylesheet" />
       </head>
-      <body className="font-body antialiased selection:bg-primary/30 overflow-x-hidden bg-[#0B0B0F]">
+      <body className="font-body antialiased selection:bg-[#e50914]/40 overflow-x-hidden bg-black">
           <FirebaseClientProvider>
             <VideoPlayerProvider>
                 <ClientShell>{children}</ClientShell>

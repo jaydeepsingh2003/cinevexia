@@ -28,8 +28,8 @@ function DesktopNav() {
                 const active = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href + '/'));
                 return (
                     <Link key={item.href} href={item.href} aria-current={active ? 'page' : undefined}
-                        className={cn('whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-semibold transition-colors xl:px-3',
-                            active ? 'bg-white/[.06] text-[#ff6672]' : 'text-slate-300 hover:bg-white/5 hover:text-white')}>
+                        className={cn('whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-bold transition-colors xl:px-3',
+                            active ? 'bg-[#e50914]/15 text-[#e50914]' : 'text-neutral-300 hover:bg-white/10 hover:text-white')}>
                         {item.label}
                     </Link>
                 );
