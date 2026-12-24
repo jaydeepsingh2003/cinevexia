@@ -68,7 +68,7 @@ export const TVShowCard = memo(function TVShowCard({ id, title, posterUrl, overv
 
   return (
     <PosterCard href={href} title={title} posterUrl={posterUrl} className={className}
-      badge={computedBadge} isTop10={isTop10}
+      badge={computedBadge} isTop10={isTop10} release_date={release_date}
       isSaved={isSaved} saveDisabled={isSavedLoading || saving} onSave={toggleSave} onShare={shareShow}
       onPlay={() => setActiveMedia({ type: 'tv', id, title, posterPath: poster_path, season, episode })} />
   );

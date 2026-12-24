@@ -35,7 +35,7 @@ export function isRecentlyAdded(dateStr?: string, maxAgeDays = 180): boolean {
   return ageDays >= -30 && ageDays <= maxAgeDays;
 }
 
-interface PosterCardProps extends Pick<PosterProps, 'title' | 'posterUrl' | 'className' | 'badge' | 'isTop10'> {
+interface PosterCardProps extends Pick<PosterProps, 'title' | 'posterUrl' | 'className' | 'badge' | 'isTop10' | 'release_date'> {
   href: string;
   isSaved: boolean;
   saveDisabled: boolean;
@@ -44,8 +44,9 @@ interface PosterCardProps extends Pick<PosterProps, 'title' | 'posterUrl' | 'cla
   onShare?: () => void;
 }
 
-export function PosterCard({ href, title, posterUrl, className, isSaved, saveDisabled, onPlay, onSave, onShare, badge, isTop10 }: PosterCardProps) {
+export function PosterCard({ href, title, posterUrl, className, isSaved, saveDisabled, onPlay, onSave, onShare, badge, isTop10, release_date }: PosterCardProps) {
   const [failedPoster, setFailedPoster] = useState<string | null>(null);
+  const year = release_date?.slice(0, 4);
   return (
     <div className="cinema-poster-card">
       <div className={cn('cinema-poster-art', className)}>
@@ -62,6 +63,10 @@ export function PosterCard({ href, title, posterUrl, className, isSaved, saveDis
             <span className="cinema-poster-fallback"><Film size={26} aria-hidden="true" /><span>{title}</span></span>
           )}
         </Link>
+        <div className="cinema-poster-hover-info" aria-hidden="true">
+          <p className="cinema-poster-hover-title">{title}</p>
+          {year && <span className="cinema-poster-hover-year">{year}</span>}
+        </div>
         {badge === 'recently-added' && (
           <span className="cinema-badge-recent">Recently added</span>
         )}
@@ -123,7 +128,7 @@ export const MovieCard = memo(function MovieCard({ id, title, posterUrl, overvie
 
   return (
     <PosterCard href={`/movie/${id}`} title={title} posterUrl={posterUrl} className={className}
-      badge={computedBadge} isTop10={isTop10}
+      badge={computedBadge} isTop10={isTop10} release_date={release_date}
       isSaved={isSaved} saveDisabled={isSavedLoading || saving} onSave={toggleSave}
       onPlay={() => setActiveMedia({ type: 'movie', id, title, posterPath: poster_path, resumeAt })} />
   );

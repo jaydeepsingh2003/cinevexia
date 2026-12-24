@@ -150,7 +150,7 @@ export default function ProfilePage(props: { params: Promise<{ userId: string }>
                 src={headerBackdrop} 
                 alt="Backdrop" 
                 fill 
-                className="object-cover opacity-40 blur-[1px] scale-105 transition-transform duration-[2000ms]" 
+                className="object-cover opacity-40 blur-[1px] scale-105 transition-transform duration-1000" 
                 priority 
                 unoptimized
             />
