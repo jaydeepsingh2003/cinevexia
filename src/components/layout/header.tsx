@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Play, LogOut, Settings, User, Users, UserSquare, Loader2, Save } from "lucide-react"
+import { CinevexiaLogo } from "@/components/icons/cinevexia-logo";
 import { MovieSearch } from "../movie-search"
 import { useUser, logout, updateUserProfile } from "@/firebase/auth/auth-client";
 import Link from "next/link";
@@ -77,11 +78,13 @@ export function Header() {
     return (
         <header className="fixed inset-x-0 top-0 z-50 h-16 border-b border-white/10 bg-black/95 backdrop-blur-xl">
             <div className="cinema-container flex h-full items-center gap-2 sm:gap-5">
-                <Link href="/" aria-label="Cinevexia home" className="flex shrink-0 items-center gap-2 rounded-md">
-                    <span className="grid size-7 place-items-center rounded-lg border border-[#ff6672]/40 bg-[#321c22] text-[#ff6672] sm:size-8">
-                        <Play className="size-3.5 fill-current" aria-hidden="true" />
+                <Link href="/" aria-label="Cinevexia home" className="flex shrink-0 items-center gap-2 rounded-md group">
+                    <span className="size-7 shrink-0 transition-transform group-hover:scale-105 md:hidden">
+                        <CinevexiaLogo />
                     </span>
-                    <span className="hidden font-headline text-[15px] font-bold tracking-[-.02em] text-white min-[400px]:inline">Cinevexia</span>
+                    <span className="font-headline text-lg md:text-2xl font-black uppercase tracking-[0.1em] text-white">
+                        CINE<span className="text-[#e50914]">V</span>EXIA
+                    </span>
                 </Link>
                 <DesktopNav />
                 <div className="ml-auto min-w-0 flex-1 sm:max-w-[280px]">
