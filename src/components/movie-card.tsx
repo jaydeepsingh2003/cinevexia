@@ -3,7 +3,7 @@
 import { memo, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Bookmark, Film, Share2 } from 'lucide-react';
+import { Film } from 'lucide-react';
 import { doc } from 'firebase/firestore';
 import { useDocumentData } from 'react-firebase-hooks/firestore';
 import { useVideoPlayer } from '@/context/video-provider';
@@ -44,7 +44,7 @@ interface PosterCardProps extends Pick<PosterProps, 'title' | 'posterUrl' | 'cla
   onShare?: () => void;
 }
 
-export function PosterCard({ href, title, posterUrl, className, isSaved, saveDisabled, onPlay, onSave, onShare, badge, isTop10, release_date }: PosterCardProps) {
+export function PosterCard({ href, title, posterUrl, className, badge, isTop10, release_date }: PosterCardProps) {
   const [failedPoster, setFailedPoster] = useState<string | null>(null);
   const year = release_date?.slice(0, 4);
   return (
@@ -73,17 +73,6 @@ export function PosterCard({ href, title, posterUrl, className, isSaved, saveDis
         {badge === 'new-episode' && (
           <span className="cinema-badge-recent">New Episode</span>
         )}
-        <div className="cinema-poster-tools">
-          <button type="button" className="cinema-icon-button cinema-save-button" onClick={onSave} disabled={saveDisabled}
-            aria-pressed={isSaved} aria-label={isSaved ? `Remove ${title} from your list` : `Save ${title} to your list`}>
-            <Bookmark size={17} fill={isSaved ? 'currentColor' : 'none'} aria-hidden="true" />
-          </button>
-          {onShare && (
-            <button type="button" className="cinema-icon-button" onClick={onShare} aria-label={`Share ${title}`}>
-              <Share2 size={16} aria-hidden="true" />
-            </button>
-          )}
-        </div>
       </div>
     </div>
   );
