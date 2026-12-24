@@ -289,8 +289,8 @@ export default function MovieDetailsPage(props: { params: Promise<{ id: string }
           className={cn(
             'relative w-full overflow-hidden bg-black',
             playingMovie
-              ? 'aspect-video md:h-[460px] lg:h-[520px]'
-              : 'h-[260px] sm:h-[380px] md:h-[460px] lg:h-[520px]',
+              ? 'h-[300px] sm:h-[400px] md:h-[480px] lg:h-[540px]'
+              : 'h-[280px] sm:h-[400px] md:h-[480px] lg:h-[540px]',
           )}
         >
           {playingMovie ? (
