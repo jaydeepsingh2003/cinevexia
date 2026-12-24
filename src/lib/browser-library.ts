@@ -146,26 +146,3 @@ export function addBrowserReview(type: MediaType, mediaId: number, content: stri
   update({ ...library, [field]: [review, ...library[field]].slice(0, 100) });
   return review;
 }
-
-export function exportBrowserLibrary(): string {
-  return JSON.stringify(readBrowserLibrary(), null, 2);
-}
-
-export function importBrowserLibrary(rawJson: string): boolean {
-  try {
-    const data = JSON.parse(rawJson) as Partial<Library>;
-    if (!data || typeof data !== 'object') return false;
-    update({
-      movie: Array.isArray(data.movie) ? data.movie.slice(0, 250) : [],
-      tv: Array.isArray(data.tv) ? data.tv.slice(0, 250) : [],
-      history: Array.isArray(data.history) ? data.history.slice(0, 40) : [],
-      movieRatings: data.movieRatings && typeof data.movieRatings === 'object' ? data.movieRatings : {},
-      tvRatings: data.tvRatings && typeof data.tvRatings === 'object' ? data.tvRatings : {},
-      movieReviews: Array.isArray(data.movieReviews) ? data.movieReviews.slice(0, 100) : [],
-      tvReviews: Array.isArray(data.tvReviews) ? data.tvReviews.slice(0, 100) : [],
-    });
-    return true;
-  } catch {
-    return false;
-  }
-}

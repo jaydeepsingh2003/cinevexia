@@ -1,12 +1,11 @@
 'use client';
 
-import { useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { Bookmark, ChevronDown, Download, Loader2, Search, Upload } from 'lucide-react';
+import { Bookmark, ChevronDown, Loader2, Search } from 'lucide-react';
 import { collection, type DocumentData, type QuerySnapshot } from 'firebase/firestore';
 import { useCollection } from 'react-firebase-hooks/firestore';
-import { exportBrowserLibrary, importBrowserLibrary, useBrowserLibrary } from '@/lib/browser-library';
-import { useToast } from '@/hooks/use-toast';
+import { useBrowserLibrary } from '@/lib/browser-library';
 import { WatchlistCalendar } from '@/components/watchlist-calendar';
 import { MovieCard, type PosterProps } from '@/components/movie-card';
 import { TVShowCard } from '@/components/tv-show-card';
@@ -87,35 +86,6 @@ export default function PlaylistsPage() {
   const [generating, setGenerating] = useState(false);
   const [searched, setSearched] = useState(false);
   const [pickError, setPickError] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const { toast } = useToast();
-
-  function handleExportBackup() {
-    const blob = new Blob([exportBrowserLibrary()], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'cinevexia-watchlist-backup.json';
-    link.click();
-    URL.revokeObjectURL(url);
-    toast({ title: 'Backup downloaded', description: 'Saved your watchlist, ratings, and history.' });
-  }
-
-  async function handleImportBackup(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
-    if (file.size > 2_000_000) {
-      toast({ variant: 'destructive', title: 'File too large', description: 'Choose a backup file under 2 MB.' });
-      return;
-    }
-    const ok = importBrowserLibrary(await file.text());
-    toast(
-      ok
-        ? { title: 'Watchlist restored', description: 'Your backup has been imported to this browser.' }
-        : { variant: 'destructive', title: 'Invalid backup file' },
-    );
-  }
 
   async function findPicks(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -145,17 +115,6 @@ export default function PlaylistsPage() {
           <h1 className="cinema-page-title">Playlists</h1>
           <p>{userId ? "Your saved movies and TV shows." : "Your saved titles stay in this browser."}</p>
         </div>
-        {!userId && (
-          <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={handleExportBackup} className="cinema-button cinema-button-secondary">
-              <Download size={16} aria-hidden="true" /> Export backup
-            </button>
-            <button type="button" onClick={() => fileInputRef.current?.click()} className="cinema-button cinema-button-secondary">
-              <Upload size={16} aria-hidden="true" /> Import backup
-            </button>
-            <input ref={fileInputRef} type="file" accept="application/json,.json" onChange={handleImportBackup} className="hidden" aria-label="Import watchlist backup JSON" />
-          </div>
-        )}
       </header>
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <div className="catalog-bar">

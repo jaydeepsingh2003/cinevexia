@@ -383,14 +383,14 @@
   flex: 0 0 auto;
   display: inline-block;
   font-family: system-ui, -apple-system, 'Arial Black', sans-serif;
-  font-size: clamp(3.6rem, 5.6vw, 5.6rem);
+  font-size: clamp(2.9rem, 4.4vw, 4.4rem);
   font-weight: 900;
   line-height: 0.78;
   letter-spacing: -0.06em;
   color: #000000;
-  -webkit-text-stroke: 2.5px #e5e5e5;
+  -webkit-text-stroke: 2px #e5e5e5;
   paint-order: stroke fill;
-  margin-right: -0.16em;
+  margin-right: -0.18em;
   padding-bottom: 0.03em;
   user-select: none;
   pointer-events: none;
@@ -398,9 +398,9 @@
   transition: -webkit-text-stroke-color 180ms ease, transform 180ms ease;
 }
 .cinema-rank-giant-double {
-  font-size: clamp(3rem, 4.5vw, 4.5rem);
+  font-size: clamp(2.4rem, 3.6vw, 3.6rem);
   letter-spacing: -0.1em;
-  margin-right: -0.13em;
+  margin-right: -0.14em;
 }
 .cinema-ranked-card:hover .cinema-rank-giant {
   -webkit-text-stroke-color: #ffffff;

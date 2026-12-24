@@ -22,7 +22,7 @@ interface CatalogRailProps {
 }
 
 const itemClass = 'basis-[43%] pl-3 sm:basis-[29%] md:basis-[23%] lg:basis-[18%] xl:basis-1/6';
-const rankedItemClass = 'basis-[50%] pl-3 sm:basis-[34%] md:basis-[27%] lg:basis-[21%] xl:basis-[19.5%]';
+const rankedItemClass = itemClass;
 const arrowClass = 'static size-9 translate-y-0 border-white/15 bg-[#141416] text-white hover:bg-[#e50914] hover:border-[#e50914] hover:text-white';
 
 export function CatalogRail({ title, loading = false, filters, children, id, ranked = false }: CatalogRailProps) {
