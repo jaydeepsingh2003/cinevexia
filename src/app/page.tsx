@@ -10,7 +10,6 @@ import KannadaMoviesSection from '@/components/sections/kannada-movies-section';
 import TamilMoviesSection from '@/components/sections/tamil-movies-section';
 import TeluguMoviesSection from '@/components/sections/telugu-movies-section';
 import NowPlayingSection from '@/components/sections/now-playing-section';
-import UpcomingSection from '@/components/sections/upcoming-section';
 import TrendingOttsSection from '@/components/sections/trending-otts-section';
 import Top10MoviesSection from '@/components/sections/top-10-movies-section';
 import Top10ShowsSection from '@/components/sections/top-10-shows-section';
@@ -29,7 +28,6 @@ export default function DashboardPage() {
           <RegionalTop10Section />
           <Top10ShowsSection />
           <NowPlayingSection />
-          <UpcomingSection />
           <TrendingOttsSection />
           <ForYouSection />
           <MoodSection />

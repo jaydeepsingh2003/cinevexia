@@ -27,5 +27,5 @@ export default function NowPlayingSection() {
         fetchNowPlaying();
     }, []);
 
-    return <MovieCarousel title="In theaters" movies={movies} loading={isLoading} />;
+    return <MovieCarousel title="Recently added on OTT" movies={movies} loading={isLoading} />;
 }

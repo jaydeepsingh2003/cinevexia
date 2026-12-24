@@ -8,6 +8,8 @@ import { isReleaseDate, localDate, type WatchlistRelease } from './watchlist-cal
 const TMDB_IMAGE_BASE_URL_POSTER = 'https://image.tmdb.org/t/p/w500'; 
 const TMDB_IMAGE_BASE_URL_BACKDROP = 'https://image.tmdb.org/t/p/original'; 
 const TMDB_IMAGE_BASE_URL_LOGO = 'https://image.tmdb.org/t/p/w500';
+const OTT_WATCH_REGION = 'IN';
+const OTT_MONETIZATION = 'flatrate|free|ads';
 
 type CacheEntry = { data: unknown; expires: number };
 const responseCache = new Map<string, CacheEntry>();
@@ -117,64 +119,90 @@ export async function getTvShowDetails(tvId: number): Promise<TVShowDetails> {
 }
 
 export async function getPopularMovies(region?: string): Promise<Movie[]> {
-  const url = `/api/tmdb/3/movie/popular?language=en-US&page=1${region ? `&region=${region}` : ''}`;
-  const result = await cachedFetch(url);
-  return result.data?.results || [];
+  return discoverMovies({
+    sort_by: 'popularity.desc',
+    watch_region: region || OTT_WATCH_REGION,
+    with_watch_monetization_types: OTT_MONETIZATION,
+  });
 }
 
-export async function getTrendingMovies(timeWindow: 'day' | 'week' = 'week'): Promise<Movie[]> {
-  const url = `/api/tmdb/3/trending/movie/${timeWindow}?language=en-US&page=1`;
-  const result = await cachedFetch(url);
-  return result.data?.results || [];
+export async function getTrendingMovies(_timeWindow: 'day' | 'week' = 'week'): Promise<Movie[]> {
+  return discoverMovies({
+    sort_by: 'popularity.desc',
+    watch_region: OTT_WATCH_REGION,
+    with_watch_monetization_types: OTT_MONETIZATION,
+  });
 }
 
 export async function getNowPlayingMovies(language: string = 'en-US', region: string = 'IN'): Promise<Movie[]> {
-  const url = `/api/tmdb/3/movie/now_playing?language=${language}&region=${region}&page=1`;
-  const result = await cachedFetch(url);
+  const params = new URLSearchParams({
+    language,
+    page: '1',
+    sort_by: 'primary_release_date.desc',
+    include_adult: 'false',
+    watch_region: region || OTT_WATCH_REGION,
+    with_watch_monetization_types: OTT_MONETIZATION,
+  });
+  const result = await cachedFetch(`/api/tmdb/3/discover/movie?${params.toString()}`);
   return result.data?.results || [];
 }
 
 export async function getUpcomingMovies(language: string = 'en-US'): Promise<Movie[]> {
-  const url = `/api/tmdb/3/movie/upcoming?language=${language}&page=1`;
-  const result = await cachedFetch(url);
+  const params = new URLSearchParams({
+    language,
+    page: '1',
+    sort_by: 'primary_release_date.desc',
+    include_adult: 'false',
+    watch_region: OTT_WATCH_REGION,
+    with_watch_monetization_types: OTT_MONETIZATION,
+  });
+  const result = await cachedFetch(`/api/tmdb/3/discover/movie?${params.toString()}`);
   return result.data?.results || [];
 }
 
 export async function getAiringTodayTvShows(): Promise<TVShow[]> {
-  const url = `/api/tmdb/3/tv/airing_today?language=en-US&page=1`;
   try {
-    const result = await cachedFetch(url);
-    return result.data?.results || [];
+    return await discoverTvShows({
+      sortBy: 'first_air_date.desc',
+      watch_region: OTT_WATCH_REGION,
+      with_watch_monetization_types: OTT_MONETIZATION,
+    });
   } catch (error) {
     return [];
   }
 }
 
 export async function getOnTheAirTvShows(): Promise<TVShow[]> {
-  const url = `/api/tmdb/3/tv/on_the_air?language=en-US&page=1`;
   try {
-    const result = await cachedFetch(url);
-    return result.data?.results || [];
+    return await discoverTvShows({
+      sortBy: 'first_air_date.desc',
+      watch_region: OTT_WATCH_REGION,
+      with_watch_monetization_types: OTT_MONETIZATION,
+    });
   } catch (error) {
     return [];
   }
 }
 
 export async function getPopularTvShows(): Promise<TVShow[]> {
-  const url = `/api/tmdb/3/tv/popular?language=en-US&page=1`;
   try {
-    const result = await cachedFetch(url);
-    return result.data?.results || [];
+    return await discoverTvShows({
+      sortBy: 'popularity.desc',
+      watch_region: OTT_WATCH_REGION,
+      with_watch_monetization_types: OTT_MONETIZATION,
+    });
   } catch (error) {
     return [];
   }
 }
 
 export async function getTopRatedTvShows(): Promise<TVShow[]> {
-  const url = `/api/tmdb/3/tv/top_rated?language=en-US&page=1`;
   try {
-    const result = await cachedFetch(url);
-    return result.data?.results || [];
+    return await discoverTvShows({
+      sortBy: 'vote_average.desc',
+      watch_region: OTT_WATCH_REGION,
+      with_watch_monetization_types: OTT_MONETIZATION,
+    });
   } catch (error) {
     return [];
   }
@@ -221,8 +249,8 @@ export async function discoverMovies(options: {
     if (options.voteAverageGte) params.append('vote_average.gte', options.voteAverageGte.toString());
     if (options.keywords) params.append('with_keywords', options.keywords);
     if (options.with_watch_providers) params.append('with_watch_providers', options.with_watch_providers);
-    if (options.watch_region) params.append('watch_region', options.watch_region);
-    if (options.with_watch_monetization_types) params.append('with_watch_monetization_types', options.with_watch_monetization_types);
+    params.append('watch_region', options.watch_region || OTT_WATCH_REGION);
+    params.append('with_watch_monetization_types', options.with_watch_monetization_types || OTT_MONETIZATION);
     if (options.with_original_language) params.append('with_original_language', options.with_original_language);
     if (options.with_origin_country) params.append('with_origin_country', options.with_origin_country);
 
@@ -260,8 +288,8 @@ export async function discoverTvShows(options: {
     if (options.firstAirDateYear) params.append('first_air_date_year', options.firstAirDateYear.toString());
     if (options.keywords) params.append('with_keywords', options.keywords);
     if (options.with_watch_providers) params.append('with_watch_providers', options.with_watch_providers);
-    if (options.watch_region) params.append('watch_region', options.watch_region);
-    if (options.with_watch_monetization_types) params.append('with_watch_monetization_types', options.with_watch_monetization_types);
+    params.append('watch_region', options.watch_region || OTT_WATCH_REGION);
+    params.append('with_watch_monetization_types', options.with_watch_monetization_types || OTT_MONETIZATION);
     if (options.with_origin_country) params.append('with_origin_country', options.with_origin_country);
   
     const url = `/api/tmdb/3/discover/tv?${params.toString()}`;
