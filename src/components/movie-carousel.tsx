@@ -21,8 +21,8 @@ interface CatalogRailProps {
   ranked?: boolean;
 }
 
-const itemClass = 'basis-[34%] pl-2.5 sm:basis-[28%] sm:pl-3 md:basis-[22%] lg:basis-[18%] xl:basis-1/6';
-const rankedItemClass = 'basis-[49%] pl-2.5 sm:basis-[35%] sm:pl-3 md:basis-[27%] lg:basis-[22%] xl:basis-[20%]';
+const itemClass = 'cinema-carousel-item pl-2.5 sm:pl-3';
+const rankedItemClass = 'cinema-carousel-item-ranked pl-2.5 sm:pl-3';
 const arrowClass = 'static size-9 translate-y-0 border-white/15 bg-[#141416] text-white hover:bg-[#e50914] hover:border-[#e50914] hover:text-white';
 
 export function CatalogRail({ title, loading = false, filters, children, id, ranked = false }: CatalogRailProps) {
