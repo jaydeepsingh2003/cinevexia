@@ -5,7 +5,7 @@ import { getMovieDetails, getPosterUrl, getBackdropUrl, getLogoUrl } from '@/lib
 import type { MovieDetails } from '@/lib/tmdb';
 import Image from 'next/image';
 import {
-  Play, Plus, Check, ChevronLeft, Share2, ThumbsUp, Film, X,
+  Play, Plus, Check, ChevronLeft, Share2, ThumbsUp, Film, X, Loader2,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useUser } from '@/firebase/auth/auth-client';
@@ -61,6 +61,7 @@ export default function MovieDetailsPage(props: { params: Promise<{ id: string }
 
   // Explicit user-controlled states (NO autoplaying trailer, mutually exclusive)
   const [playingMovie, setPlayingMovie] = useState(false);
+  const [playerLoading, setPlayerLoading] = useState(false);
   const [trailerOpen, setTrailerOpen] = useState(false);
 
   const savedMovieRef = useMemo(
@@ -159,6 +160,7 @@ export default function MovieDetailsPage(props: { params: Promise<{ id: string }
   const handlePlayMovie = () => {
     if (!movie) return;
     closeTrailer();
+    setPlayerLoading(true);
     setPlayingMovie(true);
     const entry = {
       id: movie.id,
@@ -242,7 +244,7 @@ export default function MovieDetailsPage(props: { params: Promise<{ id: string }
   const year = movie.release_date?.slice(0, 4);
 
   const safeId = encodeURIComponent(String(movie.id));
-  const movieEmbedUrl = `https://cinesrc.st/embed/movie/${safeId}?autoplay=true&color=%23e50914&back=close`;
+  const movieEmbedUrl = `https://vidsrc.sbs/embed/movie/${safeId}?autoplay=1&color=e50914`;
 
   const trailerEmbedUrl = trailer
     ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(trailer.key)}?autoplay=1&rel=0&modestbranding=1&playsinline=0`
@@ -294,16 +296,28 @@ export default function MovieDetailsPage(props: { params: Promise<{ id: string }
           )}
         >
           {playingMovie ? (
-            <iframe
-              key={`movie-${movie.id}`}
-              src={movieEmbedUrl}
-              title={`Watch ${movie.title}`}
-              className="size-full border-0 bg-black"
-              allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-              allowFullScreen
-              referrerPolicy="no-referrer"
-              sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
-            />
+            <>
+              <iframe
+                key={`movie-${movie.id}`}
+                src={movieEmbedUrl}
+                title={`Watch ${movie.title}`}
+                onLoad={() => setPlayerLoading(false)}
+                className="size-full border-0 bg-black"
+                allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+                allowFullScreen
+                referrerPolicy="no-referrer"
+                sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
+              />
+              {playerLoading && (
+                <div
+                  role="status"
+                  aria-label="Loading movie"
+                  className="pointer-events-none absolute inset-0 z-[2] grid place-items-center bg-black"
+                >
+                  <Loader2 className="size-10 animate-spin text-[#e50914]" />
+                </div>
+              )}
+            </>
           ) : (
             <>
               {movie.backdropUrl ? (
