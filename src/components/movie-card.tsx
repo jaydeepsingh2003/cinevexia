@@ -3,7 +3,7 @@
 import { memo, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Bookmark, Film, Play, Share2 } from 'lucide-react';
+import { Bookmark, Film, Share2 } from 'lucide-react';
 import { doc } from 'firebase/firestore';
 import { useDocumentData } from 'react-firebase-hooks/firestore';
 import { useVideoPlayer } from '@/context/video-provider';
@@ -84,9 +84,6 @@ export function PosterCard({ href, title, posterUrl, className, isSaved, saveDis
             </button>
           )}
         </div>
-        <button type="button" className="cinema-card-play" onClick={onPlay} aria-label={`Play ${title}`}>
-          <Play size={18} fill="currentColor" aria-hidden="true" />
-        </button>
       </div>
     </div>
   );
