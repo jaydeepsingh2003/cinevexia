@@ -8,7 +8,18 @@ import { getWatchProviders, getLogoUrl } from '@/lib/tmdb.client';
 import type { WatchProvider } from '@/lib/tmdb';
 import { cn } from '@/lib/utils';
 
-const FEATURED_SERVICES = [8, 119, 337, 220, 237, 232];
+const FEATURED_MATCHERS: Array<(name: string) => boolean> = [
+  (n) => n === 'netflix',
+  (n) => n.includes('prime video'),
+  (n) => n.includes('jiohotstar') || n.includes('hotstar') || n.includes('disney plus'),
+  (n) => n.includes('apple tv'),
+  (n) => n.includes('lionsgate'),
+  (n) => n.includes('mx player'),
+  (n) => n.includes('crunchyroll'),
+  (n) => n.includes('jiocinema'),
+  (n) => n.includes('sony liv'),
+  (n) => n.includes('zee5'),
+];
 
 function ServiceCard({ service, featured = false }: { service: WatchProvider; featured?: boolean }) {
   const [imageFailed, setImageFailed] = useState(false);
@@ -46,8 +57,13 @@ export default function ServicesPage() {
   }, [attempt]);
 
   const search = query.trim().toLowerCase();
-  const featured = FEATURED_SERVICES.map(id => services.find(service => service.provider_id === id))
-    .filter((service): service is WatchProvider => !!service);
+  const featured: WatchProvider[] = [];
+  for (const matches of FEATURED_MATCHERS) {
+    const found = services.find(
+      service => !featured.some(item => item.provider_id === service.provider_id) && matches(service.provider_name.toLowerCase()),
+    );
+    if (found) featured.push(found);
+  }
   const filtered = services.filter(service => search
     ? service.provider_name.toLowerCase().includes(search)
     : !featured.some(item => item.provider_id === service.provider_id));
