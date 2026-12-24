@@ -16,10 +16,12 @@ import { saveMovieToPlaylist, removeMovieFromPlaylist } from '@/firebase/firesto
 import { doc } from 'firebase/firestore';
 import { useDocumentData } from 'react-firebase-hooks/firestore';
 import { MovieCarousel, type MovieWithPoster } from '@/components/movie-carousel';
+import { ExternalRatings } from '@/components/external-ratings';
 import { CinevexiaLogo } from '@/components/icons/cinevexia-logo';
 import Link from 'next/link';
 
 interface MovieDetailsWithMedia extends MovieDetails {
+  imdb_id?: string | null;
   posterUrl: string | null;
   backdropUrl: string | null;
 }
@@ -179,6 +181,7 @@ export default function MovieDetailsPage(props: { params: Promise<{ id: string }
               </span>
             )}
           </div>
+          <ExternalRatings imdbId={movie.imdb_id} className="mt-3" />
           {movie.overview && <p className="cinema-hero-description">{movie.overview}</p>}
           <div className="cinema-hero-actions">
             <button type="button" className="cinema-button cinema-button-primary" onClick={handlePlayNow}>

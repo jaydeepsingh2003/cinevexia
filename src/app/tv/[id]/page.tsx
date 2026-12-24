@@ -19,6 +19,7 @@ import { saveTvShowToPlaylist, removeTvShowFromPlaylist } from '@/firebase/fires
 import { doc } from 'firebase/firestore';
 import { useDocumentData } from 'react-firebase-hooks/firestore';
 import { Separator } from '@/components/ui/separator';
+import { ExternalRatings } from '@/components/external-ratings';
 import { CinevexiaLogo } from '@/components/icons/cinevexia-logo';
 import { cn } from '@/lib/utils';
 
@@ -202,6 +203,7 @@ export default function TVShowDetailsPage(props: { params: Promise<{ id: string 
                         {show.vote_average.toFixed(1)} <span className="hidden sm:inline text-muted-foreground font-medium text-[10px] ml-1">Series Grade</span>
                     </div>
                     <Badge variant="outline" className="border-white/20 text-white font-black backdrop-blur-md uppercase tracking-[0.3em] text-[8px] md:text-[9px] px-3 md:px-4 py-1 md:py-1.5">ULTRA HD 4K</Badge>
+                    <ExternalRatings imdbId={(show as TVShowDetailsWithMedia & { external_ids?: { imdb_id?: string | null } }).external_ids?.imdb_id} />
                 </div>
                 <h1 className="font-headline text-3xl sm:text-6xl md:text-8xl lg:text-9xl font-black tracking-tighter text-white leading-[0.9] md:leading-[0.85] drop-shadow-[0_20px_20px_rgba(0,0,0,0.8)] uppercase break-words">
                     {show.name}
