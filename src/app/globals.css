@@ -586,9 +586,12 @@
   .cinema-hero-controls { right: 14px; bottom: 13px; }
   .cinema-hero-empty { min-height: 280px; }
   .cinema-hero-empty .cinema-hero-copy, .cinema-detail-hero .cinema-hero-copy { padding-bottom: 24px; }
-  .cinema-poster-skeleton { flex-basis: 43%; }
+  .cinema-poster-skeleton { flex-basis: 32%; }
   .cinema-poster-title { font-size: 13px; }
   .cinema-filter { min-height: 32px; font-size: 12px; }
+  .cinema-rank-giant { font-size: clamp(2.1rem, 8.5vw, 2.9rem); -webkit-text-stroke-width: 1.6px; margin-right: -0.2em; }
+  .cinema-rank-giant-double { font-size: clamp(1.75rem, 7vw, 2.3rem); margin-right: -0.16em; }
+  .cinema-badge-recent { font-size: 9px; padding: 2px 6px; }
 }
 
 @media (min-width: 701px) and (max-width: 1023px) {
@@ -622,7 +625,7 @@
 .catalog-header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
 .catalog-header p { margin-top: 8px; max-width: 58ch; color: #b8b8c2; font-size: 15px; }
 .catalog-section-title { font-family: Poppins, system-ui, sans-serif; font-size: clamp(18px, 2vw, 25px); font-weight: 600; letter-spacing: -.035em; }
-.catalog-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+.catalog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px; }
 .catalog-tab-list { height: auto; min-height: 42px; padding: 3px; gap: 3px; border: 1px solid #ffffff19; border-radius: 9px; background: #19191d; }
 .catalog-tab-list [role="tab"] { min-height: 34px; border-radius: 6px; padding-inline: 13px; color: #c2c2cb; font-size: 14px; }
 .catalog-tab-list [role="tab"][data-state="active"] { background: #351a20; color: #ff8793; box-shadow: none; }

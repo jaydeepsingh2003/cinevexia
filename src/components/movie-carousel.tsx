@@ -21,7 +21,7 @@ interface CatalogRailProps {
   ranked?: boolean;
 }
 
-const itemClass = 'basis-[43%] pl-3 sm:basis-[29%] md:basis-[23%] lg:basis-[18%] xl:basis-1/6';
+const itemClass = 'basis-[32%] pl-2 sm:basis-[28%] sm:pl-3 md:basis-[22%] lg:basis-[18%] xl:basis-1/6';
 const rankedItemClass = itemClass;
 const arrowClass = 'static size-9 translate-y-0 border-white/15 bg-[#141416] text-white hover:bg-[#e50914] hover:border-[#e50914] hover:text-white';
 
@@ -47,7 +47,7 @@ export function CatalogRail({ title, loading = false, filters, children, id, ran
             {Array.from({ length: 6 }, (_, index) => <div key={index} className="cinema-poster-skeleton motion-safe:animate-pulse" />)}
           </div>
         ) : hasItems ? (
-          <CarouselContent className={ranked ? '-ml-4' : '-ml-3'}>
+          <CarouselContent className="-ml-2 sm:-ml-3">
             {Children.map(children, child => child ? (
               <CarouselItem className={ranked ? rankedItemClass : itemClass}>{child}</CarouselItem>
             ) : null)}
