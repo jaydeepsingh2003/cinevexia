@@ -407,24 +407,24 @@
   flex: 0 0 auto;
   display: inline-block;
   font-family: system-ui, -apple-system, 'Arial Black', sans-serif;
-  font-size: clamp(2.9rem, 4.4vw, 4.4rem);
+  font-size: clamp(5.2rem, 8.2vw, 8.2rem);
   font-weight: 900;
-  line-height: 0.78;
-  letter-spacing: -0.06em;
+  line-height: 0.72;
+  letter-spacing: -0.07em;
   color: #000000;
-  -webkit-text-stroke: 2px #e5e5e5;
+  -webkit-text-stroke: 3px #e5e5e5;
   paint-order: stroke fill;
-  margin-right: -0.18em;
-  padding-bottom: 0.03em;
+  margin-right: -0.22em;
+  padding-bottom: 0.02em;
   user-select: none;
   pointer-events: none;
   z-index: 1;
   transition: -webkit-text-stroke-color 180ms ease, transform 180ms ease;
 }
 .cinema-rank-giant-double {
-  font-size: clamp(2.4rem, 3.6vw, 3.6rem);
-  letter-spacing: -0.1em;
-  margin-right: -0.14em;
+  font-size: clamp(4.1rem, 6.4vw, 6.4rem);
+  letter-spacing: -0.12em;
+  margin-right: -0.18em;
 }
 .cinema-ranked-card:hover .cinema-rank-giant {
   -webkit-text-stroke-color: #ffffff;
@@ -616,8 +616,8 @@
   .cinema-poster-skeleton { flex: 0 0 calc((100% - 20px) / 3); }
   .cinema-poster-title { font-size: 13px; }
   .cinema-filter { min-height: 32px; font-size: 12px; }
-  .cinema-rank-giant { font-size: clamp(3.3rem, 12.5vw, 4.6rem); -webkit-text-stroke-width: 2.2px; margin-right: -0.14em; }
-  .cinema-rank-giant-double { font-size: clamp(2.6rem, 9.8vw, 3.6rem); margin-right: -0.12em; }
+  .cinema-rank-giant { font-size: clamp(4.8rem, 19vw, 6.4rem); -webkit-text-stroke-width: 2.5px; margin-right: -0.22em; }
+  .cinema-rank-giant-double { font-size: clamp(3.6rem, 14vw, 4.8rem); letter-spacing: -0.12em; margin-right: -0.18em; }
   .cinema-badge-recent { font-size: 9.5px; padding: 2px 7px; }
 }
 
