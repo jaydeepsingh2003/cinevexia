@@ -422,6 +422,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  max-width: calc(100% - 8px);
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
   padding: 3px 9px;
   border-radius: 4px 4px 0 0;
@@ -586,12 +589,12 @@
   .cinema-hero-controls { right: 14px; bottom: 13px; }
   .cinema-hero-empty { min-height: 280px; }
   .cinema-hero-empty .cinema-hero-copy, .cinema-detail-hero .cinema-hero-copy { padding-bottom: 24px; }
-  .cinema-poster-skeleton { flex-basis: 32%; }
+  .cinema-poster-skeleton { flex-basis: 34%; }
   .cinema-poster-title { font-size: 13px; }
   .cinema-filter { min-height: 32px; font-size: 12px; }
-  .cinema-rank-giant { font-size: clamp(2.1rem, 8.5vw, 2.9rem); -webkit-text-stroke-width: 1.6px; margin-right: -0.2em; }
-  .cinema-rank-giant-double { font-size: clamp(1.75rem, 7vw, 2.3rem); margin-right: -0.16em; }
-  .cinema-badge-recent { font-size: 9px; padding: 2px 6px; }
+  .cinema-rank-giant { font-size: clamp(3.3rem, 12.5vw, 4.6rem); -webkit-text-stroke-width: 2.2px; margin-right: -0.14em; }
+  .cinema-rank-giant-double { font-size: clamp(2.6rem, 9.8vw, 3.6rem); margin-right: -0.12em; }
+  .cinema-badge-recent { font-size: 9.5px; padding: 2px 7px; }
 }
 
 @media (min-width: 701px) and (max-width: 1023px) {
