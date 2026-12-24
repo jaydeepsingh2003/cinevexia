@@ -19,9 +19,11 @@ const movieAppend = new Set(['credits', 'videos', 'keywords', 'reviews', 'watch/
 const tvAppend = new Set(['credits', 'videos', 'keywords', 'watch/providers', 'similar', 'external_ids']);
 const peopleAppend = new Set(['movie_credits', 'images']);
 
-interface CatalogResult { status: number; body: string; expires: number }
+interface CatalogResult { status: number; body: string; expires: number; staleUntil: number }
 const cache = new Map<string, CatalogResult>();
 const running = new Map<string, Promise<CatalogResult>>();
+const MAX_CACHE_ENTRIES = 2_048;
+const MAX_INFLIGHT = 128;
 
 function validParam(path: string, name: string, value: string) {
   switch (name) {
@@ -60,16 +62,34 @@ async function load(path: string, params: URLSearchParams): Promise<CatalogResul
   const response = await fetchTmdb('/' + path, params);
   if (!response.ok) return {
     status: response.status === 404 ? 404 : 502,
-    body: JSON.stringify({ error: response.status === 404 ? 'Title not found.' : 'Catalog temporarily unavailable.' }), expires: 0,
+    body: JSON.stringify({ error: response.status === 404 ? 'Title not found.' : 'Catalog temporarily unavailable.' }),
+    expires: 0,
+    staleUntil: 0,
   };
-  return { status: 200, body: JSON.stringify(await response.json()), expires: Date.now() + (path.startsWith('3/search/') ? 60_000 : 300_000) };
+  const now = Date.now();
+  const isSearch = path.startsWith('3/search/');
+  const ttl = isSearch ? 120_000 : 300_000;
+  const swr = isSearch ? 300_000 : 900_000;
+  return {
+    status: 200,
+    body: JSON.stringify(await response.json()),
+    expires: now + ttl,
+    staleUntil: now + ttl + swr,
+  };
+}
+
+function cacheControlFor(path: string, status: number) {
+  if (status !== 200) return 'no-store';
+  return path.startsWith('3/search/')
+    ? 'public, s-maxage=120, stale-while-revalidate=300'
+    : 'public, s-maxage=300, stale-while-revalidate=900';
 }
 
 export async function GET(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   if (request.headers.get('sec-fetch-site') === 'cross-site' || request.headers.get('sec-fetch-mode') === 'navigate') {
     return error('Use the Cinevexia catalog to browse titles.', 403);
   }
-  const limit = rateLimit(request, 'catalog-requests', 360, 100);
+  const limit = rateLimit(request, 'catalog-requests', 12_000, 240);
   if (limit) return limit;
 
   const { path: segments } = await context.params;
@@ -87,39 +107,89 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pat
   if (params.has('append_to_response')) params.set('append_to_response', params.get('append_to_response')!.split(',').sort().join(','));
   params.sort();
 
+  const now = Date.now();
   const key = path + '?' + params.toString();
-  let result = cache.get(key);
-  if (!result || result.expires <= Date.now()) {
+  const cached = cache.get(key);
+  let result = cached;
+  let cacheHeader = 'HIT';
+
+  if (!result || result.expires <= now) {
+    cacheHeader = 'MISS';
     let task = running.get(key);
     if (!task) {
-      if (running.size >= 24) return NextResponse.json({ error: 'The catalog is busy.' }, {
-        status: 429, headers: { 'Retry-After': '2', 'Cache-Control': 'no-store' },
-      });
-      const upstreamLimit = rateLimit(request, 'catalog-upstream', 110, 65);
-      if (upstreamLimit) return upstreamLimit;
+      if (running.size >= MAX_INFLIGHT) {
+        if (cached && cached.staleUntil > now) {
+          return new NextResponse(cached.body, {
+            status: 200,
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Cache-Control': cacheControlFor(path, 200),
+              'X-Cache': 'STALE',
+            },
+          });
+        }
+        return NextResponse.json({ error: 'The catalog is busy.' }, {
+          status: 429, headers: { 'Retry-After': '2', 'Cache-Control': 'no-store' },
+        });
+      }
+      const upstreamLimit = rateLimit(request, 'catalog-upstream', 3_000, 120);
+      if (upstreamLimit) {
+        if (cached && cached.staleUntil > now) {
+          return new NextResponse(cached.body, {
+            status: 200,
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Cache-Control': cacheControlFor(path, 200),
+              'X-Cache': 'STALE',
+            },
+          });
+        }
+        return upstreamLimit;
+      }
       task = load(path, params);
       running.set(key, task);
     }
     try {
-      result = await task;
-      if (result.status === 200) {
-        if (cache.size >= 512) {
-          const oldest = cache.keys().next().value;
-          if (oldest !== undefined) cache.delete(oldest);
+      const fresh = await task;
+      if (fresh.status === 200) {
+        result = fresh;
+        if (cache.size >= MAX_CACHE_ENTRIES) {
+          for (const [entryKey, entry] of cache) {
+            if (entry.staleUntil <= now) cache.delete(entryKey);
+          }
+          if (cache.size >= MAX_CACHE_ENTRIES) {
+            const oldest = cache.keys().next().value;
+            if (oldest !== undefined) cache.delete(oldest);
+          }
         }
-        cache.set(key, result);
+        cache.set(key, fresh);
+      } else if (cached && cached.staleUntil > now) {
+        result = cached;
+        cacheHeader = 'STALE';
+      } else {
+        result = fresh;
       }
     } catch {
-      return error('Catalog temporarily unavailable.', 502);
+      if (cached && cached.staleUntil > now) {
+        result = cached;
+        cacheHeader = 'STALE';
+      } else {
+        return error('Catalog temporarily unavailable.', 502);
+      }
     } finally {
       running.delete(key);
     }
+  } else {
+    // Refresh insertion order for basic LRU behavior.
+    cache.delete(key);
+    cache.set(key, result);
   }
   return new NextResponse(result.body, {
     status: result.status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': result.status === 200 ? 'private, max-age=30' : 'no-store',
+      'Cache-Control': cacheControlFor(path, result.status),
+      'X-Cache': cacheHeader,
     },
   });
 }

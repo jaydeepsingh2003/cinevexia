@@ -6,7 +6,7 @@ export const runtime = 'nodejs';
 
 export async function POST(request: NextRequest) {
   if (!sameOrigin(request)) return partyResponse({ error: 'Open Cinevexia to create a party.' }, 403);
-  const limit = rateLimit(request, 'party-create', 12, 4);
+  const limit = rateLimit(request, 'party-create', 600, 12);
   if (limit) return limit;
   const data = createPartySchema.safeParse(await readLimitedJson(request, 6_144));
   if (!data.success) return partyResponse({ error: 'Enter a party name and choose two to six different movies.' }, 400);

@@ -14,7 +14,7 @@ const changeSchema = z.discriminatedUnion('action', [
 
 export async function GET(request: NextRequest, context: RoomParams) {
   const { id } = await context.params;
-  const limit = rateLimit(request, 'party-read', 240, 48);
+  const limit = rateLimit(request, 'party-read', 6_000, 120);
   if (limit) return limit;
   if (request.headers.get('sec-fetch-site') === 'cross-site') return partyResponse({ error: 'Use the party page to view the vote.' }, 403);
   const party = await readParty(id);
@@ -29,7 +29,7 @@ export async function GET(request: NextRequest, context: RoomParams) {
 export async function POST(request: NextRequest, context: RoomParams) {
   const { id } = await context.params;
   if (!sameOrigin(request)) return partyResponse({ error: 'Use the party page to vote.' }, 403);
-  const limit = rateLimit(request, 'party-vote', 90, 18);
+  const limit = rateLimit(request, 'party-vote', 3_000, 60);
   if (limit) return limit;
   const input = changeSchema.safeParse(await readLimitedJson(request, 512));
   if (!input.success) return partyResponse({ error: 'Choose a movie from the shortlist.' }, 400);

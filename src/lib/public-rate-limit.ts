@@ -8,6 +8,13 @@ interface Bucket { count: number; expires: number }
 const state = globalThis as typeof globalThis & { cinevexiaRateBuckets?: Map<string, Bucket> };
 const buckets = state.cinevexiaRateBuckets ??= new Map();
 const WINDOW_MS = 60_000;
+const MAX_BUCKETS = 20_000;
+
+function pruneExpired(now: number) {
+  for (const [id, bucket] of buckets) {
+    if (bucket.expires <= now) buckets.delete(id);
+  }
+}
 
 function spend(key: string, limit: number, now: number) {
   const active = buckets.get(key);
@@ -16,9 +23,13 @@ function spend(key: string, limit: number, now: number) {
     active.count++;
     return 0;
   }
-  if (buckets.size >= 2_048) {
-    for (const [id, bucket] of buckets) if (bucket.expires <= now) buckets.delete(id);
-    if (buckets.size >= 2_048) return 60;
+  if (buckets.size >= MAX_BUCKETS) {
+    pruneExpired(now);
+    // Evict oldest entries rather than locking out legitimate new visitors.
+    if (buckets.size >= MAX_BUCKETS) {
+      const oldest = buckets.keys().next().value;
+      if (oldest !== undefined) buckets.delete(oldest);
+    }
   }
   buckets.set(key, { count: 1, expires: now + WINDOW_MS });
   return 0;
@@ -67,6 +78,6 @@ export async function readLimitedJson(request: NextRequest, maxBytes: number): P
 }
 
 export async function assertPublicAiBudget() {
-  const response = rateLimit({ headers: await headers() }, 'public-ai', 24, 6);
+  const response = rateLimit({ headers: await headers() }, 'public-ai', 120, 12);
   if (response) throw new Error('Suggestions are busy. Try again in a minute.');
 }

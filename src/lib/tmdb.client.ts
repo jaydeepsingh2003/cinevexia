@@ -9,6 +9,43 @@ const TMDB_IMAGE_BASE_URL_POSTER = 'https://image.tmdb.org/t/p/w500';
 const TMDB_IMAGE_BASE_URL_BACKDROP = 'https://image.tmdb.org/t/p/original'; 
 const TMDB_IMAGE_BASE_URL_LOGO = 'https://image.tmdb.org/t/p/w500';
 
+type CacheEntry = { data: unknown; expires: number };
+const responseCache = new Map<string, CacheEntry>();
+const inFlightRequests = new Map<string, Promise<unknown>>();
+const MAX_CLIENT_CACHE = 256;
+
+async function cachedFetch(url: string, ttlMs = 300_000): Promise<{ ok: boolean; status: number; data: any }> {
+  const now = Date.now();
+  const cached = responseCache.get(url);
+  if (cached && cached.expires > now) {
+    return { ok: true, status: 200, data: cached.data };
+  }
+
+  let pending = inFlightRequests.get(url) as Promise<{ ok: boolean; status: number; data: any }> | undefined;
+  if (!pending) {
+    pending = (async () => {
+      const response = await fetch(url);
+      if (!response.ok) {
+        return { ok: false, status: response.status, data: null };
+      }
+      const data = await response.json();
+      if (responseCache.size >= MAX_CLIENT_CACHE) {
+        const oldest = responseCache.keys().next().value;
+        if (oldest !== undefined) responseCache.delete(oldest);
+      }
+      responseCache.set(url, { data, expires: Date.now() + ttlMs });
+      return { ok: true, status: 200, data };
+    })();
+    inFlightRequests.set(url, pending);
+  }
+
+  try {
+    return await pending;
+  } finally {
+    inFlightRequests.delete(url);
+  }
+}
+
 interface TmdbVideo {
   id: string;
   iso_639_1: string;
@@ -69,50 +106,45 @@ export async function getTvShowVideos(tvId: number): Promise<TmdbVideo[]> {
 
 export async function getMovieDetails(movieId: number): Promise<MovieDetails> {
   const url = `/api/tmdb/3/movie/${movieId}?append_to_response=credits,videos,keywords,reviews,watch/providers,similar`;
-  const response = await fetch(url);
-  return response.json();
+  const result = await cachedFetch(url);
+  return result.data;
 }
 
 export async function getTvShowDetails(tvId: number): Promise<TVShowDetails> {
   const url = `/api/tmdb/3/tv/${tvId}?append_to_response=credits,videos,keywords,watch/providers,similar,external_ids`;
-  const response = await fetch(url);
-  return response.json();
+  const result = await cachedFetch(url);
+  return result.data;
 }
 
 export async function getPopularMovies(region?: string): Promise<Movie[]> {
   const url = `/api/tmdb/3/movie/popular?language=en-US&page=1${region ? `&region=${region}` : ''}`;
-  const response = await fetch(url);
-  const data = await response.json();
-  return data.results;
+  const result = await cachedFetch(url);
+  return result.data?.results || [];
 }
 
 export async function getTrendingMovies(timeWindow: 'day' | 'week' = 'week'): Promise<Movie[]> {
   const url = `/api/tmdb/3/trending/movie/${timeWindow}?language=en-US&page=1`;
-  const response = await fetch(url);
-  const data = await response.json();
-  return data.results;
+  const result = await cachedFetch(url);
+  return result.data?.results || [];
 }
 
 export async function getNowPlayingMovies(language: string = 'en-US', region: string = 'IN'): Promise<Movie[]> {
   const url = `/api/tmdb/3/movie/now_playing?language=${language}&region=${region}&page=1`;
-  const response = await fetch(url);
-  const data = await response.json();
-  return data.results;
+  const result = await cachedFetch(url);
+  return result.data?.results || [];
 }
 
 export async function getUpcomingMovies(language: string = 'en-US'): Promise<Movie[]> {
   const url = `/api/tmdb/3/movie/upcoming?language=${language}&page=1`;
-  const response = await fetch(url);
-  const data = await response.json();
-  return data.results;
+  const result = await cachedFetch(url);
+  return result.data?.results || [];
 }
 
 export async function getAiringTodayTvShows(): Promise<TVShow[]> {
   const url = `/api/tmdb/3/tv/airing_today?language=en-US&page=1`;
   try {
-    const response = await fetch(url);
-    const data = await response.json();
-    return data.results;
+    const result = await cachedFetch(url);
+    return result.data?.results || [];
   } catch (error) {
     return [];
   }
@@ -121,9 +153,8 @@ export async function getAiringTodayTvShows(): Promise<TVShow[]> {
 export async function getOnTheAirTvShows(): Promise<TVShow[]> {
   const url = `/api/tmdb/3/tv/on_the_air?language=en-US&page=1`;
   try {
-    const response = await fetch(url);
-    const data = await response.json();
-    return data.results;
+    const result = await cachedFetch(url);
+    return result.data?.results || [];
   } catch (error) {
     return [];
   }
@@ -132,9 +163,8 @@ export async function getOnTheAirTvShows(): Promise<TVShow[]> {
 export async function getPopularTvShows(): Promise<TVShow[]> {
   const url = `/api/tmdb/3/tv/popular?language=en-US&page=1`;
   try {
-    const response = await fetch(url);
-    const data = await response.json();
-    return data.results;
+    const result = await cachedFetch(url);
+    return result.data?.results || [];
   } catch (error) {
     return [];
   }
@@ -143,9 +173,8 @@ export async function getPopularTvShows(): Promise<TVShow[]> {
 export async function getTopRatedTvShows(): Promise<TVShow[]> {
   const url = `/api/tmdb/3/tv/top_rated?language=en-US&page=1`;
   try {
-    const response = await fetch(url);
-    const data = await response.json();
-    return data.results;
+    const result = await cachedFetch(url);
+    return result.data?.results || [];
   } catch (error) {
     return [];
   }
@@ -198,10 +227,9 @@ export async function discoverMovies(options: {
     if (options.with_origin_country) params.append('with_origin_country', options.with_origin_country);
 
     const url = `/api/tmdb/3/discover/movie?${params.toString()}`;
-    const response = await fetch(url);
-    if (!response.ok) break;
-    const data = await response.json();
-    allMovies = allMovies.concat(data.results);
+    const result = await cachedFetch(url);
+    if (!result.ok) break;
+    allMovies = allMovies.concat(result.data?.results || []);
   }
   return allMovies;
 }
@@ -237,10 +265,9 @@ export async function discoverTvShows(options: {
     if (options.with_origin_country) params.append('with_origin_country', options.with_origin_country);
   
     const url = `/api/tmdb/3/discover/tv?${params.toString()}`;
-    const response = await fetch(url);
-    if (!response.ok) break;
-    const data = await response.json();
-    allTvShows = allTvShows.concat(data.results);
+    const result = await cachedFetch(url);
+    if (!result.ok) break;
+    allTvShows = allTvShows.concat(result.data?.results || []);
   }
   return allTvShows;
 }
@@ -248,9 +275,9 @@ export async function discoverTvShows(options: {
 export async function getCollection(collectionId: number): Promise<any> {
   const url = `/api/tmdb/3/collection/${collectionId}?language=en-US`;
   try {
-    const response = await fetch(url);
-    if (!response.ok) return null;
-    return await response.json();
+    const result = await cachedFetch(url);
+    if (!result.ok) return null;
+    return result.data;
   } catch (error) {
     return null;
   }
@@ -259,10 +286,9 @@ export async function getCollection(collectionId: number): Promise<any> {
 export async function getWatchProviders(): Promise<WatchProvider[]> {
   const url = `/api/tmdb/3/watch/providers/movie?language=en-US&watch_region=IN`;
   try {
-    const response = await fetch(url);
-    if (!response.ok) return [];
-    const data = await response.json();
-    return data.results || [];
+    const result = await cachedFetch(url);
+    if (!result.ok) return [];
+    return result.data?.results || [];
   } catch (error) {
     return [];
   }
@@ -271,10 +297,9 @@ export async function getWatchProviders(): Promise<WatchProvider[]> {
 export async function getPopularPeople(): Promise<Person[]> {
   const url = `/api/tmdb/3/person/popular?language=en-US&page=1`;
   try {
-    const response = await fetch(url);
-    if (!response.ok) return [];
-    const data = await response.json();
-    return data.results || [];
+    const result = await cachedFetch(url);
+    if (!result.ok) return [];
+    return result.data?.results || [];
   } catch (error) {
     return [];
   }
