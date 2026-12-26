@@ -156,8 +156,19 @@ export default function TVShowDetailsPage(props: { params: Promise<{ id: string 
         setPlayingEpisode(null);
       }
     };
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== 'https://cinesrc.st') return;
+      if (event.data?.type === 'cinesrc:close') {
+        if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+        setPlayingEpisode(null);
+      }
+    };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('message', onMessage);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('message', onMessage);
+    };
   }, [playingEpisode]);
 
   const handlePlayEpisode = (season: number, episode: number) => {
@@ -261,7 +272,7 @@ export default function TVShowDetailsPage(props: { params: Promise<{ id: string 
 
   const safeId = encodeURIComponent(String(show.id));
   const embedUrl = playingEpisode
-    ? `https://vidsrc.sbs/embed/tv/${safeId}/${playingEpisode.season}/${playingEpisode.episode}?autoplay=1&color=e50914&sub=en`
+    ? `https://cinesrc.st/embed/tv/${safeId}/${playingEpisode.season}/${playingEpisode.episode}?autoplay=true&color=%23e50914&back=close`
     : null;
 
   return (

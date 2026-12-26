@@ -87,13 +87,13 @@ function PlaybackSession({ media, onClose }: { media: PlayableMedia; onClose: ()
   }
   const url = isMovie
     ? `${CINESRC_ORIGIN}/embed/movie/${id}?${movieOptions}`
-    : `https://vidsrc.sbs/embed/tv/${id}/${media.season || 1}/${media.episode || 1}?autoplay=1&color=e50914&sub=en&t=120&controls=0`;
+    : `${CINESRC_ORIGIN}/embed/tv/${id}/${media.season || 1}/${media.episode || 1}?autoplay=true&color=%23e50914&back=close`;
 
   return (
     <div role="dialog" aria-label="Video player" aria-modal="true" className="fixed inset-0 z-[9999] flex flex-col overflow-hidden bg-black">
       {startTime === null
         ? <p role="status" className="m-auto text-sm text-white">Checking your watch progress…</p>
-        : <StreamFrame url={url} title={media.title || 'Video player'} isCineSrc={isMovie}
+        : <StreamFrame url={url} title={media.title || 'Video player'} isCineSrc
             onClose={onClose} saveProgress={storeProgress} />}
       <button type="button" aria-label="Close player" onClick={onClose}
         className="absolute right-6 top-6 z-10 flex size-12 items-center justify-center rounded-full border border-white/10 bg-black/60 text-white backdrop-blur-xl transition-colors hover:bg-primary">

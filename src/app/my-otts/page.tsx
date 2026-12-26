@@ -72,12 +72,12 @@ export default function ServicesPage() {
     <div className="cinema-container catalog-page">
       <header className="catalog-header">
         <div>
-          <h1 className="cinema-page-title">Streaming services</h1>
-          <p>Browse movies and TV shows by provider in India.</p>
+          <h1 className="cinema-page-title">OTT&apos;s</h1>
+          <p>Browse and search movies and TV shows by OTT platform in India.</p>
         </div>
         <label className="catalog-search">
           <Search size={17} aria-hidden="true" />
-          <input type="search" aria-label="Find a streaming service" placeholder="Find a service" value={query} onChange={event => setQuery(event.target.value)} />
+          <input type="search" aria-label="Find an OTT platform" placeholder="Find an OTT" value={query} onChange={event => setQuery(event.target.value)} />
         </label>
       </header>
 
@@ -94,14 +94,14 @@ export default function ServicesPage() {
         <div className="space-y-8">
           {!search && featured.length > 0 && (
             <section aria-labelledby="featured-services">
-              <h2 id="featured-services" className="catalog-section-title mb-3">Featured services</h2>
+              <h2 id="featured-services" className="catalog-section-title mb-3">Featured OTT&apos;s</h2>
               <div className="catalog-service-grid catalog-services-featured">
                 {featured.map(service => <ServiceCard key={service.provider_id} service={service} featured />)}
               </div>
             </section>
           )}
           <section aria-labelledby="services-list">
-            <h2 id="services-list" className="catalog-section-title mb-3">{search ? 'Matching services' : featured.length ? 'More services' : 'All services'}</h2>
+            <h2 id="services-list" className="catalog-section-title mb-3">{search ? 'Matching OTT\'s' : featured.length ? 'More OTT\'s' : 'All OTT\'s'}</h2>
             {filtered.length > 0 ? (
               <div className="catalog-service-grid">
                 {filtered.map(service => <ServiceCard key={service.provider_id} service={service} />)}
