@@ -12,8 +12,6 @@ export interface ExternalRatingsData {
   imdbVotes: string | null;
   rottenTomatoes: string | null;
   metascore: string | null;
-  awards: string | null;
-  rated: string | null;
 }
 
 interface CacheEntry {
@@ -65,8 +63,6 @@ async function fetchOmdb(imdbId: string, apiKey: string): Promise<CacheEntry> {
     imdbRating?: string;
     imdbVotes?: string;
     Metascore?: string;
-    Awards?: string;
-    Rated?: string;
     Ratings?: Array<{ Source?: string; Value?: string }>;
   };
 
@@ -89,8 +85,6 @@ async function fetchOmdb(imdbId: string, apiKey: string): Promise<CacheEntry> {
     imdbVotes: cleanValue(raw.imdbVotes),
     rottenTomatoes: cleanValue(rtEntry?.Value),
     metascore: cleanValue(raw.Metascore),
-    awards: cleanValue(raw.Awards),
-    rated: cleanValue(raw.Rated),
   };
 
   const now = Date.now();
