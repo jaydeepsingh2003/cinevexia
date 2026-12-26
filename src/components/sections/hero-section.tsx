@@ -1,15 +1,15 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { useVideoPlayer } from '@/context/video-provider';
-import { getBackdropUrl, getMovieDetails, getTrendingMovies } from '@/lib/tmdb.client';
+import { discoverMovies, getBackdropUrl, getMovieDetails } from '@/lib/tmdb.client';
 import { ExternalRatings } from '@/components/external-ratings';
 import type { Movie } from '@/lib/tmdb';
 
-const SLIDE_DURATION = 8_000;
+const SLIDE_DURATION = 5_500;
 
 export default function HeroSection() {
   const [movies, setMovies] = useState<Movie[]>([]);
@@ -20,15 +20,28 @@ export default function HeroSection() {
   const [hovered, setHovered] = useState(false);
   const [pageVisible, setPageVisible] = useState(false);
   const [heroImdbId, setHeroImdbId] = useState<string | null>(null);
+  const touchStartX = useRef<number | null>(null);
   const { activeMedia, setActiveMedia } = useVideoPlayer();
   const rotationEnabled = rotationChoice ?? motionAllowed;
   const rotating = rotationEnabled && !hovered && pageVisible && !activeMedia && movies.length > 1;
 
   useEffect(() => {
     let active = true;
-    getTrendingMovies('day')
-      .then((results) => {
-        if (active) setMovies((results ?? []).slice(0, 10).filter(movie => movie.backdrop_path));
+    Promise.all([
+      discoverMovies({ sort_by: 'popularity.desc' }, 2),
+      discoverMovies({ sort_by: 'primary_release_date.desc' }, 1),
+    ])
+      .then(([popular, newest]) => {
+        if (!active) return;
+        const seen = new Set<number>();
+        const combined: Movie[] = [];
+        for (const item of [...popular, ...newest]) {
+          if (item?.id && item.backdrop_path && !seen.has(item.id)) {
+            seen.add(item.id);
+            combined.push(item);
+          }
+        }
+        setMovies(combined);
       })
       .catch((error) => console.error('Featured movies could not be loaded:', error))
       .finally(() => { if (active) setLoading(false); });
@@ -99,6 +112,17 @@ export default function HeroSection() {
       aria-label="Featured movies"
       onPointerEnter={(event) => { if (event.pointerType === 'mouse') setHovered(true); }}
       onPointerLeave={(event) => { if (event.pointerType === 'mouse') setHovered(false); }}
+      onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }}
+      onTouchEnd={(event) => {
+        if (touchStartX.current === null || movies.length <= 1) return;
+        const deltaX = (event.changedTouches[0]?.clientX ?? touchStartX.current) - touchStartX.current;
+        touchStartX.current = null;
+        if (Math.abs(deltaX) > 45) {
+          setIndex(current => deltaX < 0
+            ? (current + 1) % movies.length
+            : (current + movies.length - 1) % movies.length);
+        }
+      }}
       onFocusCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget) && event.target.matches(':focus-visible')) {
           setRotationChoice(false);

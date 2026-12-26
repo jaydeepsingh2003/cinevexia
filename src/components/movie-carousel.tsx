@@ -31,7 +31,7 @@ export function CatalogRail({ title, loading = false, filters, children, id, ran
 
   return (
     <section className="cinema-rail" id={id} aria-labelledby={title ? headingId : undefined} aria-busy={loading}>
-      <Carousel opts={{ align: 'start', containScroll: 'trimSnaps', slidesToScroll: 'auto' }} aria-label={title || 'Movies'}>
+      <Carousel opts={{ align: 'start', containScroll: 'trimSnaps', slidesToScroll: 'auto', dragFree: true, loop: !ranked }} aria-label={title || 'Movies'}>
         <div className="cinema-rail-heading">
           {title && <h2 id={headingId}>{title}</h2>}
           {!loading && hasItems && (
