@@ -174,15 +174,7 @@ export default function TVShowDetailsPage(props: { params: Promise<{ id: string 
     };
     if (firestore && user?.uid) void addToHistory(firestore, user.uid, entry).catch(() => {});
     else recordBrowserHistory(entry);
-    // Enter fullscreen on Laptop / Smart TV inside the direct click gesture
-    if (typeof window !== 'undefined' && window.innerWidth >= 768) {
-      const el = playerContainerRef.current;
-      if (el?.requestFullscreen && !document.fullscreenElement) {
-        void el.requestFullscreen().catch(() => {});
-      }
-    } else {
-      playerContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    playerContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const handlePlayTrailer = () => {
@@ -323,7 +315,7 @@ export default function TVShowDetailsPage(props: { params: Promise<{ id: string 
               src={embedUrl}
               title={`Watch ${show.name} S${playingEpisode.season}E${playingEpisode.episode}`}
               className="size-full border-0 bg-black"
-              allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+              allow="autoplay; encrypted-media; fullscreen *; picture-in-picture"
               allowFullScreen
               referrerPolicy="origin"
               sandbox="allow-forms allow-pointer-lock allow-same-origin allow-scripts allow-presentation"

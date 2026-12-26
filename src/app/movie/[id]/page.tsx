@@ -174,8 +174,19 @@ export default function MovieDetailsPage(props: { params: Promise<{ id: string }
         setPlayingMovie(false);
       }
     };
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== 'https://cinesrc.st') return;
+      if (event.data?.type === 'cinesrc:close') {
+        if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+        setPlayingMovie(false);
+      }
+    };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('message', onMessage);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('message', onMessage);
+    };
   }, [playingMovie]);
 
   const handlePlayMovie = () => {
@@ -190,15 +201,7 @@ export default function MovieDetailsPage(props: { params: Promise<{ id: string }
     };
     if (firestore && user?.uid) void addToHistory(firestore, user.uid, entry).catch(() => {});
     else recordBrowserHistory(entry);
-    // Enter fullscreen on Laptop / Smart TV inside the direct click gesture
-    if (typeof window !== 'undefined' && window.innerWidth >= 768) {
-      const el = playerContainerRef.current;
-      if (el?.requestFullscreen && !document.fullscreenElement) {
-        void el.requestFullscreen().catch(() => {});
-      }
-    } else {
-      playerContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    playerContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const handleSaveToggle = async () => {
@@ -329,7 +332,7 @@ export default function MovieDetailsPage(props: { params: Promise<{ id: string }
               src={movieEmbedUrl}
               title={`Watch ${movie.title}`}
               className="size-full border-0 bg-black"
-              allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+              allow="autoplay; encrypted-media; fullscreen *; picture-in-picture"
               allowFullScreen
               referrerPolicy="origin"
               sandbox="allow-forms allow-pointer-lock allow-same-origin allow-scripts allow-presentation"

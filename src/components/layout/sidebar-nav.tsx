@@ -1,7 +1,7 @@
 
 "use client"
 
-import { Compass, Home, ListVideo, Users, Tv, UserSquare, User as UserIcon, Layers } from "lucide-react";
+import { Search, Home, ListVideo, Users, Tv, UserSquare, User as UserIcon, Layers } from "lucide-react";
 
 /**
  * Global Navigation Order.
@@ -10,7 +10,7 @@ import { Compass, Home, ListVideo, Users, Tv, UserSquare, User as UserIcon, Laye
  */
 export const allNavItems = [
     { href: "/", label: "Home", icon: Home },
-    { href: "/discover", label: "Discover", icon: Compass },
+    { href: "/discover", label: "Search", icon: Search },
     { href: "/my-otts", label: "Services", icon: Layers },
     { href: "/tv", label: "TV shows", icon: Tv},
     { href: "/playlists", label: "Playlists", icon: ListVideo },
@@ -21,7 +21,7 @@ export const allNavItems = [
 
 export const mobileNavItems = [
     { href: "/", label: "Home", icon: Home },
-    { href: "/discover", label: "Discover", icon: Compass },
+    { href: "/discover", label: "Search", icon: Search },
     { href: "/my-otts", label: "Services", icon: Layers }, // Mathematical Center
     { href: "/tv", label: "TV shows", icon: Tv },
     { href: "/playlists", label: "Playlists", icon: ListVideo },

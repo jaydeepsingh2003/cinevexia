@@ -1,11 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronDown, SlidersHorizontal } from 'lucide-react';
+import { ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react';
 import DiscoverFilters, { EMPTY_FILTERS, type FilterState } from '@/components/discover-filters';
 import { MovieCard, type PosterProps } from '@/components/movie-card';
 import { TVShowCard } from '@/components/tv-show-card';
-import { discoverMovies, discoverTvShows, getPosterUrl, resolveKeywordIds } from '@/lib/tmdb.client';
+import { discoverMovies, discoverTvShows, getPosterUrl, resolveKeywordIds, searchMovies, searchTvShows } from '@/lib/tmdb.client';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import FavoriteArtistsSection from '@/components/sections/favorite-artists-section';
 import LanguagePicksSection from '@/components/sections/language-picks-section';
@@ -27,7 +27,14 @@ export default function DiscoverPage() {
   const [preset, setPreset] = useState<string | null>('popularity.desc');
   const [lastFilters, setLastFilters] = useState<FilterState>(EMPTY_FILTERS);
   const [openTool, setOpenTool] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
   const requestId = useRef(0);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedQuery(query.trim()), 300);
+    return () => window.clearTimeout(timer);
+  }, [query]);
 
   const search = useCallback(async (type: MediaType, filters: FilterState) => {
     const request = ++requestId.current;
@@ -67,9 +74,28 @@ export default function DiscoverPage() {
   }, []);
 
   useEffect(() => {
+    if (debouncedQuery) {
+      const request = ++requestId.current;
+      setLoading(true);
+      setFailed(false);
+      (async () => {
+        try {
+          const items = activeTab === 'movie'
+            ? (await searchMovies(debouncedQuery)).map(movie => ({ ...movie, posterUrl: getPosterUrl(movie.poster_path) }))
+            : (await searchTvShows(debouncedQuery)).map(show => ({ ...show, title: show.name, posterUrl: getPosterUrl(show.poster_path) }));
+          if (request === requestId.current) setResults(items);
+        } catch (error) {
+          console.error('Search failed:', error);
+          if (request === requestId.current) setFailed(true);
+        } finally {
+          if (request === requestId.current) setLoading(false);
+        }
+      })();
+      return () => { requestId.current++; };
+    }
     void search(activeTab, EMPTY_FILTERS);
     return () => { requestId.current++; };
-  }, [activeTab, search]);
+  }, [activeTab, debouncedQuery, search]);
 
   const Card = activeTab === 'movie' ? MovieCard : TVShowCard;
   const tools = [
@@ -82,8 +108,8 @@ export default function DiscoverPage() {
     <div className="cinema-container catalog-page">
       <header className="catalog-header">
         <div>
-          <h1 className="cinema-page-title">Discover</h1>
-          <p>Browse movies and TV shows by genre, language, or service.</p>
+          <h1 className="cinema-page-title">Search</h1>
+          <p>Search or browse movies and TV shows by genre, language, or service.</p>
         </div>
         <Tabs value={activeTab} onValueChange={value => {
           setPreset('popularity.desc');
@@ -96,6 +122,28 @@ export default function DiscoverPage() {
           </TabsList>
         </Tabs>
       </header>
+
+      <label className="catalog-search !w-full mb-4 !min-h-[48px] !rounded-xl">
+        <Search size={19} aria-hidden="true" />
+        <input
+          type="search"
+          value={query}
+          onChange={event => setQuery(event.target.value)}
+          placeholder={`Search ${activeTab === 'movie' ? 'movies' : 'TV shows'}…`}
+          aria-label={`Search ${activeTab === 'movie' ? 'movies' : 'TV shows'}`}
+          className="text-base"
+        />
+        {query && (
+          <button
+            type="button"
+            onClick={() => setQuery('')}
+            aria-label="Clear search"
+            className="text-neutral-400 hover:text-white"
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        )}
+      </label>
 
       <div className="catalog-bar">
         <div className="cinema-filters !m-0" aria-label="Quick filters">
@@ -124,7 +172,11 @@ export default function DiscoverPage() {
       ) : results.length > 0 ? (
         <section aria-labelledby="discover-results">
           <h2 id="discover-results" className="catalog-section-title mb-3">
-            {preset ? `${PRESETS.find(item => item.sortBy === preset)?.label} ${activeTab === 'movie' ? 'movies' : 'TV shows'}` : 'Search results'}
+            {debouncedQuery
+              ? `Results for “${debouncedQuery}”`
+              : preset
+                ? `${PRESETS.find(item => item.sortBy === preset)?.label} ${activeTab === 'movie' ? 'movies' : 'TV shows'}`
+                : 'Search results'}
           </h2>
           <div className="catalog-grid">{results.map(item => <Card key={item.id} {...item} />)}</div>
         </section>
