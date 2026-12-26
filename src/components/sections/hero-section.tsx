@@ -165,7 +165,6 @@ export default function HeroSection() {
       </div>
       {movies.length > 1 && (
         <div className="cinema-hero-controls" aria-label="Featured movie controls">
-          <span aria-label={`Movie ${index + 1} of ${movies.length}`}>{String(index + 1).padStart(2, '0')} <span>/</span> {String(movies.length).padStart(2, '0')}</span>
           <button type="button" className="cinema-icon-button"
             aria-label={rotationEnabled ? 'Pause featured rotation' : 'Resume featured rotation'}
             onClick={() => setRotationChoice(current => !(current ?? motionAllowed))}>

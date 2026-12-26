@@ -57,8 +57,8 @@ export function PosterCard({ href, title, posterUrl, className, badge, isTop10, 
         )}
         <Link href={href} prefetch={false} className="cinema-poster-link" aria-label={`Details for ${title}`}>
           {posterUrl && failedPoster !== posterUrl ? (
-            <Image src={posterUrl} alt="" fill sizes="(max-width: 640px) 42vw, (max-width: 1024px) 23vw, 16vw"
-              className="object-cover" unoptimized onError={() => setFailedPoster(posterUrl)} />
+            <Image src={posterUrl} alt="" fill sizes="(max-width: 640px) 34vw, (max-width: 1024px) 22vw, 18vw"
+              className="object-cover" decoding="async" unoptimized onError={() => setFailedPoster(posterUrl)} />
           ) : (
             <span className="cinema-poster-fallback"><Film size={26} aria-hidden="true" /><span>{title}</span></span>
           )}

@@ -378,7 +378,7 @@ export async function getWatchlistRelease(title: WatchlistTitle, signal?: AbortS
   return isReleaseDate(data.first_air_date) && data.first_air_date >= today ? { ...title, date: data.first_air_date } : null;
 }
 
-export function getPosterUrl(path: string | null, size: 'w342' | 'w500' | 'w780' = 'w500') {
+export function getPosterUrl(path: string | null, size: 'w342' | 'w500' | 'w780' = 'w780') {
   return path ? `https://image.tmdb.org/t/p/${size}${path}` : null;
 }
 

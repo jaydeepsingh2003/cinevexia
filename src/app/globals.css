@@ -139,12 +139,12 @@
   isolation: isolate;
   display: flex;
   align-items: flex-end;
-  min-height: clamp(440px, 42vw, 620px);
+  min-height: clamp(460px, 44vw, 660px);
   overflow: hidden;
-  border: 1px solid #ffffff22;
-  border-radius: 20px;
-  background: #0a0a0c;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75), 0 0 60px rgba(229, 9, 20, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 18px;
+  background: #050507;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85), 0 0 80px rgba(229, 9, 20, 0.18);
 }
 
 .cinema-hero-art {
@@ -155,16 +155,18 @@
 
 .cinema-hero-art img {
   object-fit: cover;
-  object-position: center 22%;
-  filter: brightness(1.08) saturate(1.22) contrast(1.05);
+  object-position: center 20%;
+  filter: brightness(1.1) saturate(1.24) contrast(1.07);
+  will-change: transform;
+  transform: translateZ(0);
 }
 
 .cinema-hero-art::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0.45) 38%, rgba(0, 0, 0, 0.08) 72%, transparent 100%),
-              linear-gradient(0deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.25) 45%, rgba(0, 0, 0, 0.1) 100%);
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.42) 38%, rgba(0, 0, 0, 0.06) 72%, transparent 100%),
+              linear-gradient(0deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.28) 42%, rgba(0, 0, 0, 0.08) 100%);
 }
 
 .cinema-hero-copy {
@@ -504,12 +506,15 @@
 }
 .cinema-poster-link { position: absolute; inset: 0; }
 .cinema-poster-link img {
-  filter: saturate(1.14) contrast(1.04);
-  transition: transform 250ms ease, filter 250ms ease;
+  filter: saturate(1.16) contrast(1.06);
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  will-change: transform;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), filter 280ms ease;
 }
 .cinema-poster-card:hover img {
-  transform: scale(1.045);
-  filter: saturate(1.22) contrast(1.06);
+  transform: scale(1.05) translateZ(0);
+  filter: saturate(1.24) contrast(1.08);
 }
 .cinema-poster-link::after {
   content: "";
@@ -642,12 +647,12 @@
 
 
 @media (prefers-reduced-motion: no-preference) {
-  .cinema-hero-art-rotating img { animation: cinema-feature-fade 420ms ease-out both; }
+  .cinema-hero-art-rotating img { animation: cinema-feature-fade 650ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 }
 
 @keyframes cinema-feature-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from { opacity: 0; transform: scale(1.04) translateZ(0); }
+  to { opacity: 1; transform: scale(1) translateZ(0); }
 }
 
 .catalog-page { padding-block: clamp(24px, 4vw, 54px) 64px; }
