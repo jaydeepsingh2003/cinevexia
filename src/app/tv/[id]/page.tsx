@@ -272,7 +272,7 @@ export default function TVShowDetailsPage(props: { params: Promise<{ id: string 
 
   const safeId = encodeURIComponent(String(show.id));
   const embedUrl = playingEpisode
-    ? `https://cinesrc.st/embed/tv/${safeId}/${playingEpisode.season}/${playingEpisode.episode}?autoplay=true&color=%23e50914&back=close`
+    ? `https://cinesrc.st/embed/tv/${safeId}?s=${playingEpisode.season}&e=${playingEpisode.episode}&autoplay=true&color=%23e50914&back=close`
     : null;
 
   return (

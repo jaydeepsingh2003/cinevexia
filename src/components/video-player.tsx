@@ -87,7 +87,7 @@ function PlaybackSession({ media, onClose }: { media: PlayableMedia; onClose: ()
   }
   const url = isMovie
     ? `${CINESRC_ORIGIN}/embed/movie/${id}?${movieOptions}`
-    : `${CINESRC_ORIGIN}/embed/tv/${id}/${media.season || 1}/${media.episode || 1}?autoplay=true&color=%23e50914&back=close`;
+    : `${CINESRC_ORIGIN}/embed/tv/${id}?s=${media.season || 1}&e=${media.episode || 1}&autoplay=true&color=%23e50914&back=close`;
 
   return (
     <div role="dialog" aria-label="Video player" aria-modal="true" className="fixed inset-0 z-[9999] flex flex-col overflow-hidden bg-black">
