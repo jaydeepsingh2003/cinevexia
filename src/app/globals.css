@@ -124,7 +124,7 @@
 }
 
 .cinema-container {
-  width: min(100%, 1536px);
+  width: min(100%, 1920px);
   margin-inline: auto;
   padding-inline: clamp(16px, 4vw, 64px);
 }
