@@ -4,6 +4,8 @@ import { VideoPlayerProvider } from '@/context/video-provider';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { Metadata, Viewport } from 'next';
 import { ClientShell } from '@/components/layout/client-shell';
+import { PwaRegister } from '@/components/layout/pwa-register';
+import { SplashScreen } from '@/components/layout/splash-screen';
 
 export const metadata: Metadata = {
   title: {
@@ -24,8 +26,12 @@ export const metadata: Metadata = {
     description: "Discover and stream OTT movies and TV shows with IMDb and Rotten Tomatoes ratings.",
   },
   icons: {
-    icon: '/cinevexia-logo.svg',
-    apple: '/cinevexia-logo.svg',
+    icon: [
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+      { url: '/cinevexia-logo.svg', type: 'image/svg+xml' },
+    ],
+    apple: '/icon-192.png',
   },
 };
 
@@ -45,12 +51,17 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <head>
+        <link rel="preconnect" href="https://image.tmdb.org" />
+        <link rel="preconnect" href="https://cinesrc.st" />
+        <link rel="preconnect" href="https://vidsrc.sbs" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet" />
         <link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased selection:bg-[#e50914]/40 overflow-x-hidden bg-black">
+          <PwaRegister />
+          <SplashScreen />
           <FirebaseClientProvider>
             <VideoPlayerProvider>
                 <ClientShell>{children}</ClientShell>

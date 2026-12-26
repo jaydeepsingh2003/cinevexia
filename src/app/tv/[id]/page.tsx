@@ -5,6 +5,7 @@ import { getTvShowDetails, getPosterUrl, getBackdropUrl, getLogoUrl } from '@/li
 import type { TVShowDetails } from '@/lib/tmdb';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   Play, Plus, Check, ChevronLeft, Share2, ThumbsUp, Tv, Film, X,
 } from 'lucide-react';
@@ -46,6 +47,7 @@ const getDirectPlatformLink = (providerName: string, title: string) => {
 
 export default function TVShowDetailsPage(props: { params: Promise<{ id: string }> }) {
   const { id } = React.use(props.params);
+  const router = useRouter();
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
@@ -138,6 +140,26 @@ export default function TVShowDetailsPage(props: { params: Promise<{ id: string 
     }
   };
 
+  const handleBack = () => {
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => {});
+      return;
+    }
+    if (window.history.length > 1) router.back();
+    else router.push('/tv');
+  };
+
+  useEffect(() => {
+    if (!playingEpisode) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !document.fullscreenElement) {
+        setPlayingEpisode(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [playingEpisode]);
+
   const handlePlayEpisode = (season: number, episode: number) => {
     if (!show) return;
     closeTrailer();
@@ -152,7 +174,15 @@ export default function TVShowDetailsPage(props: { params: Promise<{ id: string 
     };
     if (firestore && user?.uid) void addToHistory(firestore, user.uid, entry).catch(() => {});
     else recordBrowserHistory(entry);
-    playerContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Enter fullscreen on Laptop / Smart TV inside the direct click gesture
+    if (typeof window !== 'undefined' && window.innerWidth >= 768) {
+      const el = playerContainerRef.current;
+      if (el?.requestFullscreen && !document.fullscreenElement) {
+        void el.requestFullscreen().catch(() => {});
+      }
+    } else {
+      playerContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   };
 
   const handlePlayTrailer = () => {
@@ -326,13 +356,14 @@ export default function TVShowDetailsPage(props: { params: Promise<{ id: string 
                   <Play className="ml-0.5 size-6 fill-current sm:size-7" />
                 </span>
               </button>
-              <Link
-                href="/tv"
-                aria-label="Back to TV shows"
+              <button
+                type="button"
+                onClick={handleBack}
+                aria-label="Go back"
                 className="absolute left-3 top-3 z-10 grid size-9 place-items-center rounded-full bg-black/70 text-white transition hover:bg-black sm:left-5 sm:top-5"
               >
                 <ChevronLeft className="size-5" />
-              </Link>
+              </button>
             </>
           )}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] bg-[#e50914]" />

@@ -15,7 +15,12 @@ type PlayableMedia = NonNullable<MediaState>;
 
 export function VideoPlayer() {
   const { activeMedia, setActiveMedia } = useVideoPlayer();
-  const closePlayer = useCallback(() => setActiveMedia(null), [setActiveMedia]);
+  const closePlayer = useCallback(() => {
+    if (typeof document !== 'undefined' && document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => {});
+    }
+    setActiveMedia(null);
+  }, [setActiveMedia]);
 
   if (!activeMedia || activeMedia.type === 'youtube') return null;
   return <PlaybackSession key={`${activeMedia.type}-${activeMedia.id}-${activeMedia.season}-${activeMedia.episode}`}

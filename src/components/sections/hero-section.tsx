@@ -125,7 +125,12 @@ export default function HeroSection() {
           <button
             type="button"
             className="cinema-button cinema-hero-play"
-            onClick={() => setActiveMedia({ type: 'movie', id: movie.id, title: movie.title, posterPath: movie.poster_path })}
+            onClick={() => {
+              if (typeof window !== 'undefined' && window.innerWidth >= 768 && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+                void document.documentElement.requestFullscreen().catch(() => {});
+              }
+              setActiveMedia({ type: 'movie', id: movie.id, title: movie.title, posterPath: movie.poster_path });
+            }}
           >
             <Play size={18} fill="currentColor" aria-hidden="true" /> Play Now
           </button>
