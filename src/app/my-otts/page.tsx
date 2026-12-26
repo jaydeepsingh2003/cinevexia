@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronRight, Search } from 'lucide-react';
+import { ChevronDown, ChevronRight, Search } from 'lucide-react';
 import { getWatchProviders, getLogoUrl } from '@/lib/tmdb.client';
 import type { WatchProvider } from '@/lib/tmdb';
 import { cn } from '@/lib/utils';
@@ -44,6 +44,7 @@ export default function ServicesPage() {
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [attempt, setAttempt] = useState(0);
+  const [showMore, setShowMore] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -100,13 +101,40 @@ export default function ServicesPage() {
               </div>
             </section>
           )}
-          <section aria-labelledby="services-list">
-            <h2 id="services-list" className="catalog-section-title mb-3">{search ? 'Matching OTT\'s' : featured.length ? 'More OTT\'s' : 'All OTT\'s'}</h2>
-            {filtered.length > 0 ? (
-              <div className="catalog-service-grid">
-                {filtered.map(service => <ServiceCard key={service.provider_id} service={service} />)}
-              </div>
-            ) : <p className="catalog-empty" role="status">No services match your search.</p>}
+          <section aria-labelledby="services-list" className="space-y-4">
+            {search ? (
+              <>
+                <h2 id="services-list" className="catalog-section-title">Matching OTT&apos;s</h2>
+                {filtered.length > 0 ? (
+                  <div className="catalog-service-grid">
+                    {filtered.map(service => <ServiceCard key={service.provider_id} service={service} />)}
+                  </div>
+                ) : <p className="catalog-empty" role="status">No services match your search.</p>}
+              </>
+            ) : filtered.length > 0 && (
+              <>
+                <div className="flex flex-col items-center">
+                  <button
+                    type="button"
+                    onClick={() => setShowMore(v => !v)}
+                    aria-expanded={showMore}
+                    className="group inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#141414] px-6 py-3 text-sm font-bold text-white transition hover:border-[#e50914] hover:bg-[#e50914]/15"
+                  >
+                    <span id="services-list">{showMore ? "Hide More OTT's" : `More OTT's (${filtered.length})`}</span>
+                    <ChevronDown
+                      size={17}
+                      aria-hidden="true"
+                      className={cn('text-[#e50914] transition-transform duration-200', showMore && 'rotate-180')}
+                    />
+                  </button>
+                </div>
+                {showMore && (
+                  <div className="catalog-service-grid pt-2">
+                    {filtered.map(service => <ServiceCard key={service.provider_id} service={service} />)}
+                  </div>
+                )}
+              </>
+            )}
           </section>
         </div>
       )}

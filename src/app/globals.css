@@ -344,7 +344,7 @@
   color: #ffffff;
   text-wrap: balance;
 }
-.cinema-rail-nav { display: flex; flex: none; gap: 6px; margin-left: auto; }
+.cinema-rail-nav { flex: none; gap: 6px; margin-left: auto; }
 .cinema-rail-placeholder { display: flex; gap: 10px; overflow: hidden; }
 .cinema-poster-skeleton {
   flex: 0 0 calc((100% - 50px) / 6);

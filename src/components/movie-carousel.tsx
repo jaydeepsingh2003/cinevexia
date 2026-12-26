@@ -35,7 +35,7 @@ export function CatalogRail({ title, loading = false, filters, children, id, ran
         <div className="cinema-rail-heading">
           {title && <h2 id={headingId}>{title}</h2>}
           {!loading && hasItems && (
-            <div className="cinema-rail-nav">
+            <div className="cinema-rail-nav hidden sm:flex">
               <CarouselPrevious className={arrowClass} aria-label={`Previous ${title || 'movies'}`} />
               <CarouselNext className={arrowClass} aria-label={`Next ${title || 'movies'}`} />
             </div>
