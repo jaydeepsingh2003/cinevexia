@@ -151,10 +151,17 @@ export default function TVShowDetailsPage(props: { params: Promise<{ id: string 
 
   useEffect(() => {
     if (!playingEpisode) return;
+    window.history.pushState({ cinevexiaPlayer: 'tv' }, '');
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !document.fullscreenElement) {
         setPlayingEpisode(null);
       }
+    };
+    const onPopState = () => {
+      if (document.fullscreenElement) {
+        void document.exitFullscreen().catch(() => {});
+      }
+      setPlayingEpisode(null);
     };
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== 'https://cinesrc.st') return;
@@ -164,9 +171,11 @@ export default function TVShowDetailsPage(props: { params: Promise<{ id: string 
       }
     };
     window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('popstate', onPopState);
     window.addEventListener('message', onMessage);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('popstate', onPopState);
       window.removeEventListener('message', onMessage);
     };
   }, [playingEpisode]);

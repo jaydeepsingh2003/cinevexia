@@ -169,10 +169,17 @@ export default function MovieDetailsPage(props: { params: Promise<{ id: string }
 
   useEffect(() => {
     if (!playingMovie) return;
+    window.history.pushState({ cinevexiaPlayer: 'movie' }, '');
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !document.fullscreenElement) {
         setPlayingMovie(false);
       }
+    };
+    const onPopState = () => {
+      if (document.fullscreenElement) {
+        void document.exitFullscreen().catch(() => {});
+      }
+      setPlayingMovie(false);
     };
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== 'https://cinesrc.st') return;
@@ -182,9 +189,11 @@ export default function MovieDetailsPage(props: { params: Promise<{ id: string }
       }
     };
     window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('popstate', onPopState);
     window.addEventListener('message', onMessage);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('popstate', onPopState);
       window.removeEventListener('message', onMessage);
     };
   }, [playingMovie]);

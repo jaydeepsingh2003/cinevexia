@@ -84,11 +84,10 @@
   .premium-bg::before {
     content: "";
     position: absolute;
-    inset: -50%;
+    inset: 0;
     background: 
-      radial-gradient(circle at 20% 25%, rgba(229, 9, 20, 0.14) 0%, transparent 45%),
-      radial-gradient(circle at 80% 10%, rgba(229, 9, 20, 0.06) 0%, transparent 40%);
-    filter: blur(110px);
+      radial-gradient(circle at 20% 20%, rgba(229, 9, 20, 0.14) 0%, transparent 48%),
+      radial-gradient(circle at 80% 10%, rgba(229, 9, 20, 0.06) 0%, transparent 42%);
     opacity: 0.9;
   }
 
@@ -377,6 +376,14 @@
   .cinema-carousel-item { flex: 0 0 16.6667%; }
   .cinema-carousel-item-ranked { flex: 0 0 20%; }
 }
+@media (min-width: 1600px) {
+  .cinema-carousel-item { flex: 0 0 14.2857%; }
+  .cinema-carousel-item-ranked { flex: 0 0 16.6667%; }
+}
+@media (min-width: 2200px) {
+  .cinema-carousel-item { flex: 0 0 12.5%; }
+  .cinema-carousel-item-ranked { flex: 0 0 14.2857%; }
+}
 .cinema-rail-empty { color: #acb0bb; font-size: 14px; padding-block: 10px; }
 .cinema-filters {
   display: flex;
@@ -506,15 +513,12 @@
 }
 .cinema-poster-link { position: absolute; inset: 0; }
 .cinema-poster-link img {
-  filter: saturate(1.16) contrast(1.06);
-  transform: translateZ(0);
-  backface-visibility: hidden;
-  will-change: transform;
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), filter 280ms ease;
+  filter: saturate(1.12) contrast(1.04);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.cinema-poster-card:hover img {
-  transform: scale(1.05) translateZ(0);
-  filter: saturate(1.24) contrast(1.08);
+.cinema-poster-card:hover img,
+.cinema-poster-card:focus-within img {
+  transform: scale(1.04);
 }
 .cinema-poster-link::after {
   content: "";
@@ -571,8 +575,16 @@
 }
 .cinema-card-play svg { margin-left: 2px; }
 .cinema-card-play:hover { background: var(--cinema-action-hover); }
-.cinema-shell :is(button, a, input):focus-visible { outline: 2px solid var(--cinema-accent); outline-offset: 2px; }
-.cinema-shell .cinema-poster-link:focus-visible { outline-offset: -4px; }
+.cinema-shell :is(button, a, input, select):focus-visible {
+  outline: 3px solid #e50914;
+  outline-offset: 2px;
+  scroll-margin: 90px;
+}
+.cinema-shell .cinema-poster-link:focus-visible { outline-offset: -3px; }
+.cinema-poster-card:focus-within .cinema-poster-art {
+  border-color: #e50914;
+  box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.65);
+}
 
 .cinema-poster-hover-info {
   pointer-events: none;
