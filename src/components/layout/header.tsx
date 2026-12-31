@@ -22,14 +22,22 @@ function DesktopNav() {
     const pathname = usePathname();
 
     return (
-        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Main navigation" className="hidden items-center gap-2 lg:flex">
             {desktopLinks.map(item => {
                 const active = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href + '/'));
                 return (
                     <Link key={item.href} href={item.href} aria-current={active ? 'page' : undefined}
-                        className={cn('whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-bold transition-colors xl:px-3',
-                            active ? 'bg-[#e50914]/15 text-[#e50914]' : 'text-neutral-300 hover:bg-white/10 hover:text-white')}>
+                        className={cn(
+                            'relative whitespace-nowrap px-3 py-2 text-sm font-bold tracking-wide transition-colors xl:px-4',
+                            active ? 'text-white' : 'text-neutral-400 hover:text-white',
+                        )}>
                         {item.label}
+                        {active && (
+                            <span
+                                aria-hidden="true"
+                                className="absolute inset-x-3 -bottom-[11px] h-[2px] rounded-full bg-[#e50914] xl:inset-x-4"
+                            />
+                        )}
                     </Link>
                 );
             })}
@@ -74,8 +82,8 @@ export function Header() {
     };
 
     return (
-        <header className="fixed inset-x-0 top-0 z-50 h-16 border-b border-white/10 bg-black/95 backdrop-blur-xl lg:hidden">
-            <div className="cinema-container flex h-full items-center gap-2 sm:gap-5">
+        <header className="fixed inset-x-0 top-0 z-50 h-16 border-b border-white/10 bg-black/95">
+            <div className="cinema-container flex h-full items-center gap-4 sm:gap-8">
                 <Link href="/" aria-label="Cinevexia home" className="flex shrink-0 items-center rounded-md">
                     <span className="font-headline text-lg md:text-2xl font-black uppercase tracking-[0.1em] text-white">
                         CINE<span className="text-[#e50914]">V</span>EXIA
