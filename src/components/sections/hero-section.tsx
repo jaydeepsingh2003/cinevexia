@@ -27,15 +27,12 @@ export default function HeroSection() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      discoverMovies({ sort_by: 'popularity.desc' }, 2),
-      discoverMovies({ sort_by: 'primary_release_date.desc' }, 1),
-    ])
-      .then(([popular, newest]) => {
+    discoverMovies({ sort_by: 'popularity.desc' }, 1)
+      .then((popular) => {
         if (!active) return;
         const seen = new Set<number>();
         const combined: Movie[] = [];
-        for (const item of [...popular, ...newest]) {
+        for (const item of popular) {
           if (item?.id && item.backdrop_path && !seen.has(item.id)) {
             seen.add(item.id);
             combined.push(item);
@@ -69,7 +66,7 @@ export default function HeroSection() {
   }, [index, movies.length, rotating]);
 
   const movie = movies[index];
-  const backdrop = movie ? getBackdropUrl(movie.backdrop_path, 'original') : null;
+  const backdrop = movie ? getBackdropUrl(movie.backdrop_path, 'w1280') : null;
 
   useEffect(() => {
     if (!movie?.id) {

@@ -165,7 +165,7 @@ export default function DynamicHomeRows() {
   const [rows, setRows] = useState<DynamicRowConfig[]>([]);
 
   useEffect(() => {
-    setRows(shuffleRows(ROW_POOL).slice(0, 14));
+    setRows(shuffleRows(ROW_POOL).slice(0, 8));
   }, []);
 
   if (!rows.length) return null;

@@ -19,7 +19,7 @@ export function TvSidebar() {
   return (
     <aside
       aria-label="Main navigation"
-      className="group/sidebar fixed inset-y-0 left-0 z-50 hidden w-[72px] flex-col justify-between overflow-hidden border-r border-white/10 bg-black/90 py-7 backdrop-blur-xl transition-[width,background-color,box-shadow] duration-200 ease-out hover:w-[228px] hover:bg-black/95 hover:shadow-[24px_0_60px_rgba(0,0,0,0.85)] focus-within:w-[228px] focus-within:bg-black/95 focus-within:shadow-[24px_0_60px_rgba(0,0,0,0.85)] lg:flex"
+      className="group/sidebar fixed inset-y-0 left-0 z-50 hidden w-[72px] flex-col justify-between overflow-hidden border-r border-white/10 bg-black/95 py-7 transition-[width] duration-150 ease-out hover:w-[228px] focus-within:w-[228px] lg:flex"
     >
       {/* Top wordmark */}
       <Link

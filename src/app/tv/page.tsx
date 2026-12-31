@@ -98,7 +98,7 @@ export default function TVPage() {
 
   useEffect(() => {
     let active = true;
-    setDynamicRows(shuffle(TV_ROW_POOL).slice(0, 10));
+    setDynamicRows(shuffle(TV_ROW_POOL).slice(0, 8));
     getPopularTvShows()
       .then((results) => {
         if (active) setPopular((results ?? []).filter((s) => s.backdrop_path && s.overview));
@@ -117,7 +117,7 @@ export default function TVPage() {
   }, [featuredIndex, popular.length, hovered, activeMedia]);
 
   const featured = popular[featuredIndex];
-  const backdrop = featured ? getBackdropUrl(featured.backdrop_path, 'original') : null;
+  const backdrop = featured ? getBackdropUrl(featured.backdrop_path, 'w1280') : null;
 
   return (
     <div className="cinema-container cinema-home">
