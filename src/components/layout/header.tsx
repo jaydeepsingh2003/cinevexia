@@ -28,10 +28,11 @@ function DesktopNav() {
                 return (
                     <Link key={item.href} href={item.href} aria-current={active ? 'page' : undefined}
                         className={cn(
-                            'relative whitespace-nowrap px-3 py-2 text-sm font-bold tracking-wide transition-colors xl:px-4',
+                            'relative inline-flex items-center gap-2 whitespace-nowrap px-3 py-2 text-sm font-bold tracking-wide transition-colors xl:px-4',
                             active ? 'text-white' : 'text-neutral-400 hover:text-white',
                         )}>
-                        {item.label}
+                        <item.icon className={cn('size-4 shrink-0', active ? 'text-[#e50914]' : '')} aria-hidden="true" />
+                        <span>{item.label}</span>
                         {active && (
                             <span
                                 aria-hidden="true"
