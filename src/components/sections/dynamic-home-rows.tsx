@@ -19,9 +19,9 @@ const ROW_POOL: DynamicRowConfig[] = [
   { id: 'love-these', title: "We Think You'll Love These", kind: 'movie', options: { sort_by: 'popularity.desc', voteAverageGte: 7 } },
   { id: 'exciting-movies', title: 'Exciting Movies', kind: 'movie', options: { genreId: 28, sort_by: 'popularity.desc' } },
   { id: 'romantic-tv', title: 'Romantic TV Shows', kind: 'tv', options: { genreId: 10749, sortBy: 'popularity.desc' } },
-  { id: 'gems-for-you', title: 'Gems for You', kind: 'movie', options: { voteAverageGte: 7.8, sort_by: 'vote_average.desc' } },
+  { id: 'gems-for-you', title: 'Gems for You', kind: 'movie', options: { voteAverageGte: 7.5, sort_by: 'popularity.desc' } },
   { id: 'new-on-ott', title: 'New on OTT', kind: 'movie', options: { sort_by: 'primary_release_date.desc' } },
-  { id: 'acclaimed-tv', title: 'Critically Acclaimed TV Shows', kind: 'tv', options: { genreId: 18, voteAverageGte: 7.8, sortBy: 'vote_average.desc' } },
+  { id: 'acclaimed-tv', title: 'Critically Acclaimed TV Shows', kind: 'tv', options: { genreId: 18, voteAverageGte: 7.5, sortBy: 'popularity.desc' } },
   { id: 'based-on-books', title: 'Movies Based on Books', kind: 'movie', options: { genreId: 18, sort_by: 'popularity.desc' } },
   { id: 'watch-weekend', title: 'Watch in One Weekend', kind: 'tv', options: { genreId: 9648, sortBy: 'popularity.desc' } },
   { id: 'rousing-bollywood', title: 'Rousing Bollywood Films', kind: 'movie', options: { with_original_language: 'hi', sort_by: 'popularity.desc' } },
@@ -172,8 +172,8 @@ export default function DynamicHomeRows() {
 
   return (
     <>
-      {rows.map((row) => (
-        <LazySection key={row.id}>
+      {rows.map((row, index) => (
+        <LazySection key={row.id} fallbackDelay={1_400 + index * 350}>
           {row.kind === 'movie' ? (
             <DynamicMovieRow config={row} />
           ) : (

@@ -2,19 +2,26 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
-export function LazySection({ children, minHeight = 260 }: { children: ReactNode; minHeight?: number }) {
+export function LazySection({
+  children,
+  minHeight = 260,
+  fallbackDelay = 2_000,
+}: {
+  children: ReactNode;
+  minHeight?: number;
+  fallbackDelay?: number;
+}) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     if (visible) return;
     const node = ref.current;
-    // Always reveal after a short fallback so Smart TV browsers that throttle
-    // IntersectionObserver never leave sections stuck on skeletons.
-    const fallbackTimer = window.setTimeout(() => setVisible(true), 1_500);
+    // Staggered fallback ensures older Smart TV browsers always load every row
+    // without firing all API calls in a single burst.
+    const fallbackTimer = window.setTimeout(() => setVisible(true), fallbackDelay);
 
     if (!node || typeof IntersectionObserver === 'undefined') {
-      setVisible(true);
       return () => window.clearTimeout(fallbackTimer);
     }
 
@@ -25,14 +32,14 @@ export function LazySection({ children, minHeight = 260 }: { children: ReactNode
           observer.disconnect();
         }
       },
-      { rootMargin: '600px 0px' },
+      { rootMargin: '500px 0px' },
     );
     observer.observe(node);
     return () => {
       window.clearTimeout(fallbackTimer);
       observer.disconnect();
     };
-  }, [visible]);
+  }, [visible, fallbackDelay]);
 
   return (
     <div ref={ref} style={visible ? undefined : { minHeight }}>

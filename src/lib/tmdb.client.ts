@@ -26,17 +26,30 @@ async function cachedFetch(url: string, ttlMs = 300_000): Promise<{ ok: boolean;
   let pending = inFlightRequests.get(url) as Promise<{ ok: boolean; status: number; data: any }> | undefined;
   if (!pending) {
     pending = (async () => {
-      const response = await fetch(url);
-      if (!response.ok) {
-        return { ok: false, status: response.status, data: null };
+      const retryable = new Set([429, 500, 502, 503, 504]);
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const response = await fetch(url);
+          if (response.ok) {
+            const data = await response.json();
+            if (responseCache.size >= MAX_CLIENT_CACHE) {
+              const oldest = responseCache.keys().next().value;
+              if (oldest !== undefined) responseCache.delete(oldest);
+            }
+            responseCache.set(url, { data, expires: Date.now() + ttlMs });
+            return { ok: true, status: 200, data };
+          }
+          if (!retryable.has(response.status) || attempt === 2) {
+            return { ok: false, status: response.status, data: null };
+          }
+        } catch {
+          if (attempt === 2) {
+            return { ok: false, status: 0, data: null };
+          }
+        }
+        await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1)));
       }
-      const data = await response.json();
-      if (responseCache.size >= MAX_CLIENT_CACHE) {
-        const oldest = responseCache.keys().next().value;
-        if (oldest !== undefined) responseCache.delete(oldest);
-      }
-      responseCache.set(url, { data, expires: Date.now() + ttlMs });
-      return { ok: true, status: 200, data };
+      return { ok: false, status: 0, data: null };
     })();
     inFlightRequests.set(url, pending);
   }
@@ -378,7 +391,7 @@ export async function getWatchlistRelease(title: WatchlistTitle, signal?: AbortS
   return isReleaseDate(data.first_air_date) && data.first_air_date >= today ? { ...title, date: data.first_air_date } : null;
 }
 
-export function getPosterUrl(path: string | null, size: 'w342' | 'w500' | 'w780' = 'w780') {
+export function getPosterUrl(path: string | null, size: 'w342' | 'w500' | 'w780' = 'w500') {
   return path ? `https://image.tmdb.org/t/p/${size}${path}` : null;
 }
 

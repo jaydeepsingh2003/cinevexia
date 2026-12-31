@@ -25,7 +25,7 @@ const TV_ROW_POOL: TvRowConfig[] = [
   { id: 'scifi-fantasy', title: 'Sci-Fi & Fantasy Shows', options: { genreId: 10765, sortBy: 'popularity.desc' } },
   { id: 'crime-tv', title: 'Crime & Detective Dramas', options: { genreId: 80, sortBy: 'popularity.desc' } },
   { id: 'comedy-tv', title: 'Binge-Worthy Comedies', options: { genreId: 35, sortBy: 'popularity.desc' } },
-  { id: 'drama-tv', title: 'Critically Acclaimed Dramas', options: { genreId: 18, voteAverageGte: 7.5, sortBy: 'vote_average.desc' } },
+  { id: 'drama-tv', title: 'Critically Acclaimed Dramas', options: { genreId: 18, voteAverageGte: 7.5, sortBy: 'popularity.desc' } },
   { id: 'mystery-tv', title: 'Gripping Mysteries', options: { genreId: 9648, sortBy: 'popularity.desc' } },
   { id: 'animation-tv', title: 'Animation & Anime', options: { genreId: 16, sortBy: 'popularity.desc' } },
   { id: 'documentary-tv', title: 'Docuseries & Real Stories', options: { genreId: 99, sortBy: 'popularity.desc' } },
@@ -36,7 +36,7 @@ const TV_ROW_POOL: TvRowConfig[] = [
   { id: 'japanese-tv', title: 'Japanese Shows & Anime', options: { with_original_language: 'ja', sortBy: 'popularity.desc' } },
   { id: 'kannada-tv', title: 'Kannada TV Shows', options: { with_original_language: 'kn', sortBy: 'popularity.desc' } },
   { id: 'newest-tv', title: 'Recently Added Shows', options: { sortBy: 'first_air_date.desc' } },
-  { id: 'top-rated-tv', title: 'Highest Rated on OTT', options: { voteAverageGte: 8, sortBy: 'vote_average.desc' } },
+  { id: 'top-rated-tv', title: 'Highest Rated on OTT', options: { voteAverageGte: 7.8, sortBy: 'popularity.desc' } },
 ];
 
 function shuffle<T>(items: T[]): T[] {
@@ -220,8 +220,8 @@ export default function TVPage() {
           ))}
         </CatalogRail>
 
-        {dynamicRows.map((row) => (
-          <LazySection key={row.id}>
+        {dynamicRows.map((row, index) => (
+          <LazySection key={row.id} fallbackDelay={1_400 + index * 350}>
             <DynamicTvRow config={row} />
           </LazySection>
         ))}
