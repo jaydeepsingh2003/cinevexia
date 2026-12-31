@@ -334,7 +334,10 @@ export default function TVShowDetailsPage(props: { params: Promise<{ id: string 
               key={`tv-${show.id}-${playingEpisode.season}-${playingEpisode.episode}`}
               src={embedUrl}
               title={`Watch ${show.name} S${playingEpisode.season}E${playingEpisode.episode}`}
+              width="100%"
+              height="100%"
               className="size-full border-0 bg-black"
+              style={{ width: '100%', height: '100%', border: 0 }}
               allow="autoplay; encrypted-media; fullscreen *; picture-in-picture"
               allowFullScreen
               referrerPolicy="origin"

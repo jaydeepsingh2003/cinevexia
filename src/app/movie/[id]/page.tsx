@@ -340,7 +340,10 @@ export default function MovieDetailsPage(props: { params: Promise<{ id: string }
               key={`movie-${movie.id}`}
               src={movieEmbedUrl}
               title={`Watch ${movie.title}`}
+              width="100%"
+              height="100%"
               className="size-full border-0 bg-black"
+              style={{ width: '100%', height: '100%', border: 0 }}
               allow="autoplay; encrypted-media; fullscreen *; picture-in-picture"
               allowFullScreen
               referrerPolicy="origin"
