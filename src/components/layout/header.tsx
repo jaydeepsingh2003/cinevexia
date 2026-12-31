@@ -74,7 +74,7 @@ export function Header() {
     };
 
     return (
-        <header className="fixed inset-x-0 top-0 z-50 h-16 border-b border-white/10 bg-black/95 backdrop-blur-xl">
+        <header className="fixed inset-x-0 top-0 z-50 h-16 border-b border-white/10 bg-black/95 backdrop-blur-xl lg:hidden">
             <div className="cinema-container flex h-full items-center gap-2 sm:gap-5">
                 <Link href="/" aria-label="Cinevexia home" className="flex shrink-0 items-center rounded-md">
                     <span className="font-headline text-lg md:text-2xl font-black uppercase tracking-[0.1em] text-white">
